@@ -1,0 +1,24 @@
+includes:
+    - vendor/larastan/larastan/extension.neon
+
+# Livewire MFC classes (resources/views/livewire/*/*.php) are anonymous
+# classes whose #[Computed] properties and view() are runtime magic larastan
+# can't see, so only src/ is analysed (same as vm-engine/file-manager).
+parameters:
+    level: 7
+    paths:
+        - src
+        - database
+    tmpDir: build/phpstan
+    excludePaths:
+        # Needs the optional laravel/scout (search.engine = scout).
+        - src/Models/CmsScoutSearchable.php
+    ignoreErrors:
+        # Livewire helper traits used only by MFC components, which sit outside the analysed paths
+        -
+            identifier: trait.unused
+            paths:
+                - src/Traits/WithAccessPicker.php
+                - src/Traits/WithCmsAccessChecks.php
+                - src/Traits/WithFieldSchemaEditor.php
+                - src/Traits/WithFieldFilters.php

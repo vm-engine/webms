@@ -1,0 +1,7 @@
+# Used by larastan (and `vendor/bin/testbench`) to boot an app with the package
+# registered, so views like webms::components.ui.panel resolve during analysis.
+providers:
+  - Livewire\LivewireServiceProvider
+  - Mews\Purifier\PurifierServiceProvider
+  - VmEngine\FileManager\FileManagerServiceProvider
+  - VmEngine\WebMS\WebMSServiceProvider

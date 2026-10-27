@@ -1,0 +1,66 @@
+/*
+ * Package-only admin styles (things Synapse's host theme used to provide).
+ */
+
+/* Page heading + breadcrumb trail (partials/breadcrumbs.blade.php) */
+.webms-page-header {
+    @apply mb-6 flex flex-wrap items-center justify-between gap-3;
+}
+
+.webms-page-title {
+    @apply text-xl font-semibold text-gray-800 dark:text-white/90;
+}
+
+.webms-breadcrumbs {
+    @apply flex flex-wrap items-center gap-1.5 text-sm text-gray-500 dark:text-gray-400;
+}
+
+.webms-breadcrumbs__item {
+    @apply inline-flex items-center gap-1.5 text-gray-800 dark:text-white/90;
+}
+
+.webms-breadcrumbs__link {
+    @apply hover:text-brand-500 text-gray-500 dark:text-gray-400;
+}
+
+.webms-breadcrumbs__sep {
+    @apply text-gray-400;
+}
+
+/* Native file field (webms::file-field without vm-engine/file-manager) */
+.webms-file-field__current {
+    @apply mb-2 flex items-center gap-3;
+}
+
+.webms-file-field__preview {
+    @apply h-12 w-12 rounded-lg border border-gray-200 object-cover dark:border-gray-700;
+}
+
+/* w-0 + flex-1: a long file name is one unbreakable word, so without a zero base
+   width its full text sets the min-content width of the whole form column. */
+.webms-file-field__link {
+    @apply hover:text-brand-500 w-0 min-w-0 flex-1 truncate text-sm text-gray-700 dark:text-gray-300;
+}
+
+/* The Jodit file buttons only use the file-manager picker's modal: hide its form row. */
+.webms-jodit-picker .fm-picker-field > label,
+.webms-jodit-picker .fm-picker-field > .input-group,
+.webms-jodit-picker .fm-picker-field > .fm-picker-preview {
+    display: none !important;
+}
+
+.webms-spin {
+    animation: webms-spin 1s linear infinite;
+}
+
+@keyframes webms-spin {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .webms-spin {
+        animation: none;
+    }
+}

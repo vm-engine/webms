@@ -1,0 +1,14 @@
+/*
+ * vm-engine/webms public-site bundle -> resources/dist/webms-frontend.css.
+ * Tailwind theme + utilities (no preflight, so the host site's base styles
+ * survive) and the semantic .webms-* content styles.
+ */
+@import "tailwindcss/theme.css" layer(theme);
+@import "tailwindcss/utilities.css" layer(utilities);
+@import "./tokens.css";
+@import "./frontend-components.css";
+
+@source "../views/livewire/frontend";
+@source "../views/components";
+@source "../views/layouts/frontend.blade.php";
+@source "../js/webms-frontend.js";

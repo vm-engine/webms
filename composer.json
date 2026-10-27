@@ -1,0 +1,68 @@
+{
+    "name": "vm-engine/webms",
+    "description": "Standalone Livewire CMS for Laravel: pages, sections and articles, galleries, downloads, menus, translations, per-item access control, search, feeds, sitemap and analytics",
+    "keywords": ["laravel", "livewire", "cms", "content-management", "webms"],
+    "type": "library",
+    "license": "MIT",
+    "authors": [
+        {
+            "name": "Achmad Ardiansyah",
+            "email": "achmad.ardiansyah@4visionmedia.com"
+        }
+    ],
+    "require": {
+        "php": "^8.5",
+        "laravel/framework": "^13.0",
+        "livewire/livewire": "^4.0",
+        "mews/purifier": "^3.4"
+    },
+    "require-dev": {
+        "larastan/larastan": "^3.0",
+        "laravel/pint": "^1.0",
+        "orchestra/testbench": "^11.0",
+        "pestphp/pest": "^5.0",
+        "spatie/laravel-permission": "^8.0",
+        "vm-engine/file-manager": "^0.1"
+    },
+    "suggest": {
+        "vm-engine/file-manager": "Browse and pick files in forms and the editor (otherwise file fields are plain uploads)",
+        "spatie/laravel-permission": "Grant per-item access to roles (principals driver 'spatie')",
+        "laravel/scout": "Use a Scout engine for the public search (search.engine = 'scout')"
+    },
+    "repositories": [
+        {
+            "type": "vcs",
+            "url": "https://repo.4visionmedia.com:4000/vm-engine/file-manager.git"
+        }
+    ],
+    "autoload": {
+        "psr-4": {
+            "VmEngine\\WebMS\\": "src/",
+            "VmEngine\\WebMS\\Database\\Factories\\": "database/factories/",
+            "VmEngine\\WebMS\\Database\\Seeders\\": "database/seeders/"
+        },
+        "files": [
+            "src/helpers.php"
+        ]
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "VmEngine\\WebMS\\Tests\\": "tests/"
+        }
+    },
+    "extra": {
+        "laravel": {
+            "providers": [
+                "VmEngine\\WebMS\\WebMSServiceProvider"
+            ]
+        }
+    },
+    "config": {
+        "allow-plugins": {
+            "pestphp/pest-plugin": true
+        },
+        "sort-packages": true
+    },
+    "minimum-stability": "stable",
+    "prefer-stable": true
+}

@@ -1,0 +1,62 @@
+<?php
+
+declare(strict_types=1);
+
+namespace VmEngine\WebMS\View\Components\Widget;
+
+use Illuminate\Database\Eloquent\Collection;
+use Illuminate\View\Component;
+use Illuminate\View\View;
+use VmEngine\WebMS\Models\CmsAlbum;
+use VmEngine\WebMS\Models\CmsAlbumImage;
+use VmEngine\WebMS\Services\CmsGalleryService;
+
+class Gallery extends Component
+{
+    public ?CmsAlbum $albumRecord;
+
+    /** @var Collection<int, CmsAlbumImage> */
+    public Collection $images;
+
+    /**
+     * @param  array<string, mixed>  $with  Extra vars forwarded into the custom $card/$view.
+     */
+    public function __construct(
+        CmsGalleryService $galleryService,
+        public string $album = '',
+        public int $limit = 0,
+        public bool $showTitle = true,
+        public bool $showCaption = true,
+        /** Custom Blade view rendered per image (receives $image + $album + $with). */
+        public string $card = '',
+        /** Fully custom view replacing the entire gallery (receives $images + $album + $with). */
+        public string $template = '',
+        /** Extra classes on the outer <div>. */
+        public string $wrapperClass = '',
+        /** Extra classes on the grid container. */
+        public string $gridClass = '',
+        /** Skip the default wrappers entirely. */
+        public bool $bare = false,
+        public array $with = [],
+    ) {
+        $this->albumRecord = $galleryService->findActiveAlbumBySlug($this->album, ['images.file']);
+
+        /** @var Collection<int, CmsAlbumImage> */
+        $images = $this->albumRecord
+            ? $this->albumRecord->images
+                ->filter(fn (CmsAlbumImage $i) => $i->file !== null)
+                ->values()
+            : new Collection;
+
+        if ($this->limit > 0) {
+            $images = $images->take($this->limit);
+        }
+
+        $this->images = $images;
+    }
+
+    public function render(): View
+    {
+        return view('webms::components.widget.gallery.gallery');
+    }
+}

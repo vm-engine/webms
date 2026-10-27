@@ -1,0 +1,533 @@
+/**
+ * Default Synapse Theme — Base CSS (Shared Across All Layouts)
+ *
+ * Contains: @theme variables, global body styles, card/button/form/badge/
+ * table components, text utilities, animations, and shared .btn styles.
+ * Loaded on EVERY page via resources/css/base.css.
+ *
+ * NOTE: --color-brand-* is intentionally NOT redeclared here — it is
+ * defined in synapps/resources/css/synapse-components.css (TailAdmin's real
+ * brand scale, #465fff etc., formerly lta.css), which this file is imported
+ * after. Tailwind v4 @theme
+ * values merge with later imports winning per-name, so redeclaring
+ * --color-brand-* here would silently override the real TailAdmin tokens.
+ */
+
+
+/* ========================================
+   GLOBAL STYLES
+   ======================================== */
+body {
+    @apply antialiased bg-white dark:bg-gray-900 text-gray-900 dark:text-gray-100;
+}
+
+
+/* ========================================
+   CARD COMPONENTS
+   ======================================== */
+.card {
+    @apply bg-white dark:bg-gray-800 rounded-xl shadow-sm;
+    @apply border border-gray-200 dark:border-gray-700;
+    @apply transition-shadow duration-200;
+    @apply hover:shadow-md;
+}
+
+.card-header {
+    @apply px-6 py-4 border-b border-gray-200/50 dark:border-gray-700;
+    @apply flex items-center justify-between;
+}
+
+/* Was already referenced (unstyled) in role-edit.blade.php and
+   synapps/modules/todos/.../todo-form.blade.php — genuinely missing piece
+   of the existing .card family, not a new invention. */
+.card-title {
+    @apply text-base font-medium text-gray-800 dark:text-white/90;
+}
+
+.card-body {
+    padding: var(--spacing-card-padding);
+}
+
+/* Card body text styling - only affects direct children */
+.card-body > h1,
+.card-body > h2,
+.card-body > h3 {
+    @apply text-gray-900 dark:text-gray-100 font-bold;
+}
+
+.card-body > p {
+    @apply text-gray-700 dark:text-gray-300;
+}
+
+.card-footer {
+    @apply px-6 py-4 border-t border-gray-200/50 dark:border-gray-700;
+    @apply bg-gray-50/50 dark:bg-gray-800/50;
+}
+
+/* ========================================
+   BUTTON COMPONENTS - Standardized Classes
+   ======================================== */
+
+/* Base button styles. :not(.btn-icon) keeps this tag-based reset off icon-only
+   buttons — .btn-icon has no CSS of its own, so <button class="btn-icon">
+   was inheriting this wide px-4 py-2 padding while <a class="btn-icon">
+   (not a <button> element, so never matched this selector) stayed bare,
+   making the two tags render at different widths for the same class. */
+.btn,
+button[type="submit"]:not(.btn-icon),
+button[type="button"]:not(.btn-icon) {
+    @apply inline-flex items-center justify-center gap-2 px-4 py-2;
+    @apply text-sm font-medium rounded-lg cursor-pointer;
+    @apply transition-all duration-200 shadow-theme-xs hover:shadow-theme-md;
+    @apply focus:outline-none focus:ring-2 focus:ring-offset-2;
+    @apply disabled:opacity-50 disabled:cursor-not-allowed;
+}
+
+/* Neutral button (no colour variant): border plus a faint fill so it stands out on panels.
+   :where() keeps the specificity at .btn, so variant and overlay rules still win. */
+.btn:where(:not(.primary, .secondary, .success, .danger, .warning, .info, .input-group-item)) {
+    @apply border border-gray-300 bg-gray-50 text-gray-700;
+    @apply hover:bg-gray-100 focus:ring-gray-300;
+    @apply dark:border-gray-700 dark:bg-white/[0.04] dark:text-gray-300 dark:hover:bg-white/[0.08];
+}
+
+/* Primary button */
+.btn.primary {
+    @apply bg-brand-600 text-white;
+    @apply hover:bg-brand-700 hover:shadow-lg hover:shadow-brand-500/30;
+    @apply focus:ring-brand-500;
+}
+
+/* Secondary button */
+.btn.secondary {
+    @apply bg-gray-200 dark:bg-gray-700 text-gray-900 dark:text-gray-100;
+    @apply hover:bg-gray-300 dark:hover:bg-gray-600;
+    @apply focus:ring-gray-400;
+}
+
+/* Success button */
+.btn.success {
+    @apply bg-success-500 text-white;
+    @apply hover:brightness-110;
+    @apply focus:ring-success-500;
+}
+
+/* Danger button */
+.btn.danger {
+    @apply bg-danger-500 text-white;
+    @apply hover:brightness-110;
+    @apply focus:ring-danger-500;
+}
+
+/* Warning button */
+.btn.warning {
+    @apply bg-warning-500 text-white;
+    @apply hover:brightness-110;
+    @apply focus:ring-warning-500;
+}
+
+/* Info button */
+.btn.info {
+    @apply bg-info-500 text-white;
+    @apply hover:brightness-110;
+    @apply focus:ring-info-500;
+}
+
+/* Icon-only button — bare by default, colors in on hover. Restored from
+   lta.css (dropped, not merged, in the Aug 2026 semantic-CSS migration —
+   see the "MOVED FROM lta.css" note below); token names updated to match
+   this file's danger/warning/success/info scale (lta.css used "error").
+   .secondary and .info variants are new here — lta.css never defined them,
+   even though both are used in the app (e.g. invoice-list, tenant-list). */
+.btn-icon {
+    @apply text-gray-700 dark:text-gray-400 transition-colors duration-500;
+}
+
+.btn-icon.primary {
+    @apply hover:text-brand-500 dark:hover:text-brand-500;
+}
+
+.btn-icon.secondary {
+    @apply hover:text-gray-900 dark:hover:text-gray-200;
+}
+
+.btn-icon.success {
+    @apply hover:text-success-500 dark:hover:text-success-500;
+}
+
+.btn-icon.danger {
+    @apply hover:text-danger-500 dark:hover:text-danger-500;
+}
+
+.btn-icon.warning {
+    @apply hover:text-warning-500 dark:hover:text-warning-500;
+}
+
+.btn-icon.info {
+    @apply hover:text-info-500 dark:hover:text-info-500;
+}
+
+/* ========================================
+   FORM COMPONENTS - Standardized Classes
+   ======================================== */
+
+/* Form wrapper */
+.form-box {
+    @apply mb-4;
+}
+
+/* Form labels */
+.form-box label,
+label {
+    @apply block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2;
+}
+
+/* Form inputs */
+.form-input,
+input[type="text"],
+input[type="email"],
+input[type="password"],
+input[type="number"],
+input[type="tel"],
+input[type="url"],
+textarea,
+select {
+    @apply w-full px-4 py-2 rounded-lg;
+    @apply border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100;
+    @apply focus:border-brand-500 focus:ring-2 focus:ring-brand-200 dark:focus:ring-brand-800;
+    @apply transition-all duration-200;
+    @apply placeholder:text-gray-400 dark:placeholder:text-gray-500;
+}
+
+.form-input:disabled,
+input:disabled,
+textarea:disabled,
+select:disabled {
+    @apply bg-gray-100 dark:bg-gray-600 cursor-not-allowed text-gray-500 dark:text-gray-400;
+}
+
+/* Input with error state */
+.form-input.has-error,
+input.has-error {
+    @apply border-danger-500 focus:ring-danger-200;
+}
+
+/* Form error message */
+.form-error-message {
+    @apply mt-1 text-sm text-danger-600;
+}
+
+/* Checkboxes and radios */
+.form-checkbox,
+input[type="checkbox"],
+input[type="radio"] {
+    @apply w-4 h-4 text-brand-600 border-gray-300 rounded;
+    @apply focus:ring-2 focus:ring-brand-200;
+}
+
+/* Input groups (icon + input) */
+.input-group {
+    @apply flex items-stretch;
+}
+
+/* Input inside a group: override w-full so flex can control the width.
+   Keep its full border and radius: every .input-group-item (icon, prefix, button)
+   is an absolute overlay inside the input (see synapse-components.css). */
+.input-group > .form-input,
+.input-group > input[type="text"],
+.input-group > input[type="email"],
+.input-group > input[type="password"],
+.input-group > input[type="number"],
+.input-group > input[type="url"],
+.input-group > input[type="search"],
+.input-group > textarea,
+.input-group > select {
+    width: auto !important;
+    flex: 1 1 0% !important;
+    min-width: 0 !important;
+}
+
+/* Generic item */
+.input-group-item {
+    @apply flex-shrink-0 flex items-center justify-center;
+}
+
+/* Icon color only for non-btn items (read-only overlays) */
+.input-group-item:not(.btn) .fa-solid,
+.input-group-item:not(.btn) .fa-regular,
+.input-group-item:not(.btn) .fa-brands {
+    @apply text-gray-600 text-base;
+}
+
+/* Clickable button appended to the right — only remove left radius */
+.input-group-item.right.btn {
+    border-top-left-radius: 0 !important;
+    border-bottom-left-radius: 0 !important;
+}
+
+/* Middle button (Browse when Clear also exists) */
+.input-group-item.right.btn:not(:last-child) {
+    border-top-right-radius: 0 !important;
+    border-bottom-right-radius: 0 !important;
+}
+
+/* ========================================
+   BADGE & TAG COMPONENTS
+   ======================================== */
+.badge {
+    @apply inline-flex items-center px-2.5 py-0.5;
+    @apply text-xs font-medium rounded-full;
+}
+
+.badge-primary {
+    @apply bg-brand-100 text-brand-800;
+}
+
+.badge-success {
+    @apply bg-green-100 text-green-800;
+}
+
+.badge-warning {
+    @apply bg-yellow-100 text-yellow-800;
+}
+
+.badge-danger {
+    @apply bg-red-100 text-red-800;
+}
+
+/* ========================================
+   UTILITY CLASSES - Text Colors
+   ======================================== */
+.text-primary {
+    @apply text-brand-600;
+}
+
+.text-secondary {
+    @apply text-gray-600;
+}
+
+.text-success {
+    @apply text-success-600;
+}
+
+.text-danger,
+.text-error {
+    @apply text-danger-600;
+}
+
+.text-warning {
+    @apply text-warning-600;
+}
+
+.text-info {
+    @apply text-info-600;
+}
+
+.text-muted {
+    @apply text-gray-500;
+}
+
+/* ========================================
+   ANIMATIONS
+   ======================================== */
+@keyframes slideInRight {
+    from {
+        transform: translateX(-100%);
+        opacity: 0;
+    }
+    to {
+        transform: translateX(0);
+        opacity: 1;
+    }
+}
+
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+    }
+    to {
+        opacity: 1;
+    }
+}
+
+@keyframes pulse {
+    0%,
+    100% {
+        opacity: 1;
+    }
+    50% {
+        opacity: 0.5;
+    }
+}
+
+.theme-animate-slide-in {
+    animation: slideInRight 0.3s var(--ease-in-out);
+}
+
+.theme-animate-fade-in {
+    animation: fadeIn 0.3s var(--ease-in-out);
+}
+
+.theme-animate-pulse {
+    animation: pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+}
+
+/* ========================================
+   BUTTONS
+   ======================================== */
+.btn.sm {
+    @apply px-3 py-2 text-sm;
+}
+
+.btn.xs {
+    @apply px-2 py-1.5 text-xs;
+}
+
+.btn.lg {
+    @apply px-5 py-3 text-lg;
+}
+
+.btn.xl {
+    @apply px-7 py-4 text-xl;
+}
+
+/* ========================================
+   DARK MODE — TEXT READABILITY OVERRIDES
+   Override Tailwind gray text utilities so content authored without
+   dark: variants remains readable in dark mode.
+
+   .dark .text-gray-* has specificity 0-2-0 which beats the utility
+   class .text-gray-* at 0-1-0, so these rules always win.
+   ======================================== */
+
+.dark .text-gray-950,
+.dark .text-gray-900,
+.dark .text-gray-800,
+.dark .text-gray-700 { color: rgb(229 231 235); }   /* ≈ gray-200 */
+
+.dark .text-gray-600 { color: rgb(156 163 175); }   /* ≈ gray-400 */
+
+/* Table cells: default light text in dark mode */
+.dark table td,
+.dark table th { color: rgb(209 213 219); }   /* gray-300 */
+
+/* Headings inside content areas */
+.dark h1, .dark h2, .dark h3, .dark h4, .dark h5, .dark h6 {
+    color: rgb(243 244 246);   /* gray-100 */
+}
+
+/* Inline paragraph text */
+.dark p { color: rgb(209 213 219); }   /* gray-300 */
+
+/* ========================================
+   MOVED FROM lta.css (Aug 2026 semantic-CSS migration)
+   Not used by any packages/synapse component — general theme/reset rules.
+   .btn / .card / .tooltip duplicates from lta.css were DROPPED here, not
+   merged — theme-base.css's existing versions above are canonical.
+   ======================================== */
+
+/*
+  The default border color has changed to `currentColor` in Tailwind CSS v4,
+  so we've added these compatibility styles to make sure everything still
+  looks the same as it did with Tailwind CSS v3.
+*/
+@layer base {
+    *,
+    ::after,
+    ::before,
+    ::backdrop,
+    ::file-selector-button {
+        border-color: var(--color-gray-200, currentColor);
+    }
+    button:not(:disabled),
+    [role="button"]:not(:disabled) {
+        cursor: pointer;
+    }
+}
+
+@utility no-scrollbar {
+    &::-webkit-scrollbar {
+        display: none;
+    }
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+}
+
+@utility custom-scrollbar {
+    &::-webkit-scrollbar {
+        @apply size-1.5;
+    }
+    &::-webkit-scrollbar-track {
+        @apply rounded-full;
+    }
+    &::-webkit-scrollbar-thumb {
+        @apply bg-gray-200 rounded-full;
+    }
+}
+
+.dark .custom-scrollbar::-webkit-scrollbar-thumb {
+    background-color: #344054;
+}
+
+.form-check-input:checked ~ span {
+    @apply border-brand-500 dark:border-brand-500 border-[6px];
+}
+
+.has-tooltip {
+    @apply relative inline-block;
+}
+
+.tooltip {
+    @apply invisible absolute left-1/2 -translate-x-1/2 -translate-y-full rounded-md bg-gray-700 px-2 py-1 text-center text-xs text-white;
+}
+
+.has-tooltip > .tooltip {
+    @apply group-hover:visible;
+}
+
+/* Swiper carousel overrides */
+.swiper-button-prev svg,
+.swiper-button-next svg {
+    @apply h-auto! w-auto!;
+}
+.carouselTwo .swiper-button-next:after,
+.carouselTwo .swiper-button-prev:after,
+.carouselFour .swiper-button-next:after,
+.carouselFour .swiper-button-prev:after {
+    @apply hidden;
+}
+.carouselTwo .swiper-button-next.swiper-button-disabled,
+.carouselTwo .swiper-button-prev.swiper-button-disabled,
+.carouselFour .swiper-button-next.swiper-button-disabled,
+.carouselFour .swiper-button-prev.swiper-button-disabled {
+    @apply bg-white/60 opacity-100!;
+}
+.carouselTwo .swiper-button-next,
+.carouselTwo .swiper-button-prev,
+.carouselFour .swiper-button-next,
+.carouselFour .swiper-button-prev {
+    @apply h-10 w-10 rounded-full border-[0.5px] border-white/10 bg-white/90 text-gray-700! backdrop-blur-[10px];
+    box-shadow: 0px 1px 2px 0px rgba(16, 24, 40, 0.1), 0px 1px 3px 0px rgba(16, 24, 40, 0.1);
+}
+.carouselTwo .swiper-button-prev,
+.carouselFour .swiper-button-prev {
+    @apply left-3! sm:left-4!;
+}
+.carouselTwo .swiper-button-next,
+.carouselFour .swiper-button-next {
+    @apply right-3! sm:right-4!;
+}
+.carouselThree .swiper-pagination,
+.carouselFour .swiper-pagination {
+    @apply bottom-3! left-1/2! inline-flex w-auto! -translate-x-1/2 items-center gap-1.5 rounded-[40px] border-[0.5px] border-white/10 bg-white/60 px-2 py-1.5 backdrop-blur-[10px] sm:bottom-5!;
+    box-shadow: 0px 1px 2px 0px rgba(16, 24, 40, 0.1), 0px 1px 3px 0px rgba(16, 24, 40, 0.1);
+}
+.carouselThree .swiper-pagination-bullet,
+.carouselFour .swiper-pagination-bullet {
+    @apply m-0! h-2.5 w-2.5 bg-white opacity-100 duration-200 ease-in-out;
+    box-shadow: 0px 1px 2px 0px rgba(16, 24, 40, 0.05);
+}
+.carouselThree .swiper-pagination-bullet-active,
+.carouselFour .swiper-pagination-bullet-active {
+    @apply w-6.5 rounded-xl;
+}

@@ -1,0 +1,777 @@
+/**
+ * Host-only styles for synmod-cms frontend markup (unstyled BEM `webms-*`).
+ * Imported from theme-frontend.css. TailAdmin tokens; .dark is on <body>,
+ * so dark: variants match every descendant.
+ */
+
+/* ── Resets ─────────────────────────────── */
+/* theme-base styles every button[type="button"] (padding, shadow, inline-flex) at
+   specificity 0,2,1; widget icon buttons need the same weight to opt out. */
+.webms-banner-slider button[type="button"],
+.webms-lightbox button[type="button"],
+.webms-search__tabs button[type="button"] {
+    @apply p-0 shadow-none hover:shadow-none focus:ring-0 focus:ring-offset-0;
+}
+
+/* Keep header items on one line; the nav scrolls into the mobile panel below lg. */
+.fe-logo,
+.fe-nav .webms-menu__link {
+    @apply whitespace-nowrap;
+}
+
+.fe-logo {
+    @apply shrink-0;
+}
+
+/* ── Breadcrumb ─────────────────────────── */
+.webms-breadcrumb__list {
+    @apply mb-6 flex flex-wrap items-center gap-2 text-sm text-gray-500 dark:text-gray-400;
+}
+
+.webms-breadcrumb__item + .webms-breadcrumb__item::before {
+    content: "/";
+    @apply mr-2 text-gray-300 dark:text-gray-600;
+}
+
+.webms-breadcrumb__link {
+    @apply hover:text-brand-500;
+}
+
+.webms-breadcrumb__item--active {
+    @apply font-medium text-gray-800 dark:text-gray-200;
+}
+
+/* ── Headings / covers shared by page, article, section, category ── */
+.webms-page__title,
+.webms-article__title,
+.webms-section__title,
+.webms-category__title,
+.webms-album__title,
+.webms-gallery-index__title,
+.webms-download-index__title,
+.webms-download-viewer__title,
+.webms-widget-page__title {
+    @apply mb-4 text-3xl font-bold tracking-tight text-gray-900 sm:text-4xl dark:text-white;
+}
+
+.webms-page__cover-image,
+.webms-article__cover-image,
+.webms-section__cover-image,
+.webms-category__cover-image,
+.webms-widget-page__cover-image {
+    @apply mb-8 aspect-[3/1] w-full rounded-2xl object-cover;
+}
+
+.webms-section__description,
+.webms-category__description,
+.webms-album__description,
+.webms-download-viewer__description,
+.webms-article__excerpt {
+    @apply mb-6 max-w-3xl text-lg text-gray-600 dark:text-gray-400;
+}
+
+/* ── Prose (page/article body) ──────────── */
+.webms-page__body,
+.webms-article__body {
+    @apply max-w-3xl leading-relaxed text-gray-700 dark:text-gray-300;
+}
+
+.webms-page__body > * + *,
+.webms-article__body > * + * {
+    @apply mt-4;
+}
+
+.webms-page__body h2,
+.webms-article__body h2 {
+    @apply mt-8 text-2xl font-semibold text-gray-900 dark:text-white;
+}
+
+.webms-page__body h3,
+.webms-article__body h3 {
+    @apply mt-6 text-xl font-semibold text-gray-900 dark:text-white;
+}
+
+.webms-page__body a,
+.webms-article__body a {
+    @apply text-brand-500 underline underline-offset-2 hover:text-brand-600;
+}
+
+.webms-page__body ul,
+.webms-article__body ul {
+    @apply list-disc pl-6;
+}
+
+.webms-page__body ol,
+.webms-article__body ol {
+    @apply list-decimal pl-6;
+}
+
+.webms-page__body img,
+.webms-article__body img {
+    @apply rounded-xl;
+}
+
+.webms-page__body blockquote,
+.webms-article__body blockquote {
+    @apply border-l-4 border-brand-500 pl-4 italic text-gray-600 dark:text-gray-400;
+}
+
+.webms-page__body pre,
+.webms-article__body pre {
+    @apply overflow-x-auto rounded-lg bg-gray-900 p-4 text-sm text-gray-100;
+}
+
+.webms-page__body table,
+.webms-article__body table {
+    @apply w-full border-collapse text-sm;
+}
+
+.webms-page__body th,
+.webms-page__body td,
+.webms-article__body th,
+.webms-article__body td {
+    @apply border border-gray-200 px-3 py-2 dark:border-gray-700;
+}
+
+.webms-page__children {
+    @apply mt-12;
+}
+
+.webms-page__children-title {
+    @apply mb-6 text-2xl font-semibold text-gray-900 dark:text-white;
+}
+
+/* ── Page excerpt / sub-menu / one-page sections ── */
+.webms-page__excerpt {
+    @apply mb-6 text-lg text-gray-600 dark:text-gray-300;
+}
+
+.webms-page-viewer--with-submenu {
+    @apply lg:grid lg:grid-cols-[15rem_minmax(0,1fr)] lg:gap-10;
+}
+
+.webms-page-viewer--with-submenu > .webms-breadcrumb {
+    @apply lg:col-span-2;
+}
+
+.webms-submenu {
+    @apply mb-8 self-start rounded-lg border border-gray-200 p-4 lg:sticky lg:top-6 lg:mb-0 dark:border-gray-700;
+}
+
+.webms-submenu__list {
+    @apply mt-2 space-y-1;
+}
+
+.webms-submenu__link {
+    @apply block rounded px-3 py-2 text-sm text-gray-700 hover:bg-gray-100 dark:text-gray-300 dark:hover:bg-gray-800;
+}
+
+.webms-submenu__link--overview {
+    @apply font-semibold;
+}
+
+.webms-submenu__link--active {
+    @apply bg-gray-100 font-semibold text-gray-900 dark:bg-gray-800 dark:text-white;
+}
+
+.webms-page__sections {
+    @apply mt-12 space-y-12;
+}
+
+.webms-page-section {
+    @apply scroll-mt-6;
+}
+
+.webms-page-section__title {
+    @apply mb-4 text-2xl font-semibold text-gray-900 dark:text-white;
+}
+
+/* ── Article meta / tags / badge ────────── */
+.webms-article__meta {
+    @apply mb-4 flex flex-wrap gap-1 text-sm text-gray-500 dark:text-gray-400;
+}
+
+.webms-article__tags,
+.webms-widget-tag-labels {
+    @apply mb-6 flex flex-wrap gap-2;
+}
+
+.webms-article__tag {
+    @apply rounded-full bg-gray-100 px-3 py-1 text-xs font-medium text-gray-700 hover:bg-brand-50 hover:text-brand-600;
+    @apply dark:bg-gray-800 dark:text-gray-300;
+}
+
+.webms-article__badge,
+.webms-article-card__featured {
+    @apply mb-3 inline-block w-fit rounded-full bg-amber-100 px-3 py-1 text-xs font-semibold text-amber-700;
+    @apply dark:bg-amber-500/15 dark:text-amber-400;
+}
+
+/* ── Cards & grids ──────────────────────── */
+.webms-article-grid,
+.webms-page__children-grid,
+.webms-download-grid {
+    @apply grid gap-6 sm:grid-cols-2 lg:grid-cols-3;
+}
+
+.webms-article-card,
+.webms-page-card,
+.webms-gallery-album-card,
+.webms-download-card {
+    @apply relative flex flex-col overflow-hidden rounded-2xl border border-gray-200 bg-white transition-shadow hover:shadow-lg;
+    @apply dark:border-gray-800 dark:bg-gray-900;
+}
+
+.webms-article-card__image,
+.webms-page-card__image,
+.webms-gallery-album-card__image,
+.webms-download-card__image {
+    @apply aspect-video w-full overflow-hidden bg-gray-100 object-cover dark:bg-gray-800;
+}
+
+/* Some views wrap the <img> in the __image element, others put the class on the <img>. */
+.webms-article-card__image img,
+.webms-page-card__image img,
+.webms-gallery-album-card__image img,
+.webms-download-card__image img {
+    @apply h-full w-full object-cover;
+}
+
+.webms-gallery-album-card__image--empty,
+.webms-download-card__image--empty {
+    @apply flex items-center justify-center text-3xl text-gray-400;
+}
+
+.webms-article-card__body,
+.webms-page-card__body,
+.webms-gallery-album-card__body,
+.webms-download-card__body {
+    @apply flex flex-1 flex-col gap-2 p-5;
+}
+
+.webms-article-card__title,
+.webms-page-card__title,
+.webms-gallery-album-card__title,
+.webms-download-card__title {
+    @apply text-lg font-semibold text-gray-900 dark:text-white;
+}
+
+.webms-article-card__link,
+.webms-page-card__link {
+    @apply hover:text-brand-500;
+}
+
+.webms-article-card__excerpt,
+.webms-page-card__excerpt,
+.webms-gallery-album-card__desc,
+.webms-download-card__desc {
+    @apply text-sm text-gray-600 dark:text-gray-400;
+}
+
+.webms-article-card__meta,
+.webms-gallery-album-card__count,
+.webms-download-card__count,
+.webms-download-card__meta {
+    @apply mt-auto text-xs text-gray-500 dark:text-gray-400;
+}
+
+.webms-article-card__section-link {
+    @apply text-xs font-semibold uppercase tracking-wide text-brand-500;
+}
+
+.webms-download-card__badge {
+    @apply absolute right-3 top-3 rounded-full bg-gray-900/80 px-2 py-0.5 text-xs font-medium text-white;
+}
+
+/* ── Section category chips ─────────────── */
+.webms-section__categories {
+    @apply mb-8 flex flex-wrap gap-2;
+}
+
+.webms-section__category-link {
+    @apply rounded-full border border-gray-200 px-4 py-1.5 text-sm text-gray-700 hover:border-brand-500 hover:text-brand-500;
+    @apply dark:border-gray-700 dark:text-gray-300;
+}
+
+/* ── Gallery / album ────────────────────── */
+.webms-gallery-grid {
+    @apply grid grid-cols-2 gap-4 md:grid-cols-3 lg:grid-cols-4;
+}
+
+.webms-gallery-item__image,
+.webms-gallery-card__image {
+    @apply aspect-square w-full rounded-xl object-cover transition-transform hover:scale-[1.02];
+}
+
+.webms-gallery-item__caption,
+.webms-gallery-card__caption {
+    @apply mt-2 text-sm text-gray-600 dark:text-gray-400;
+}
+
+.webms-lightbox {
+    @apply fixed inset-0 z-50 flex flex-col bg-gray-950/95 text-white backdrop-blur-sm;
+}
+
+.webms-lightbox--enter,
+.webms-lightbox__image--enter {
+    @apply transition-opacity duration-200;
+}
+
+.webms-lightbox--hidden,
+.webms-lightbox__image--hidden {
+    @apply opacity-0;
+}
+
+.webms-lightbox--visible,
+.webms-lightbox__image--visible {
+    @apply opacity-100;
+}
+
+.webms-lightbox__stage {
+    @apply relative flex flex-1 items-center justify-center p-4;
+}
+
+.webms-lightbox__image {
+    @apply max-h-[80vh] max-w-full object-contain;
+}
+
+.webms-lightbox .webms-lightbox__close {
+    @apply absolute right-4 top-4 z-10 flex h-10 w-10 items-center justify-center rounded-full bg-white/10 hover:bg-white/20;
+}
+
+.webms-lightbox .webms-lightbox__nav {
+    @apply absolute top-1/2 z-10 flex h-12 w-12 -translate-y-1/2 items-center justify-center rounded-full bg-white/10 hover:bg-white/20;
+}
+
+.webms-lightbox__nav--prev {
+    @apply left-4;
+}
+
+.webms-lightbox__nav--next {
+    @apply right-4;
+}
+
+.webms-lightbox__caption-bar {
+    @apply flex items-center justify-between gap-4 p-4 text-sm;
+}
+
+/* ── Banner slider (widget) ─────────────── */
+.webms-banner-slider {
+    @apply relative mb-10 overflow-hidden rounded-2xl;
+}
+
+/* The widget passes its `height` prop as --slider-height; slides are stacked absolutely. */
+.webms-banner-slider__track {
+    @apply relative;
+    height: var(--slider-height, 360px);
+}
+
+.webms-banner-slider__slide {
+    @apply absolute inset-0;
+}
+
+.webms-banner-slider__slide--enter {
+    @apply transition-opacity duration-500;
+}
+
+.webms-banner-slider__slide--hidden {
+    @apply opacity-0;
+}
+
+.webms-banner-slider__slide--visible {
+    @apply opacity-100;
+}
+
+.webms-banner-slider__image {
+    @apply h-full w-full object-cover;
+}
+
+.webms-banner-slider__caption {
+    @apply absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/70 to-transparent p-6 text-white;
+}
+
+.webms-banner-slider__caption-title {
+    @apply text-2xl font-bold;
+}
+
+.webms-banner-slider .webms-banner-slider__control {
+    @apply absolute top-1/2 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full bg-white/20 text-white hover:bg-white/40;
+}
+
+.webms-banner-slider__control--prev {
+    @apply left-4;
+}
+
+.webms-banner-slider__control--next {
+    @apply right-4;
+}
+
+.webms-banner-slider__indicators {
+    @apply absolute bottom-4 right-6 flex gap-2;
+}
+
+.webms-banner-slider .webms-banner-slider__dot {
+    @apply h-2.5 w-2.5 rounded-full bg-white/50;
+}
+
+.webms-banner-slider .webms-banner-slider__dot--active {
+    @apply bg-white;
+}
+
+/* ── Inline media galleries ([gallery:key] in page/article/download-file content) ── */
+.webms-media-gallery {
+    @apply my-8;
+}
+
+.webms-media-gallery img {
+    @apply m-0;
+}
+
+.webms-media-gallery--grid {
+    @apply grid grid-cols-2 gap-4 sm:grid-cols-3;
+}
+
+.webms-media-gallery__item {
+    @apply m-0;
+}
+
+.webms-media-gallery__image {
+    @apply aspect-square w-full rounded-lg object-cover;
+}
+
+.webms-media-gallery__caption {
+    @apply mt-1 text-sm text-gray-500 dark:text-gray-400;
+}
+
+/* ── Downloads ──────────────────────────── */
+.webms-download-list {
+    @apply divide-y divide-gray-200 rounded-2xl border border-gray-200 dark:divide-gray-800 dark:border-gray-800;
+}
+
+.webms-download-item {
+    @apply flex items-center gap-4 p-4;
+}
+
+.webms-download-item__info {
+    @apply min-w-0 flex-1;
+}
+
+.webms-download-item__name {
+    @apply font-medium text-gray-900 dark:text-white;
+}
+
+.webms-download-item__meta,
+.webms-download-item__desc {
+    @apply text-sm text-gray-500 dark:text-gray-400;
+}
+
+.webms-download-btn {
+    @apply inline-flex items-center gap-2 rounded-lg bg-brand-500 px-4 py-2 text-sm font-medium text-white hover:bg-brand-600;
+}
+
+.webms-download-btn--disabled {
+    @apply cursor-not-allowed bg-gray-300 text-gray-600 hover:bg-gray-300 dark:bg-gray-700 dark:text-gray-400;
+}
+
+.webms-download-viewer__badge {
+    @apply mb-4 inline-block rounded-full bg-gray-900 px-3 py-1 text-xs font-medium text-white dark:bg-gray-700;
+}
+
+/* ── Menus ──────────────────────────────── */
+.webms-menu__list {
+    @apply flex flex-col gap-1 lg:flex-row lg:items-center lg:gap-4 2xl:gap-6;
+}
+
+/* Compact header between lg and 2xl so longer translated labels (e.g. Indonesian) fit. */
+.fe-header .fe-nav {
+    @apply lg:gap-4 2xl:gap-6;
+}
+
+.webms-menu__item,
+.webms-menu__subitem {
+    @apply relative;
+}
+
+.webms-menu__submenu {
+    @apply flex flex-col gap-1 pl-4;
+    @apply lg:invisible lg:absolute lg:left-0 lg:top-full lg:z-50 lg:min-w-48 lg:rounded-xl lg:border lg:border-gray-200 lg:bg-white lg:p-2 lg:opacity-0 lg:shadow-lg lg:transition;
+    @apply lg:dark:border-gray-800 lg:dark:bg-gray-900;
+}
+
+.webms-menu__submenu--level-2 {
+    @apply lg:left-full lg:top-0;
+}
+
+.webms-menu__item:hover > .webms-menu__submenu,
+.webms-menu__item:focus-within > .webms-menu__submenu,
+.webms-menu__subitem:hover > .webms-menu__submenu,
+.webms-menu__subitem:focus-within > .webms-menu__submenu {
+    @apply lg:visible lg:opacity-100;
+}
+
+.fe-nav .webms-menu__sublink {
+    @apply block rounded-lg px-3 py-2 hover:bg-gray-50 dark:hover:bg-gray-800;
+}
+
+.webms-menu--footer .webms-menu__list {
+    @apply flex-row flex-wrap gap-4 text-sm;
+}
+
+.webms-menu--footer .webms-menu__link {
+    @apply text-gray-600 hover:text-brand-500 dark:text-gray-400;
+}
+
+/* ── Language switcher ──────────────────── */
+.webms-language-switcher--dropdown {
+    @apply relative;
+}
+
+.webms-language-switcher__current {
+    @apply flex cursor-pointer list-none items-center gap-1 rounded-lg px-2 py-1 text-sm font-medium text-gray-700 hover:bg-gray-100;
+    @apply dark:text-gray-300 dark:hover:bg-gray-800;
+}
+
+.webms-language-switcher__current::-webkit-details-marker {
+    display: none;
+}
+
+.webms-language-switcher__current::after {
+    content: "▾";
+    @apply text-xs text-gray-400;
+}
+
+.webms-language-switcher--dropdown .webms-language-switcher__list {
+    @apply absolute right-0 z-50 mt-2 min-w-36 rounded-xl border border-gray-200 bg-white p-1 shadow-lg;
+    @apply dark:border-gray-800 dark:bg-gray-900;
+}
+
+.fe-nav .webms-language-switcher__link {
+    @apply flex items-center gap-2 rounded-lg px-3 py-1.5 text-sm hover:bg-gray-50 dark:hover:bg-gray-800;
+}
+
+.webms-language-switcher__item--active .webms-language-switcher__link {
+    @apply font-semibold text-brand-500;
+}
+
+/* ── Field filters (custom field filter/sort bar on listings) ── */
+.webms-field-filters {
+    @apply mb-8 grid grid-cols-1 items-start gap-4 rounded-xl border border-gray-200 bg-gray-50 p-4 sm:grid-cols-2 lg:grid-cols-4;
+    @apply dark:border-gray-800 dark:bg-gray-900/50;
+}
+
+.webms-field-filters__field {
+    @apply flex min-w-0 flex-col gap-1.5;
+}
+
+.webms-field-filters__label {
+    @apply text-xs font-semibold uppercase tracking-wide text-gray-500 dark:text-gray-400;
+}
+
+.webms-field-filters__range {
+    @apply flex gap-2;
+}
+
+/* Each side of a range (plain input or the datepicker's .input-group) shares the cell. */
+.webms-field-filters__range > * {
+    @apply min-w-0 flex-1;
+}
+
+.webms-field-filters input.webms-field-filters__input,
+.webms-field-filters select.webms-field-filters__select {
+    @apply h-11 px-3 text-sm;
+}
+
+/* Datepicker: synapse overlays its calendar icon inside the input (absolute, right),
+   but theme-base strips the right border/radius of any .input-group input — restore
+   them and leave room for the icon. */
+.webms-field-filters .input-group > input.webms-field-filters__input {
+    @apply rounded-lg! border-r! pr-11;
+}
+
+.webms-field-filters__choices {
+    @apply flex min-h-11 flex-wrap items-center gap-x-4 gap-y-2;
+}
+
+.webms-field-filters__choice {
+    @apply inline-flex items-center gap-2 text-sm text-gray-700 dark:text-gray-300;
+}
+
+.webms-field-filters__actions {
+    @apply flex h-11 items-center gap-3 self-end lg:col-start-4 lg:justify-end;
+}
+
+.webms-field-filters button.webms-field-filters__button {
+    @apply bg-brand-500 text-white hover:bg-brand-600 focus:ring-brand-500/40;
+}
+
+/* theme-base styles every button[type="button"]; the reset is a quiet text link. */
+.webms-field-filters button.webms-field-filters__reset {
+    @apply bg-transparent p-0 text-sm text-gray-500 underline-offset-2 shadow-none hover:text-brand-500 hover:underline hover:shadow-none focus:ring-0 focus:ring-offset-0;
+    @apply dark:text-gray-400;
+}
+
+/* ── Search box (header) ────────────────── */
+.webms-search-box {
+    @apply relative w-full lg:w-40 2xl:w-56;
+}
+
+.webms-search-box__input,
+.webms-search__input {
+    @apply w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900 placeholder:text-gray-400;
+    @apply focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-500/20;
+    @apply dark:border-gray-700 dark:bg-gray-900 dark:text-gray-100;
+}
+
+.webms-search-box__list {
+    @apply absolute left-0 right-0 z-50 mt-2 overflow-hidden rounded-xl border border-gray-200 bg-white shadow-lg;
+    @apply dark:border-gray-800 dark:bg-gray-900;
+}
+
+.webms-search-box__heading {
+    @apply px-3 pt-2 text-xs font-semibold uppercase text-gray-400;
+}
+
+.webms-search-box__list {
+    @apply lg:w-80;
+}
+
+/* Each option's <a> holds thumb + type + title: thumb on the left, type above title. */
+.fe-nav .webms-search-box__option > a,
+.fe-nav .webms-search-box__see-all > a {
+    @apply grid grid-cols-[auto_1fr] items-center gap-x-3 px-3 py-2 text-sm hover:bg-gray-50 dark:hover:bg-gray-800;
+}
+
+.webms-search-box__option[aria-selected="true"] > a {
+    @apply bg-gray-50 dark:bg-gray-800;
+}
+
+.webms-search-box__thumb {
+    @apply row-span-2 h-10 w-10 rounded object-cover;
+}
+
+.webms-search-box__title {
+    @apply col-start-2 line-clamp-2 text-gray-800 dark:text-gray-200;
+}
+
+.webms-search-box__type {
+    @apply col-start-2 text-xs uppercase tracking-wide text-gray-400;
+}
+
+/* ── Search results page ────────────────── */
+.webms-search__form {
+    @apply mb-6 flex gap-2;
+}
+
+.webms-search__tabs {
+    @apply mb-6 flex flex-wrap gap-2 border-b border-gray-200 dark:border-gray-800;
+}
+
+.webms-search__tabs button.webms-search__tab {
+    @apply -mb-px rounded-none border-b-2 border-transparent px-3 py-2 text-sm text-gray-600 dark:text-gray-400;
+}
+
+.webms-search mark,
+.webms-search-result mark {
+    @apply rounded bg-brand-100 px-0.5 text-inherit dark:bg-brand-500/25;
+}
+
+.webms-search__tabs button.webms-search__tab--active {
+    @apply border-brand-500 font-medium text-brand-500;
+}
+
+.webms-search__tab-count {
+    @apply ml-1 rounded-full bg-gray-100 px-2 text-xs dark:bg-gray-800;
+}
+
+.webms-search-result {
+    @apply flex gap-4 border-b border-gray-200 py-4 dark:border-gray-800;
+}
+
+.webms-search-result__image {
+    @apply h-20 w-28 shrink-0 rounded-lg object-cover;
+}
+
+.webms-search-result__title {
+    @apply font-semibold text-gray-900 hover:text-brand-500 dark:text-white;
+}
+
+.webms-search-result__type,
+.webms-search-result__date,
+.webms-search-result__parent {
+    @apply text-xs text-gray-500 dark:text-gray-400;
+}
+
+.webms-search-result__snippet {
+    @apply mt-1 text-sm text-gray-600 dark:text-gray-400;
+}
+
+.webms-search__chip {
+    @apply rounded-full bg-gray-100 px-3 py-1 text-sm hover:bg-brand-50 dark:bg-gray-800;
+}
+
+.webms-search__popular {
+    @apply flex flex-wrap items-center gap-2;
+}
+
+/* ── Widgets / empty / not-found / pagination ── */
+.webms-widget__heading {
+    @apply mb-4 flex items-center justify-between text-xl font-semibold text-gray-900 dark:text-white;
+}
+
+.webms-widget__heading-link {
+    @apply text-sm font-medium text-brand-500;
+}
+
+.webms-empty,
+.webms-not-found,
+.webms-search__empty,
+.webms-search__notice {
+    @apply rounded-2xl border border-dashed border-gray-300 p-10 text-center text-gray-500 dark:border-gray-700 dark:text-gray-400;
+}
+
+.webms-pagination {
+    @apply mt-8;
+}
+
+/* ── Home landing (host module) ─────────── */
+.home-hero {
+    @apply mb-10 rounded-3xl bg-gradient-to-br from-brand-500 to-brand-700 px-8 py-14 text-white;
+}
+
+.home-hero__title {
+    @apply text-4xl font-bold tracking-tight sm:text-5xl;
+}
+
+.home-hero__text {
+    @apply mt-4 max-w-2xl text-lg text-white/80;
+}
+
+.home-section__title {
+    @apply mb-6 text-2xl font-semibold text-gray-900 dark:text-white;
+}
+
+/* ── Cookie consent ─────────────────────── */
+.webms-consent {
+    @apply fixed inset-x-4 bottom-4 z-50 mx-auto flex max-w-2xl flex-wrap items-center gap-x-4 gap-y-3 rounded-xl bg-gray-900 px-5 py-4 text-gray-50 shadow-xl dark:bg-gray-800;
+}
+
+.webms-consent__message {
+    @apply m-0 min-w-64 flex-1 text-sm leading-snug;
+}
+
+.webms-consent__actions {
+    @apply flex gap-2;
+}
+
+/* Same weight as theme-base's button[type="button"] reset (0,2,1) so these win. */
+.webms-consent .webms-consent__button[type="button"] {
+    @apply cursor-pointer rounded-lg border border-gray-600 bg-transparent px-4 py-2 text-sm font-semibold text-inherit shadow-none hover:bg-gray-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-400 dark:hover:bg-gray-700;
+}
+
+.webms-consent .webms-consent__button--accept[type="button"] {
+    @apply border-gray-50 bg-gray-50 text-gray-900 hover:bg-white dark:hover:bg-white;
+}
+
+.fe-footer .webms-consent-link[type="button"] {
+    @apply p-0 text-sm text-gray-500 underline shadow-none hover:text-gray-700 hover:shadow-none dark:text-gray-400 dark:hover:text-gray-200;
+}
