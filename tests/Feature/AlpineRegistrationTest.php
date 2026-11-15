@@ -32,3 +32,17 @@ it('loads the admin bundles once across wire:navigate visits', function () {
         ->assertOk()
         ->assertSeeInOrder(['data-navigate-once', 'sortable/Sortable.min.js', 'data-navigate-once', 'webms-admin.js'], false);
 });
+
+it('ships the page builder Alpine components in the bundles their layouts load', function (string $bundle, string $component) {
+    expect((string) file_get_contents(dirname(__DIR__, 2).'/resources/dist/'.$bundle))->toContain("Alpine.data('{$component}'");
+})->with([
+    ['webms-admin.js', 'cmsBuilderEditor'],
+    ['webms-admin.js', 'cmsBuilderSlugForm'],
+    ['webms-frontend.js', 'cmsBuilderCanvas'],
+]);
+
+it('keeps inline scripts out of the builder views', function () {
+    foreach (glob(dirname(__DIR__, 2).'/resources/views/livewire/*/builder-*/*.blade.php') as $view) {
+        expect((string) file_get_contents($view))->not->toContain('<script', $view);
+    }
+});

@@ -20,6 +20,16 @@ Route::group([], function () {
     Route::livewire('/page/form/{id?}', 'webms::admin.page-form')->name('page.form')
         ->middleware('webms.can:webms.page.create,webms.page.update');
 
+    // Page Builder
+    Route::livewire('/builder', 'webms::admin.builder-page-list')->name('builder.index')
+        ->middleware('webms.can:webms.builder.read');
+    Route::livewire('/builder/form/{id?}', 'webms::admin.builder-page-form')->name('builder.form')
+        ->middleware('webms.can:webms.builder.create,webms.builder.update');
+    Route::livewire('/builder/{id}/editor', 'webms::admin.builder-editor')->name('builder.editor')
+        ->middleware('webms.can:webms.builder.update');
+    Route::livewire('/builder/{id}/canvas', 'webms::admin.builder-canvas')->name('builder.canvas')
+        ->middleware('webms.can:webms.builder.update');
+
     // Sections
     Route::livewire('/section', 'webms::admin.section-list')->name('section.index')
         ->middleware('webms.can:webms.article.section.read');

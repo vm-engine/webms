@@ -36,3 +36,55 @@ it('leaves no synapse references in the kit', function () {
         expect((string) file_get_contents($file))->not->toMatch('/synapse|synapps|RteSetup/i', $file);
     }
 });
+
+it('leaves an unnamed drawer on the parent scope drawerOpen, with ids unique per drawer', function () {
+    $html = Blade::render('<x-webms::ui.drawer title="A">a</x-webms::ui.drawer><x-webms::ui.drawer title="B">b</x-webms::ui.drawer>');
+
+    preg_match_all('/\bid="(drawer-[^"]+)"/', $html, $ids);
+
+    expect($html)->not->toContain('x-data')
+        ->and($ids[1])->toHaveCount(4)
+        ->and(array_unique($ids[1]))->toHaveCount(4);
+});
+
+it('opens and closes a named drawer by window event and derives its ids from the name', function () {
+    $html = Blade::render('<x-webms::ui.drawer name="filters" title="Filters">Body</x-webms::ui.drawer>');
+
+    expect($html)->toContain('x-data="webmsDrawer()"')
+        ->toContain('@open-drawer-filters.window="drawerOpen = true"')
+        ->toContain('@close-drawer-filters.window="drawerOpen = false"')
+        ->toContain('id="drawer-filters"')
+        ->toContain('aria-labelledby="drawer-filters-title"')
+        ->toContain('aria-controls="drawer-filters"')
+        ->toContain('role="dialog"');
+});
+
+it('escapes the drawer title', function () {
+    expect(Blade::render('<x-webms::ui.drawer title="<b>x</b>">Body</x-webms::ui.drawer>'))
+        ->toContain('&lt;b&gt;x&lt;/b&gt;');
+});
+
+it('forwards attributes onto the drawer panel', function () {
+    expect(Blade::render('<x-webms::ui.drawer title="T" class="w-96" data-test="x">Body</x-webms::ui.drawer>'))
+        ->toMatch('/<div[^>]*class="webms-drawer-panel w-96"[^>]*data-test="x"/');
+});
+
+it('renders the drawer body in a scrolling region and an optional pinned footer after it', function () {
+    $without = Blade::render('<x-webms::ui.drawer title="T">Body</x-webms::ui.drawer>');
+    $with = Blade::render('<x-webms::ui.drawer title="T">Body<x-slot:footer><button>Save</button></x-slot:footer></x-webms::ui.drawer>');
+
+    expect($without)->toMatch('/class="webms-drawer-body"[^>]*>\s*Body/')
+        ->not->toContain('webms-drawer-footer')
+        ->and($with)->toMatch('/webms-drawer-body[\s\S]*Body[\s\S]*class="webms-drawer-footer"[^>]*>\s*<button>Save<\/button>/');
+});
+
+it('indents adv-select dropdown options by their depth', function () {
+    expect(Blade::render('<x-webms::ui.adv-select wire-model="parentId" :options="[]" />'))
+        ->toMatch('/class="adv-select-option"[^>]*:style="optionIndent\(item\)"/');
+});
+
+it('registers the drawer and option indent in the admin js', function () {
+    $js = (string) file_get_contents(dirname(__DIR__, 2).'/resources/js/webms-admin.js');
+
+    expect($js)->toContain("Alpine.data('webmsDrawer'")->toContain('optionIndent(item)');
+});

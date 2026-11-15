@@ -6,6 +6,7 @@ namespace VmEngine\WebMS\Services;
 
 use VmEngine\WebMS\Models\CmsAlbum;
 use VmEngine\WebMS\Models\CmsArticle;
+use VmEngine\WebMS\Models\CmsBuilderPage;
 use VmEngine\WebMS\Models\CmsCategory;
 use VmEngine\WebMS\Models\CmsPage;
 use VmEngine\WebMS\Models\CmsSection;
@@ -21,6 +22,7 @@ class CmsSitemapService
         $urls = array_merge(
             $this->staticUrls(),
             $this->pageUrls(),
+            $this->builderPageUrls(),
             $this->sectionUrls(),
             $this->categoryUrls(),
             $this->articleUrls(),
@@ -46,6 +48,23 @@ class CmsSitemapService
             'changefreq' => 'weekly',
             'priority' => $path === '/' ? '1.0' : '0.7',
         ], array_values($paths));
+    }
+
+    /**
+     * @return array<int, array{path: string|null, lastmod: string, changefreq: string, priority: string}>
+     */
+    private function builderPageUrls(): array
+    {
+        return CmsBuilderPage::published()
+            ->get()
+            ->map(fn (CmsBuilderPage $page): array => [
+                'path' => CmsUrl::path($page),
+                'lastmod' => $page->updated_at->toAtomString(),
+                'changefreq' => 'weekly',
+                'priority' => '0.7',
+            ])
+            ->values()
+            ->all();
     }
 
     /**

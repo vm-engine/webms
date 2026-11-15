@@ -42,6 +42,12 @@
             search-method="searchPages"
             load-method="loadPages"
         />
+    @elseif ($targetType === 'builder_page')
+        <x-webms::ui.adv-select
+            wire-model="{{ $wireModelTargetId }}"
+            search-method="searchBuilderPages"
+            load-method="loadBuilderPages"
+        />
     @elseif ($targetType === 'section')
         <x-webms::ui.adv-select
             wire-model="{{ $wireModelTargetId }}"

@@ -12,3 +12,6 @@
 @source "../views/components";
 @source "../views/layouts/frontend.blade.php";
 @source "../js/webms-frontend.js";
+@source "../views/builder";
+@source "../views/livewire/admin/builder-canvas";
+@source "../builder/class-palette.json";

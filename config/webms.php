@@ -97,6 +97,24 @@ return [
 
     /*
     |--------------------------------------------------------------------------
+    | Page Builder
+    |--------------------------------------------------------------------------
+    |
+    | Extra templates for builder pages, merged over the package ones (`full`,
+    | `sidebar-right`); the same key replaces a package template. Entries whose
+    | view is missing or that declare no regions are ignored. Region labels may
+    | be translation keys.
+    |   'landing' => ['name' => 'Landing', 'view' => 'builder.landing',
+    |                 'regions' => ['hero' => 'Hero', 'main' => 'Main']],
+    |
+    */
+
+    'builder' => [
+        'templates' => [],
+    ],
+
+    /*
+    |--------------------------------------------------------------------------
     | Content Security Policy
     |--------------------------------------------------------------------------
     |

@@ -170,6 +170,12 @@ const registerWebmsAdmin = () => {
             }
         },
 
+        /** Indents a tree option by its `depth` (0 = top level); the label itself stays bare. */
+        optionIndent(item) {
+            const depth = Number(item.depth) || 0;
+            return depth > 0 ? { paddingInlineStart: `${0.5 + depth}rem` } : {};
+        },
+
         select(item) {
             if (this.multiple) {
                 if (!this.selected.find(i => i[this.valueField] == item[this.valueField])) {
@@ -419,6 +425,11 @@ const registerWebmsAdmin = () => {
 
     Alpine.data('webmsToggler', (initialActive) => ({
         active: initialActive,
+    }));
+
+    /** <x-webms::ui.drawer name="…">: owns its `drawerOpen`, opened/closed by window events bound in the view. */
+    Alpine.data('webmsDrawer', () => ({
+        drawerOpen: false,
     }));
 };
 
@@ -670,6 +681,92 @@ onAlpine(() => {
                 }
             });
             return true;
+        },
+    }));
+});
+
+// Page builder: the editor shell (device widths, canvas messages, remove confirmation)
+// and the builder page settings form's auto-slug.
+onAlpine(() => {
+    Alpine.data('cmsBuilderEditor', (pageName) => ({
+        pageName,
+        device: 'desktop',
+        get frameClass() {
+            return {
+                desktop: 'w-full',
+                tablet: 'w-[768px] max-w-full',
+                mobile: 'w-[390px] max-w-full',
+            } [this.device];
+        },
+        init() {
+            this.onMessage = (event) => {
+                if (event.origin !== window.location.origin || !event.data || !event
+                    .data.cmsBuilder) {
+                    return;
+                }
+                const data = event.data;
+                if (data.cmsBuilder === 'select') {
+                    this.$wire.selectWidget(data.widget);
+                } else if (data.cmsBuilder === 'add') {
+                    this.$wire.openPicker(data.region);
+                } else if (data.cmsBuilder === 'region') {
+                    this.$wire.selectRegion(data.region);
+                } else if (data.cmsBuilder === 'remove') {
+                    this.confirmRemove(data.widget, data.label);
+                } else if (data.cmsBuilder === 'changed') {
+                    this.$wire.$refresh();
+                }
+            };
+            window.addEventListener('message', this.onMessage);
+        },
+        destroy() {
+            window.removeEventListener('message', this.onMessage);
+        },
+        confirmRemove(widget, label) {
+            const texts = this.$root.dataset;
+            this.$dispatch('webms-confirm', {
+                title: texts.removeTitle,
+                message: texts.removeMessage.replace(':widget', label || ''),
+                confirmText: texts.removeConfirm,
+                cancelText: texts.removeCancel,
+                confirmColor: 'danger',
+                icon: 'ph ph-trash',
+                wireMethod: 'removeWidget',
+                wireParams: [String(widget)],
+                wireComponent: this.$wire.$id
+            });
+        },
+        isDevice(device) {
+            return this.device === device;
+        },
+        setDevice(event) {
+            this.device = event.currentTarget.dataset.device;
+        },
+        reloadCanvas() {
+            this.$refs.canvas.contentWindow.location.reload();
+        },
+        refreshCanvas() {
+            this.$refs.canvas.contentWindow.postMessage({
+                cmsBuilder: 'refresh'
+            }, window.location.origin);
+        },
+    }));
+
+    Alpine.data('cmsBuilderSlugForm', (pageName, autoSlug) => ({
+        pageName,
+        autoSlug,
+        generateSlug(value) {
+            return value.toLowerCase().replace(/[^a-z0-9\s-]/g, '').replace(/\s+/g, '-')
+                .replace(/-+/g, '-')
+                .trim();
+        },
+        handleTitleBlur(value) {
+            if (this.autoSlug && !this.$wire.form.slug) {
+                this.$wire.set('form.slug', this.generateSlug(value));
+            }
+        },
+        stopAutoSlug() {
+            this.autoSlug = false;
         },
     }));
 });

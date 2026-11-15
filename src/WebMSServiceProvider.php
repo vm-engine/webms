@@ -19,6 +19,7 @@ use VmEngine\WebMS\Http\Middleware\SetLocale;
 use VmEngine\WebMS\Models\CmsAlbum;
 use VmEngine\WebMS\Models\CmsAlbumImage;
 use VmEngine\WebMS\Models\CmsArticle;
+use VmEngine\WebMS\Models\CmsBuilderPage;
 use VmEngine\WebMS\Models\CmsCategory;
 use VmEngine\WebMS\Models\CmsDownload;
 use VmEngine\WebMS\Models\CmsDownloadFile;
@@ -28,6 +29,7 @@ use VmEngine\WebMS\Models\CmsSection;
 use VmEngine\WebMS\Observers\CmsAlbumImageObserver;
 use VmEngine\WebMS\Observers\CmsAlbumObserver;
 use VmEngine\WebMS\Observers\CmsArticleObserver;
+use VmEngine\WebMS\Observers\CmsBuilderPageObserver;
 use VmEngine\WebMS\Observers\CmsCategoryObserver;
 use VmEngine\WebMS\Observers\CmsDownloadFileObserver;
 use VmEngine\WebMS\Observers\CmsDownloadObserver;
@@ -43,6 +45,7 @@ use VmEngine\WebMS\Services\CmsAccessService;
 use VmEngine\WebMS\Services\CmsCustomFieldService;
 use VmEngine\WebMS\Settings\WebmsSettings;
 use VmEngine\WebMS\Support\Abilities;
+use VmEngine\WebMS\Support\CmsWidgetRegistry;
 
 class WebMSServiceProvider extends ServiceProvider
 {
@@ -65,6 +68,7 @@ class WebMSServiceProvider extends ServiceProvider
         });
         $this->app->scoped(CmsAccessService::class);
         $this->app->scoped(CmsCustomFieldService::class);
+        $this->app->singleton(CmsWidgetRegistry::class);
 
         // Dev-only dummy Google data for the Analytics dashboard. Never in production,
         // and never under tests, so a host's local flag can't leak into the suite.
@@ -192,6 +196,7 @@ class WebMSServiceProvider extends ServiceProvider
         CmsDownload::observe(CmsDownloadObserver::class);
         CmsDownloadFile::observe(CmsDownloadFileObserver::class);
         CmsMenuItem::observe(CmsMenuItemObserver::class);
+        CmsBuilderPage::observe(CmsBuilderPageObserver::class);
     }
 
     /**

@@ -18,18 +18,19 @@ It needs nothing but Laravel and Livewire. It ships its own prebuilt CSS, JS, ic
 8. [The admin](#the-admin)
 9. [The public site](#the-public-site)
 10. [Widgets](#widgets)
-11. [Editor and file fields](#editor-and-file-fields)
-12. [Content features](#content-features)
-13. [Search, sitemap and feeds](#search-sitemap-and-feeds)
-14. [Google Analytics and Search Console](#google-analytics-and-search-console)
-15. [Content Security Policy](#content-security-policy)
-16. [Activity events](#activity-events)
-17. [Commands and scheduling](#commands-and-scheduling)
-18. [Models, services and enums](#models-services-and-enums)
-19. [Customising views and translations](#customising-views-and-translations)
-20. [Rebuilding the assets](#rebuilding-the-assets)
-21. [Testing the package](#testing-the-package)
-22. [Credits and licenses](#credits-and-licenses)
+11. [Page Builder](#page-builder)
+12. [Editor and file fields](#editor-and-file-fields)
+13. [Content features](#content-features)
+14. [Search, sitemap and feeds](#search-sitemap-and-feeds)
+15. [Google Analytics and Search Console](#google-analytics-and-search-console)
+16. [Content Security Policy](#content-security-policy)
+17. [Activity events](#activity-events)
+18. [Commands and scheduling](#commands-and-scheduling)
+19. [Models, services and enums](#models-services-and-enums)
+20. [Customising views and translations](#customising-views-and-translations)
+21. [Rebuilding the assets](#rebuilding-the-assets)
+22. [Testing the package](#testing-the-package)
+23. [Credits and licenses](#credits-and-licenses)
 
 ---
 
@@ -37,6 +38,7 @@ It needs nothing but Laravel and Livewire. It ships its own prebuilt CSS, JS, ic
 
 - **Pages:** a three-level page tree with drag-and-drop sibling ordering, a sub-menu, child cards or a one-page layout, scheduled publishing.
 - **Articles:** sections, categories and tags, featured articles, scheduled and expiring publishing, reading time.
+- **Page Builder:** standalone pages composed from the widgets on a live canvas: drag widgets between template regions, style them from a curated Tailwind class palette, publish when ready ([details](#page-builder)).
 - **Galleries:** normal albums (with a lightbox) and banner albums (a carousel widget).
 - **Downloads:** categories of files, streamed through WebMS and protected by the same access lists as other content.
 - **Menus:** any number of positions, three levels, eight target types.
@@ -125,6 +127,7 @@ Everything lives in `config/webms.php`.
 | `admin.layout` | `webms::layouts.admin` | Admin layout view ([custom layouts](#the-admin)) |
 | `frontend.layout` | `webms::layouts.frontend` | Default public layout ([contract](#the-public-site)) |
 | `frontend.download_prefix` | `webms-download` | URL prefix of download streams |
+| `builder.templates` | `[]` | Extra Page Builder templates, merged over the package ones ([details](#page-builder)) |
 | `csp.*` | see [CSP](#content-security-policy) | Content Security Policy |
 
 ---
@@ -140,6 +143,8 @@ WebMS checks Laravel Gate abilities and defines none itself, so you decide who h
 | `webms.access.update` | Editing an item's Access panel (on items the user can manage) |
 | `webms.page.{create,read,update,delete}` | Pages |
 | `webms.page.publish.{read,update}` | Publishing pages |
+| `webms.builder.{create,read,update,delete}` | Page Builder pages (settings and layout) |
+| `webms.builder.publish.{read,update}` | Publishing Page Builder pages |
 | `webms.article.{create,read,update,delete}` | Articles |
 | `webms.article.publish.{read,update}` | Publishing articles |
 | `webms.article.section.{create,read,update,delete}` | Sections |
@@ -377,10 +382,67 @@ Blade components for any view. Data is fetched on render. Several accept `templa
 
 <x-webms::widget.banner-slider album="hero" :autoplay="true" :interval="5000" height="480px" />
 
-<x-webms::widget.gallery album="team-photos" :limit="0" :showCaption="true" />
+<x-webms::widget.gallery album="team-photos" :limit="0" :showCaption="true" :showAlbumTitle="false" />
+{{-- showTitle: per-image titles; showAlbumTitle: the album name as a linked heading above the grid --}}
 ```
 
 Custom templates must call `$model->translate('title')` (not `$model->title`) to show translations.
+
+---
+
+## Page Builder
+
+**Admin → Page Builder** (right after Pages) creates standalone public pages built from the [widgets](#widgets). A builder page has its own URL (`/{slug}`, registered in the route registry when published), SEO fields and translatable title/meta, but no rich-text body: its content is the widgets.
+
+**Editing.** *Add* (or the pencil) opens the settings form: title, URL, template, SEO. *Open Builder* opens the editor:
+
+- The canvas is an iframe that renders the draft with the real frontend layout, template and widgets; the reload button reloads it.
+- Hover a widget for its toolbar: drag handle (move within or across regions), settings, duplicate, remove (asks for confirmation).
+- *+ Add widget* in a region opens the widget picker; the new widget's settings open in the drawer.
+- *Style* on a region, or the classes in a widget's drawer, apply palette classes.
+- The device buttons narrow the canvas to tablet/mobile width; *Preview* opens the draft without edit chrome.
+- Edits only change the draft (`layout_draft`). *Publish* (`webms.builder.publish.update`) copies it to the live `layout`; the list and editor flag "Unpublished changes" until then.
+
+**Widgets.** The eight widgets, configured from a per-widget prop schema in `VmEngine\WebMS\Support\CmsWidgetRegistry` (limit, sort, layout, show toggles, and searchable pickers for the page/section/category/album/banner). Every widget also has a *Heading* with a *Show heading* switch, printed as `<h2 class="webms-widget__heading webms-builder-widget__heading">` above it (plain text, at most 120 characters). The widgets' `template`/`card`/`with`/`bare`/wrapper-class props are not exposed: style through the palette. A widget that throws is logged and skipped on the public page, and shown as an error card on the canvas.
+
+**Templates and regions.** A template is a Blade view plus its named regions. The package ships `full` (hero, main) and `sidebar-right` (hero, main, sidebar, footer-top). Add or override templates in `config/webms.php`:
+
+```php
+'builder' => [
+    'templates' => [
+        'landing' => [
+            'name' => 'Landing',
+            'view' => 'builder.landing',
+            'regions' => ['hero' => 'Hero', 'features' => 'Features', 'main' => 'Main'],
+        ],
+    ],
+],
+```
+
+The view receives `$layout`, `$regions` and `$editing` and places each region:
+
+```blade
+<div class="space-y-12">
+    <x-webms::builder.region name="hero" :$layout :$regions :$editing />
+    <div class="grid gap-8 lg:grid-cols-2">
+        <x-webms::builder.region name="features" :$layout :$regions :$editing />
+        <x-webms::builder.region name="main" :$layout :$regions :$editing />
+    </div>
+</div>
+```
+
+Entries whose view doesn't exist or that declare no regions are ignored; a page whose template disappears renders with `full`. Switching a page's template moves widgets from regions the new template lacks into its first region.
+
+**Class palette.** Editors pick from `resources/builder/class-palette.json` (spacing, background, text, border and shadow, width, responsive visibility); anything outside the palette is dropped on save. The palette ships compiled in `webms-frontend.css`, so there is no build step. If your site uses its own layout and Tailwind build instead of loading that file, add the palette to your CSS entry:
+
+```css
+@source '../../vendor/vm-engine/webms/resources/builder/class-palette.json';
+```
+
+- **Full width:** the Width group's `mx-[calc(50%-50vw)]` stretches a region past the page container to the viewport edges (pair it with `px-*` padding). The canvas and public page wrappers clip the resulting overflow (`[html:has(&)]:overflow-x-clip [body:has(&)]:overflow-x-clip`), so no horizontal scrollbar appears. Meant for full-span regions; inside the sidebar template's grid it overflows.
+- **Custom classes:** a free-text field per widget and region for semantic class names styled by your own CSS (e.g. `hero-banner`). Only plain class names are kept (Tailwind syntax such as `md:` or `w-1/2` is dropped, since it would never be compiled), at most 20.
+
+**Menus and sitemap.** Menu items can target a published builder page (*Builder Page* type); published builder pages are listed in `/sitemap.xml`.
 
 ---
 
@@ -547,6 +609,7 @@ WebMS ports Synapse's `SecureHeaders` middleware: a per-request nonce (shared wi
 - It is skipped in the `local` environment.
 - `script-src` includes `'unsafe-eval'` unless `livewire.csp_safe` is true. All WebMS views work with Livewire's CSP-safe Alpine build, so set `csp_safe` to drop it.
 - Use `nonce="{{ csp_nonce() }}"` on your own inline and external `<script>` tags.
+- The demo seeder (`VmEngine\WebMS\Database\Seeders\CmsDemoSeeder`) uses picsum.photos cover images. To see them outside `local`, add `'https://picsum.photos'` and `'https://fastly.picsum.photos'` to `csp.img_src`. Keep the default empty in production.
 
 ---
 
@@ -587,6 +650,7 @@ Publishing needs no scheduler: a published page or article with a future publish
 | Model | Table |
 |---|---|
 | `CmsPage` | `webms_pages` |
+| `CmsBuilderPage` | `webms_builder_pages` (`layout_draft` is edited, `layout` is published) |
 | `CmsSection`, `CmsCategory`, `CmsArticle`, `CmsTag` | `webms_sections`, `webms_categories`, `webms_articles`, `webms_tags` (+ `webms_article_tag`) |
 | `CmsAlbum`, `CmsAlbumImage` | `webms_albums`, `webms_album_images` |
 | `CmsDownload`, `CmsDownloadFile` | `webms_downloads`, `webms_download_files` |

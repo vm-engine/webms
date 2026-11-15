@@ -17,6 +17,7 @@ final class AdminNav
     {
         return [
             self::item('page', 'page.index', 'ph-file-text', 'webms.page.read', ['page.*']),
+            self::item('builder', 'builder.index', 'ph-layout', 'webms.builder.read', ['builder.*']),
             self::item('section', 'section.index', 'ph-stack', 'webms.article.section.read|webms.article.read', ['section.*', 'category.*', 'article.*']),
             self::item('gallery', 'album.index', 'ph-images', 'webms.gallery.any', ['album.*']),
             self::item('menu', 'menu.index', 'ph-list', 'webms.menu.read', ['menu.*']),

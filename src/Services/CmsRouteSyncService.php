@@ -9,6 +9,7 @@ use VmEngine\WebMS\Enums\AlbumType;
 use VmEngine\WebMS\Facades\Routes;
 use VmEngine\WebMS\Models\CmsAlbum;
 use VmEngine\WebMS\Models\CmsArticle;
+use VmEngine\WebMS\Models\CmsBuilderPage;
 use VmEngine\WebMS\Models\CmsCategory;
 use VmEngine\WebMS\Models\CmsDownload;
 use VmEngine\WebMS\Models\CmsMenuItem;
@@ -45,6 +46,29 @@ class CmsRouteSyncService
         Routes::forget((string) CmsUrl::path($page));
 
         $this->search->forget($page);
+    }
+
+    /** Builder pages are routed while published; they are not search-indexed. */
+    public function syncBuilderPage(CmsBuilderPage $page): void
+    {
+        if ($page->status !== 'published') {
+            $this->forgetBuilderPage($page);
+
+            return;
+        }
+
+        Routes::register(
+            slug: (string) CmsUrl::path($page),
+            handler: 'webms::frontend.builder-page-viewer',
+            params: ['builder_page_id' => $page->id],
+            handlerType: 'livewire',
+        );
+    }
+
+    /** Pass $slug to forget a previous path (slug rename). */
+    public function forgetBuilderPage(CmsBuilderPage $page, ?string $slug = null): void
+    {
+        Routes::forget($slug ?? (string) CmsUrl::path($page));
     }
 
     public function syncSection(CmsSection $section): void

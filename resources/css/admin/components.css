@@ -363,8 +363,17 @@ span.flatpickr-weekday,
     @apply fixed top-0 left-0 z-39 h-screen w-full bg-gray-900/50;
 }
 .webms-drawer-panel {
-    @apply fixed top-0 right-0 z-40 h-screen w-80 overflow-y-auto bg-white p-4 transition-transform dark:bg-gray-800;
+    @apply fixed top-0 right-0 z-40 flex h-screen w-80 flex-col bg-white transition-transform dark:bg-gray-800;
     box-shadow: -4px 0px 4px 0px rgba(0, 0, 0, 0.1);
+}
+.webms-drawer-header {
+    @apply relative shrink-0 px-4 pt-4;
+}
+.webms-drawer-body {
+    @apply min-h-0 flex-1 overflow-y-auto px-4 pb-4;
+}
+.webms-drawer-footer {
+    @apply shrink-0 border-t border-gray-200 p-4 dark:border-gray-700;
 }
 .webms-drawer-title {
     @apply mb-4 inline-flex items-center text-base font-semibold text-gray-500 dark:text-gray-400;

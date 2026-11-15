@@ -170,6 +170,12 @@ const registerWebmsAdmin = () => {
             }
         },
 
+        /** Indents a tree option by its `depth` (0 = top level); the label itself stays bare. */
+        optionIndent(item) {
+            const depth = Number(item.depth) || 0;
+            return depth > 0 ? { paddingInlineStart: `${0.5 + depth}rem` } : {};
+        },
+
         select(item) {
             if (this.multiple) {
                 if (!this.selected.find(i => i[this.valueField] == item[this.valueField])) {
@@ -419,6 +425,11 @@ const registerWebmsAdmin = () => {
 
     Alpine.data('webmsToggler', (initialActive) => ({
         active: initialActive,
+    }));
+
+    /** <x-webms::ui.drawer name="…">: owns its `drawerOpen`, opened/closed by window events bound in the view. */
+    Alpine.data('webmsDrawer', () => ({
+        drawerOpen: false,
     }));
 };
 

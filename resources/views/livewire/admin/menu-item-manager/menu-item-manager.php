@@ -8,6 +8,7 @@ use Livewire\Component;
 use VmEngine\WebMS\Models\CmsMenu;
 use VmEngine\WebMS\Models\CmsMenuItem;
 use VmEngine\WebMS\Services\CmsArticleService;
+use VmEngine\WebMS\Services\CmsBuilderPageService;
 use VmEngine\WebMS\Services\CmsDownloadService;
 use VmEngine\WebMS\Services\CmsGalleryService;
 use VmEngine\WebMS\Services\CmsMenuService;
@@ -98,7 +99,7 @@ new class extends Component
 
     public function addItem(): void
     {
-        $validTypes = 'url,page,section,category,article,album,album_image,album_list,download,download_list';
+        $validTypes = 'url,page,builder_page,section,category,article,album,album_image,album_list,download,download_list';
         $noIdTypes = ['url', 'album_list', 'download_list'];
         $this->validate([
             'newLabel' => 'required|string|max:255',
@@ -149,7 +150,7 @@ new class extends Component
 
     public function saveEdit(): void
     {
-        $validTypes = 'url,page,section,category,article,album,album_image,album_list,download,download_list';
+        $validTypes = 'url,page,builder_page,section,category,article,album,album_image,album_list,download,download_list';
         $noIdTypes = ['url', 'album_list', 'download_list'];
         $this->validate([
             'editLabel' => 'required|string|max:255',
@@ -232,6 +233,16 @@ new class extends Component
     public function loadPages(int|array $ids): array
     {
         return app(CmsPageService::class)->loadOptions($ids);
+    }
+
+    public function searchBuilderPages(string $query): array
+    {
+        return app(CmsBuilderPageService::class)->searchOptions($query);
+    }
+
+    public function loadBuilderPages(int|array $ids): array
+    {
+        return app(CmsBuilderPageService::class)->loadOptions($ids);
     }
 
     public function searchSections(string $query): array
@@ -320,6 +331,7 @@ new class extends Component
         return [
             ['value' => 'url', 'label' => __('webms::labels.type_url')],
             ['value' => 'page', 'label' => __('webms::labels.type_page')],
+            ['value' => 'builder_page', 'label' => __('webms::labels.type_builder_page')],
             ['value' => 'section', 'label' => __('webms::labels.type_section')],
             ['value' => 'category', 'label' => __('webms::labels.type_category')],
             ['value' => 'article', 'label' => __('webms::labels.type_article')],

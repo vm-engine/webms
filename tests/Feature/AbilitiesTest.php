@@ -47,3 +47,10 @@ it('round-trips delete tokens for the current session only', function () {
 
     expect(CmsTag::validateDeleteToken($token))->toBeFalse();
 });
+
+it('defines the page builder abilities', function () {
+    expect(Abilities::ALL)->toContain(
+        'webms.builder.create', 'webms.builder.read', 'webms.builder.update', 'webms.builder.delete',
+        'webms.builder.publish.read', 'webms.builder.publish.update',
+    );
+});

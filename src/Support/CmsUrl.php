@@ -9,6 +9,7 @@ use VmEngine\WebMS\Facades\Routes;
 use VmEngine\WebMS\Models\CmsAlbum;
 use VmEngine\WebMS\Models\CmsAlbumImage;
 use VmEngine\WebMS\Models\CmsArticle;
+use VmEngine\WebMS\Models\CmsBuilderPage;
 use VmEngine\WebMS\Models\CmsCategory;
 use VmEngine\WebMS\Models\CmsDownload;
 use VmEngine\WebMS\Models\CmsDownloadFile;
@@ -30,6 +31,7 @@ final class CmsUrl
     {
         return match (true) {
             $model instanceof CmsPage => $model->full_slug,
+            $model instanceof CmsBuilderPage => $model->slug,
             $model instanceof CmsSection => $model->slug,
             $model instanceof CmsCategory => $model->section->slug.'/'.$model->slug,
             $model instanceof CmsArticle => $model->section->slug

@@ -11,6 +11,11 @@
         @endforeach
     @else
         <div class="webms-widget-gallery {{ $wrapperClass }}">
+            @if ($showAlbumTitle)
+                <h2 class="webms-widget__heading">
+                    <a href="{{ \VmEngine\WebMS\Support\CmsUrl::to($albumRecord) }}" class="webms-widget__heading-link">{{ $albumRecord->translate('title') }}</a>
+                </h2>
+            @endif
             <div class="webms-gallery-grid {{ $gridClass }}">
                 @foreach ($images as $image)
                     @if ($card)

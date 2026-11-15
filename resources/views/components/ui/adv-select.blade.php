@@ -32,6 +32,10 @@ A fully featured, reactive select component that supports:
 | autoLoad          | bool        | true                | If true, auto-loads selected values from wireModel on init. |
 | disabled          | bool        | false               | If true, the select is non-interactive and visually dimmed. |
 
+Tree options: give an option a `depth` (0 = top level) and the dropdown
+indents it; the closed control, pills and search use the bare label.
+  ['value' => 7, 'label' => 'Our Team', 'depth' => 1]
+
 --------------------------------------------------------------------
 💡 Examples
 --------------------------------------------------------------------
@@ -228,6 +232,7 @@ focusInput() is a no-op while disabled).
         >
             <div
                 class="adv-select-option"
+                :style="optionIndent(item)"
                 x-text="item[labelField]"
                 @click="select(item)"
             ></div>
@@ -247,4 +252,3 @@ focusInput() is a no-op while disabled).
         </template>
     </div>
 </div>
-

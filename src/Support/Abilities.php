@@ -19,6 +19,8 @@ final class Abilities
         'webms.access.update',
         'webms.page.create', 'webms.page.read', 'webms.page.update', 'webms.page.delete',
         'webms.page.publish.read', 'webms.page.publish.update',
+        'webms.builder.create', 'webms.builder.read', 'webms.builder.update', 'webms.builder.delete',
+        'webms.builder.publish.read', 'webms.builder.publish.update',
         'webms.article.create', 'webms.article.read', 'webms.article.update', 'webms.article.delete',
         'webms.article.publish.read', 'webms.article.publish.update',
         'webms.article.section.create', 'webms.article.section.read', 'webms.article.section.update', 'webms.article.section.delete',

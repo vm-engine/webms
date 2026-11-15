@@ -4,6 +4,18 @@ All notable changes to `vm-engine/webms` are documented here. The format follows
 
 ## [Unreleased]
 
+### Added
+
+- Page Builder (Admin → Page Builder), ported from synmod-cms 2.5.0: standalone pages composed from the eight widgets on a live iframe canvas. Widgets go into the regions a template declares (`full` and `sidebar-right` ship; add more with the new `webms.builder.templates` config key) and can be dragged within and across regions, duplicated and removed (with confirmation). Regions and widgets are styled from a curated Tailwind class palette that ships compiled in `webms-frontend.css` (no host build step), including a full-width `mx-[calc(50%-50vw)]` class, plus free-text custom class names (plain names only, at most 20). Every widget has an optional heading. Edits stay in a draft until published. Builder pages get a public route, can be menu targets (*Builder Page*) and are listed in the sitemap. New abilities: `webms.builder.{create,read,update,delete}`, `webms.builder.publish.{read,update}`.
+- `<x-webms::widget.gallery>`: `showAlbumTitle` prints the album name as a linked heading above the grid (off by default; on in the Page Builder).
+- `<x-webms::ui.drawer>`: a `name` prop (opened and closed by the `open-drawer-{name}` / `close-drawer-{name}` window events; without a name it still uses the parent's `drawerOpen`), a pinned `footer` slot, and attributes forwarded to the panel.
+- `<x-webms::ui.adv-select>`: options may carry a `depth`; the dropdown indents them while the selected value and search show the bare label.
+
+### Changed
+
+- The page form's parent picker indents sub pages with adv-select `depth` instead of a `— ` label prefix.
+- README: the CSP section notes that the demo seeder's picsum.photos images need `csp.img_src` entries outside `local`.
+
 ### Fixed
 
 - Admin dark mode: the selected value in a single-select `adv-select` was dark text on a dark background and almost unreadable.
