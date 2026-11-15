@@ -618,7 +618,7 @@ span.flatpickr-weekday,
     @apply ml-1 text-sm;
 }
 .adv-select-item-single {
-    @apply text-gray-800;
+    @apply text-gray-800 dark:text-white/90;
 }
 .adv-select-placeholder {
     @apply text-gray-400 dark:text-white/30;
