@@ -102,7 +102,7 @@ describe('Delete Download', function () {
         Livewire::actingAs($this->user)
             ->test('webms::admin.download-list')
             ->call('delete', $download->delete_token)
-            ->assertDispatched('webms-notify');
+            ->assertDispatched('ui-notify');
 
         $this->assertDatabaseMissing('webms_downloads', ['id' => $download->id]);
     });

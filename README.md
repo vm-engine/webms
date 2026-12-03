@@ -59,6 +59,7 @@ It needs nothing but Laravel and Livewire. It ships its own prebuilt CSS, JS, ic
 - PHP 8.5+
 - Laravel 13
 - Livewire 4
+- `livewire/flux` ^2 and `vm-engine/ui-kit` ^0.2: the admin is built on them. Your app's Tailwind build must scan webms: add `@source '../../vendor/vm-engine/webms/resources/views';` and `@source '../../vendor/vm-engine/webms/src';` to `resources/css/app.css`.
 - `mews/purifier` (installed automatically)
 
 Optional:
@@ -291,23 +292,26 @@ The admin lives under `admin.prefix` (`/admin/cms`), behind `admin.middleware` p
 **Using your own admin layout:** set `admin.layout` to your view. It must:
 
 - render `{{ $slot }}` and use `$title` if you want the page title
-- load `webms-admin.css`, `phosphor.css` and `webms-admin.js` (and `sortable/Sortable.min.js` for drag-and-drop ordering) before `@livewireScripts`
-- include `<x-webms::ui.toastr />`
+- load your app's Vite assets (Flux + Tailwind), `@fluxAppearance` / `@fluxScripts`, and `webms-admin.js` (plus `sortable/Sortable.min.js` for drag-and-drop ordering) before `@livewireScripts`
+- include `<x-ui::toastr />` and `<x-ui::confirm-dialog />` once, outside any Livewire component
 
 ```blade
-<link rel="stylesheet" href="{{ \VmEngine\WebMS\Http\Controllers\AssetController::url('phosphor.css') }}">
-<link rel="stylesheet" href="{{ \VmEngine\WebMS\Http\Controllers\AssetController::url('webms-admin.css') }}">
-…
-<x-webms::admin-sidebar />   {{-- optional: the WebMS nav, filtered by ability --}}
-{{ $slot }}
-<x-webms::ui.toastr />
+<flux:sidebar sticky collapsible="mobile">
+    <x-webms::admin-sidebar />   {{-- optional: the WebMS nav, filtered by ability --}}
+</flux:sidebar>
+<flux:main container>{{ $slot }}</flux:main>
+<x-ui::toastr />
+<x-ui::confirm-dialog />
 {{-- data-navigate-once: body scripts otherwise re-run on every wire:navigate --}}
 <script data-navigate-once nonce="{{ csp_nonce() }}" src="{{ \VmEngine\WebMS\Http\Controllers\AssetController::url('sortable/Sortable.min.js') }}"></script>
 <script data-navigate-once nonce="{{ csp_nonce() }}" src="{{ \VmEngine\WebMS\Http\Controllers\AssetController::url('webms-admin.js') }}"></script>
 @livewireScripts
+@fluxScripts
 ```
 
-To link the CMS from your own nav, `VmEngine\WebMS\Support\AdminNav::visible()` returns the items (`label`, `url`, `icon`, `active`) the current user may see. The admin CSS honours a `.dark` class on an ancestor.
+Notifications use ui-kit's `ui-notify` event; the admin no longer loads `webms-admin.css` or Phosphor (Phosphor stays for the public layout).
+
+To link the CMS from your own nav, `VmEngine\WebMS\Support\AdminNav::visible()` returns the items (`label`, `url`, `icon`, `active`) the current user may see.  `icon` is a Heroicon name for `<flux:sidebar.item>`.
 
 ---
 

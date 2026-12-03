@@ -3,6 +3,6 @@
     data-locale-badges
 >
     @foreach ($locales as $locale)
-        <x-webms::ui.badge size="sm">{{ strtoupper($locale) }}</x-webms::ui.badge>
+        <flux:badge size="sm">{{ strtoupper($locale) }}</flux:badge>
     @endforeach
 </span>

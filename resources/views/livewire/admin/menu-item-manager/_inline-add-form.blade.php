@@ -1,29 +1,25 @@
 {{-- Inline add sub-item form. Props: parentLabel --}}
-<div class="border-t border-brand-100 bg-brand-50/40 p-4 dark:border-brand-900/50 dark:bg-brand-900/10">
-    <p class="mb-3 text-xs font-semibold uppercase tracking-wide text-brand-600 dark:text-brand-400">
+<div class="border-t border-zinc-200 bg-zinc-50 p-4 dark:border-zinc-700 dark:bg-white/5">
+    <p class="mb-3 text-xs font-semibold uppercase tracking-wide text-zinc-500 dark:text-zinc-400">
         {{ __('webms::labels.add_sub_item') }}: {{ $parentLabel }}
     </p>
     <div class="grid gap-4 sm:grid-cols-3">
-        <div>
-            <label class="form-label required">{{ __('webms::labels.label') }}</label>
-            <input
-                class="form-input @error('newLabel') has-error @enderror"
+        <flux:field>
+            <flux:label>{{ __('webms::labels.label') }} <span class="text-red-500">*</span></flux:label>
+            <flux:input
                 type="text"
-                wire:model="newLabel"
                 autofocus
+                wire:model="newLabel"
             />
-            @error('newLabel')
-                <p class="form-error">{{ $message }}</p>
-            @enderror
-        </div>
-        <div>
-            <label class="form-label">{{ __('webms::labels.target_type') }}</label>
-            <x-webms::ui.adv-select
-                wire-model="newTargetType"
-                :live="true"
+            <flux:error name="newLabel" />
+        </flux:field>
+        <flux:field>
+            <flux:label>{{ __('webms::labels.target_type') }}</flux:label>
+            <x-ui::adv-select
+                wire:model.live="newTargetType"
                 :options="$this->targetTypeOptions"
             />
-        </div>
+        </flux:field>
         <div>
             @include('webms::livewire.admin.menu-item-manager._target-selector', [
                 'targetType' => $newTargetType,
@@ -32,13 +28,10 @@
             ])
         </div>
         <div class="flex items-end">
-            <label class="flex items-center gap-2">
-                <input
-                    type="checkbox"
-                    wire:model="newOpenNewTab"
-                />
-                <span class="text-sm">{{ __('webms::labels.open_new_tab') }}</span>
-            </label>
+            <flux:checkbox
+                wire:model="newOpenNewTab"
+                label="{{ __('webms::labels.open_new_tab') }}"
+            />
         </div>
         @if (in_array($newTargetType, ['album_list', 'download_list']))
             @include('webms::livewire.admin.partials._custom-rendering-fields', [
@@ -48,18 +41,13 @@
             ])
         @endif
         <div class="flex items-end gap-2 sm:col-start-3">
-            <button
-                class="btn primary w-full"
-                type="button"
+            <flux:button
+                class="w-full"
+                variant="primary"
+                icon="plus"
                 wire:click="addItem"
-            >
-                <span class="ph ph-plus"></span> {{ __('webms::labels.add_item') }}
-            </button>
-            <button
-                class="btn"
-                type="button"
-                wire:click="cancelAddChild"
-            >{{ __('webms::labels.cancel') }}</button>
+            >{{ __('webms::labels.add_item') }}</flux:button>
+            <flux:button wire:click="cancelAddChild">{{ __('webms::labels.cancel') }}</flux:button>
         </div>
     </div>
 </div>

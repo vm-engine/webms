@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use Flux\Flux;
 use Illuminate\Contracts\Auth\Access\Authorizable;
 use Livewire\Attributes\Computed;
 use Livewire\Attributes\Locked;
@@ -141,7 +142,7 @@ new class extends Component
         }
 
         $this->addRegion = $region;
-        $this->dispatch('open-modal-builder-widget-picker');
+        Flux::modal('builder-widget-picker')->show();
     }
 
     public function addWidget(string $type): void
@@ -155,7 +156,7 @@ new class extends Component
         $this->mutate(function () use ($region, $type, &$newId): void {
             $newId = $this->service()->addWidget($this->page, $region, $type);
         });
-        $this->dispatch('close-modal-builder-widget-picker');
+        Flux::modal('builder-widget-picker')->close();
 
         if (is_string($newId)) {
             $this->selectWidget($newId);
@@ -166,7 +167,7 @@ new class extends Component
     {
         $widget = $this->service()->findDraftWidget($this->page, $id);
         if ($widget === null) {
-            $this->dispatch('webms-notify', variant: 'danger', title: 'Error', message: __('webms::builder.widget_missing'));
+            $this->dispatch('ui-notify', variant: 'danger', title: 'Error', message: __('webms::builder.widget_missing'));
 
             return;
         }
@@ -179,7 +180,7 @@ new class extends Component
         $this->widgetHeading = $widget['heading'];
         $this->widgetShowHeading = $widget['show_heading'];
         unset($this->selectedWidgetDefinition, $this->paletteGroupsForSelection);
-        $this->dispatch('open-drawer-builder-settings');
+        Flux::modal('builder-settings')->show();
     }
 
     public function saveWidget(): void
@@ -202,9 +203,6 @@ new class extends Component
 
     public function removeWidget(string $id): void
     {
-        // Closes x-webms::ui.confirm-dialog on every path, failures included.
-        $this->dispatch('webms-confirmed');
-
         $this->mutate(fn () => $this->service()->removeWidget($this->page, $id));
 
         if ($this->selectedWidgetId === $id) {
@@ -224,7 +222,7 @@ new class extends Component
         $this->regionClasses = $regions[$region]['class'];
         $this->regionCustomClass = $regions[$region]['custom_class'];
         unset($this->paletteGroupsForSelection);
-        $this->dispatch('open-drawer-builder-settings');
+        Flux::modal('builder-settings')->show();
     }
 
     public function saveRegion(): void
@@ -242,7 +240,7 @@ new class extends Component
         $this->authorizeAbility('webms.builder.publish.update');
         $this->service()->publish($this->page);
         unset($this->page);
-        $this->dispatch('webms-notify', variant: 'success', title: 'Success', message: __('webms::builder.published'));
+        $this->dispatch('ui-notify', variant: 'success', title: 'Success', message: __('webms::builder.published'));
     }
 
     public function unpublish(): void
@@ -250,13 +248,13 @@ new class extends Component
         $this->authorizeAbility('webms.builder.publish.update');
         $this->service()->unpublish($this->page);
         unset($this->page);
-        $this->dispatch('webms-notify', variant: 'success', title: 'Success', message: __('webms::builder.unpublished'));
+        $this->dispatch('ui-notify', variant: 'success', title: 'Success', message: __('webms::builder.unpublished'));
     }
 
     #[Computed()]
     public function breadcrumbs(): Breadcrumbs
     {
-        return Breadcrumbs::make(label: __('webms::builder.list'), icon: 'ph ph-layout', url: route('webms.admin.builder.index'))
+        return Breadcrumbs::make(label: __('webms::builder.list'), url: route('webms.admin.builder.index'))
             ->add(label: $this->page->title);
     }
 
@@ -270,7 +268,7 @@ new class extends Component
         try {
             $change();
         } catch (InvalidArgumentException $e) {
-            $this->dispatch('webms-notify', variant: 'danger', title: 'Error', message: $e->getMessage());
+            $this->dispatch('ui-notify', variant: 'danger', title: 'Error', message: $e->getMessage());
 
             return;
         }

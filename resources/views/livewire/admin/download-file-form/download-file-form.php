@@ -46,7 +46,7 @@ new class extends Component
         );
 
         $this->form->update();
-        $this->dispatch('webms-notify', variant: 'success', title: 'Success', message: __('webms::labels.file_updated'));
+        $this->dispatch('ui-notify', variant: 'success', title: 'Success', message: __('webms::labels.file_updated'));
         $this->redirect(route('webms.admin.download.files', ['downloadId' => $this->downloadId]), navigate: true);
     }
 
@@ -65,7 +65,7 @@ new class extends Component
     #[Computed()]
     public function breadcrumbs(): Breadcrumbs
     {
-        return Breadcrumbs::make(label: __('webms::labels.download_list'), icon: 'ph ph-download-simple', url: route('webms.admin.download.index'))
+        return Breadcrumbs::make(label: __('webms::labels.download_list'), url: route('webms.admin.download.index'))
             ->add(label: $this->download->title, url: route('webms.admin.download.form', ['id' => $this->downloadId]))
             ->add(label: __('webms::labels.manage_files'), url: route('webms.admin.download.files', ['downloadId' => $this->downloadId]))
             ->add(label: $this->title());

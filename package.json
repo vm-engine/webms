@@ -4,7 +4,7 @@
     "description": "Package-time build for vm-engine/webms prebuilt assets (resources/dist). Hosts never run this.",
     "type": "module",
     "scripts": {
-        "build:css": "tailwindcss -i resources/css/admin.css -o resources/dist/webms-admin.css --minify && tailwindcss -i resources/css/frontend.css -o resources/dist/webms-frontend.css --minify",
+        "build:css": "tailwindcss -i resources/css/frontend.css -o resources/dist/webms-frontend.css --minify",
         "build:js": "node scripts/build-js.mjs",
         "build": "npm run build:css && npm run build:js"
     },

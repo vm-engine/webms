@@ -103,7 +103,7 @@ describe('Delete Section', function () {
         Livewire::actingAs($this->user)
             ->test('webms::admin.section-list')
             ->call('delete', $section->delete_token)
-            ->assertDispatched('webms-notify');
+            ->assertDispatched('ui-notify');
 
         $this->assertDatabaseMissing('webms_sections', ['id' => $section->id]);
     });

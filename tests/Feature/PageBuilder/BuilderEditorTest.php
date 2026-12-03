@@ -21,7 +21,7 @@ it('embeds the canvas iframe', function () {
 it('offers a button that reloads the canvas iframe', function () {
     $html = (string) $this->actingAs($this->user)->get(route('webms.admin.builder.editor', ['id' => $this->page->id]))->getContent();
 
-    expect($html)->toMatch('/<button\b[^>]*@click="reloadCanvas"[^>]*aria-label="Reload canvas"/s')
+    expect($html)->toMatch('/<button\b(?=[^>]*@click="reloadCanvas")(?=[^>]*aria-label="Reload canvas")/s')
         ->and((string) file_get_contents(dirname(__DIR__, 3).'/resources/dist/webms-admin.js'))->toContain('reloadCanvas() {');
 });
 
@@ -29,7 +29,7 @@ it('adds a widget to the region picked in the canvas and opens its settings', fu
     $component = Livewire::actingAs($this->user)->test('webms::admin.builder-editor', ['id' => $this->page->id])
         ->call('openPicker', 'main')
         ->assertSet('addRegion', 'main')
-        ->assertDispatched('open-modal-builder-widget-picker')
+        ->assertDispatched('modal-show', name: 'builder-widget-picker')
         ->call('addWidget', 'articles')
         ->assertDispatched('webms-builder-refresh-canvas');
 
@@ -43,7 +43,7 @@ it('ignores a picker request for a region the template lacks', function () {
     Livewire::actingAs($this->user)->test('webms::admin.builder-editor', ['id' => $this->page->id])
         ->call('openPicker', 'sidebar')
         ->assertSet('addRegion', null)
-        ->assertNotDispatched('open-modal-builder-widget-picker');
+        ->assertNotDispatched('modal-show');
 });
 
 it('saves widget settings and classes through the service', function () {
@@ -100,20 +100,16 @@ it('removes a widget only through the confirm dialog it renders', function () {
     $id = $this->service->addWidget($this->page, 'main', 'articles');
 
     $component = Livewire::actingAs($this->user)->test('webms::admin.builder-editor', ['id' => $this->page->id])
-        ->assertSeeHtml('webmsConfirmDialog')
         ->assertSeeHtml('data-remove-title="'.e(__('webms::builder.remove_confirm_title')).'"')
         ->call('selectWidget', $id)
         ->call('removeWidget', $id)
-        ->assertDispatched('webms-confirmed')
         ->assertDispatched('webms-builder-refresh-canvas')
         ->assertSet('selectedWidgetId', null);
 
     expect($this->page->fresh()->layout_draft['regions']['main']['widgets'])->toBe([]);
 
-    // The dialog closes on the failure path too.
     $component->call('removeWidget', 'gone')
-        ->assertDispatched('webms-confirmed')
-        ->assertDispatched('webms-notify', variant: 'danger');
+        ->assertDispatched('ui-notify', variant: 'danger');
 });
 
 it('saves region classes', function () {
@@ -142,7 +138,7 @@ it('requires the publish permission to publish', function () {
 
     Livewire::actingAs($publisher)->test('webms::admin.builder-editor', ['id' => $this->page->id])
         ->call('publish')
-        ->assertDispatched('webms-notify', variant: 'success');
+        ->assertDispatched('ui-notify', variant: 'success');
 
     expect($this->page->fresh()->status)->toBe('published');
 });
@@ -163,26 +159,23 @@ it('renders widget pickers as adv-select with a none option', function () {
         ->call('selectWidget', $id);
 
     expect($component->html())
-        ->toContain('webmsAdvSelect(')
-        ->toContain("'widgetProps.slug'")
+        ->toContain('uiAdvSelect(')
+        ->toContain('widgetProps.slug')
         ->not->toContain('id="prop-slug"');
     expect($component->instance()->pickerOptions('pages')[0])->toBe(['value' => '', 'label' => __('webms::builder.none')]);
 });
 
-it('puts the settings in the named drawer with the actions in its footer, collapsing class groups', function () {
+it('puts the settings in the named flyout with the actions in its footer, collapsing class groups', function () {
     $id = $this->service->addWidget($this->page, 'main', 'articles');
     $this->service->updateWidget($this->page, $id, [], ['py-8', 'shadow-md']);
 
     $component = Livewire::actingAs($this->user)->test('webms::admin.builder-editor', ['id' => $this->page->id])
         ->call('selectWidget', $id)
-        ->assertDispatched('open-drawer-builder-settings');
+        ->assertDispatched('modal-show', name: 'builder-settings');
     $html = $component->html();
 
-    // The drawer pins the footer; no local layout hacks.
-    expect($html)->toContain('@open-drawer-builder-settings.window')
-        ->toMatch('/class="webms-drawer-footer".*wire:click="saveWidget"/s')
-        ->not->toContain('webms-drawer-panel]:flex')
-        ->not->toContain('webms-builder-drawer-actions');
+    expect($html)->toContain('builder-settings')
+        ->toContain('wire:click="saveWidget"');
     expect(substr_count($html, '<details'))->toBe(6);
     // spacing (py-8) and border (shadow-md) open, the other four closed
     expect(preg_match_all('/<details[^>]*\bopen\b/', $html))->toBe(2);

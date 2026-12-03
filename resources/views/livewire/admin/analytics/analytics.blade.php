@@ -2,29 +2,24 @@
     @include('webms::partials.breadcrumbs', ['breadcrumbs' => $this->breadcrumbs])
 
     @if ($this->isDummyMode)
-        <div class="mb-6">
-            <x-webms::ui.alert
-                type="warning"
-                :message="__('webms::labels.analytics_dummy_notice')"
-                :dismissible="false"
-            />
-        </div>
+        <flux:callout class="mb-6" variant="warning" icon="exclamation-triangle">
+            <flux:callout.text>{{ __('webms::labels.analytics_dummy_notice') }}</flux:callout.text>
+        </flux:callout>
     @endif
 
     <div class="mb-6 flex flex-wrap items-center justify-end gap-3">
         <div class="w-48">
-            <select class="form-input" aria-label="{{ __('webms::labels.analytics') }}" wire:model.live="range">
+            <flux:select aria-label="{{ __('webms::labels.analytics') }}" wire:model.live="range">
                 @foreach ($this->rangeOptions as $option)
-                    <option value="{{ $option['value'] }}">{{ $option['label'] }}</option>
+                    <flux:select.option value="{{ $option['value'] }}">{{ $option['label'] }}</flux:select.option>
                 @endforeach
-            </select>
+            </flux:select>
         </div>
 
         @webmsCan('webms.analytics.update')
-        <button class="btn secondary" type="button" wire:click="refresh" wire:loading.attr="disabled">
-            <span class="ph ph-arrows-clockwise" wire:loading.class="animate-spin" wire:target="refresh"></span>
-            {{ __('webms::labels.analytics_refresh') }}
-        </button>
+            <flux:button icon="arrow-path" wire:click="refresh" wire:loading.attr="disabled">
+                {{ __('webms::labels.analytics_refresh') }}
+            </flux:button>
         @endwebmsCan
     </div>
 

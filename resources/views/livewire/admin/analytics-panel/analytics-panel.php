@@ -65,10 +65,10 @@ new class extends Component
 
         return [
             'tiles' => [
-                ['label' => __('webms::labels.analytics_users'), 'value' => number_format($totals['users']), 'icon' => 'ph ph-users'],
-                ['label' => __('webms::labels.analytics_sessions'), 'value' => number_format($totals['sessions']), 'icon' => 'ph ph-browsers'],
-                ['label' => __('webms::labels.analytics_views'), 'value' => number_format($totals['views']), 'icon' => 'ph ph-eye'],
-                ['label' => __('webms::labels.analytics_engagement_rate'), 'value' => self::percent($totals['engagement_rate']), 'icon' => 'ph ph-hand-pointing'],
+                ['label' => __('webms::labels.analytics_users'), 'value' => number_format($totals['users']), 'icon' => 'users'],
+                ['label' => __('webms::labels.analytics_sessions'), 'value' => number_format($totals['sessions']), 'icon' => 'computer-desktop'],
+                ['label' => __('webms::labels.analytics_views'), 'value' => number_format($totals['views']), 'icon' => 'eye'],
+                ['label' => __('webms::labels.analytics_engagement_rate'), 'value' => self::percent($totals['engagement_rate']), 'icon' => 'cursor-arrow-rays'],
             ],
             'trend_label' => __('webms::labels.analytics_trend', ['metric' => __('webms::labels.analytics_views')]),
             'trend' => TrendLine::points(array_column($overview['daily'], 'views')),
@@ -96,10 +96,10 @@ new class extends Component
 
         return [
             'tiles' => [
-                ['label' => __('webms::labels.analytics_clicks'), 'value' => number_format($totals['clicks']), 'icon' => 'ph ph-cursor-click'],
-                ['label' => __('webms::labels.analytics_impressions'), 'value' => number_format($totals['impressions']), 'icon' => 'ph ph-eye'],
-                ['label' => __('webms::labels.analytics_ctr'), 'value' => self::percent($totals['ctr']), 'icon' => 'ph ph-percent'],
-                ['label' => __('webms::labels.analytics_position'), 'value' => number_format($totals['position'], 1), 'icon' => 'ph ph-ranking'],
+                ['label' => __('webms::labels.analytics_clicks'), 'value' => number_format($totals['clicks']), 'icon' => 'cursor-arrow-rays'],
+                ['label' => __('webms::labels.analytics_impressions'), 'value' => number_format($totals['impressions']), 'icon' => 'eye'],
+                ['label' => __('webms::labels.analytics_ctr'), 'value' => self::percent($totals['ctr']), 'icon' => 'receipt-percent'],
+                ['label' => __('webms::labels.analytics_position'), 'value' => number_format($totals['position'], 1), 'icon' => 'chart-bar'],
             ],
             'trend_label' => __('webms::labels.analytics_trend', ['metric' => __('webms::labels.analytics_clicks')]),
             'trend' => TrendLine::points(array_column($performance['daily'], 'clicks')),

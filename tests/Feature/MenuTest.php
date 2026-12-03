@@ -60,7 +60,7 @@ describe('Create Menu', function () {
             ->set('form.name', 'Footer Menu')
             ->set('form.position', 'footer')
             ->call('save')
-            ->assertDispatched('webms-notify');
+            ->assertDispatched('ui-notify');
 
         $this->assertDatabaseHas('webms_menus', [
             'name' => 'Footer Menu',
@@ -98,7 +98,7 @@ describe('Delete Menu', function () {
         Livewire::actingAs($this->user)
             ->test('webms::admin.menu-list')
             ->call('delete', $menu->delete_token)
-            ->assertDispatched('webms-notify');
+            ->assertDispatched('ui-notify');
 
         $this->assertDatabaseMissing('webms_menus', ['id' => $menu->id]);
     });

@@ -1,142 +1,112 @@
 <div class="mt-6">
-    <x-webms::ui.confirm-dialog />
-
-    <x-webms::ui.panel :title="__('webms::labels.media_galleries')">
-        <div class="webms-panel-body space-y-4 p-5 sm:p-6">
+    <x-webms::card :title="__('webms::labels.media_galleries')">
+        <div class="space-y-4">
             <div class="flex flex-wrap items-center justify-between gap-4">
-                <p class="form-help">{{ __('webms::labels.media_galleries_hint') }}</p>
-                <button
-                    class="btn xs primary"
-                    type="button"
+                <flux:text size="sm">{{ __('webms::labels.media_galleries_hint') }}</flux:text>
+                <flux:button
+                    size="sm"
+                    variant="primary"
+                    icon="plus"
                     wire:click="create"
-                >
-                    <span class="ph ph-plus"></span> {{ __('webms::labels.media_gallery_add') }}
-                </button>
+                >{{ __('webms::labels.media_gallery_add') }}</flux:button>
             </div>
 
             @forelse ($this->galleries as $gallery)
                 <div
-                    class="flex flex-wrap items-center gap-3 rounded border border-gray-200 p-3 dark:border-gray-700"
+                    class="flex flex-wrap items-center gap-3 rounded-lg border border-zinc-200 p-3 dark:border-zinc-700"
                     wire:key="mg-{{ $gallery->id }}"
                 >
                     <div class="min-w-0 flex-1">
                         <p class="truncate text-sm font-medium">{{ $gallery->title }}</p>
-                        <p class="text-xs text-gray-400">
-                            {{ __('webms::labels.media_gallery_layout_' . $gallery->layout) }} &bull;
+                        <p class="text-xs text-zinc-400">
+                            {{ __('webms::labels.media_gallery_layout_'.$gallery->layout) }} &bull;
                             {{ $gallery->images_count }} {{ __('webms::labels.media_gallery_images') }}
                         </p>
                     </div>
-                    <div
-                        class="flex items-center gap-1"
-                        x-data="cmsCopyGalleryTag({{ json_encode($gallery->tag()) }})"
-                    >
-                        <code
-                            class="rounded bg-gray-100 px-2 py-1 text-xs dark:bg-gray-800">{{ $gallery->tag() }}</code>
-                        <button
-                            class="btn xs secondary"
-                            type="button"
-                            title="{{ __('webms::labels.media_gallery_copy_tag') }}"
-                            @click="copy()"
-                        >
-                            <span
-                                class="ph ph-copy"
-                                x-show="! copied"
-                            ></span>
-                            <span
-                                class="ph ph-check"
-                                x-show="copied"
-                                x-cloak
-                            ></span>
-                        </button>
+                    <div class="flex items-center gap-1">
+                        <code class="rounded bg-zinc-100 px-2 py-1 text-xs dark:bg-zinc-800">{{ $gallery->tag() }}</code>
+                        <x-ui::copy-button
+                            :text="$gallery->tag()"
+                            :label="__('webms::labels.media_gallery_copy_tag')"
+                        />
                     </div>
                     <div class="flex gap-1">
-                        <button
-                            class="btn xs secondary"
-                            type="button"
-                            title="{{ __('webms::labels.media_gallery_images') }}"
-                            wire:click="openImages({{ $gallery->id }})"
-                        >
-                            <span class="ph ph-images"></span>
-                        </button>
-                        <button
-                            class="btn xs secondary"
-                            type="button"
-                            title="{{ __('webms::labels.edit') }}"
-                            wire:click="edit({{ $gallery->id }})"
-                        >
-                            <span class="ph ph-pen"></span>
-                        </button>
-                        <button
-                            class="btn xs danger"
-                            type="button"
-                            data-title="{{ __('webms::labels.delete') }}"
-                            data-message="{{ __('webms::labels.media_gallery_delete_confirm') }}"
-                            data-confirm="{{ __('webms::labels.yes_delete') }}"
-                            data-component="{{ $this->getId() }}"
-                            @click="$dispatch('webms-confirm', {
-                                title: $el.dataset.title,
-                                message: $el.dataset.message,
-                                confirmText: $el.dataset.confirm,
-                                confirmColor: 'danger',
-                                icon: 'ph ph-trash',
-                                wireMethod: 'deleteGallery',
-                                wireParams: ['{{ $gallery->delete_token }}'],
-                                wireComponent: $el.dataset.component
-                            })"
-                        >
-                            <span class="ph ph-trash"></span>
-                        </button>
+                        <flux:tooltip :content="__('webms::labels.media_gallery_images')">
+                            <flux:button
+                                size="sm"
+                                variant="ghost"
+                                square
+                                icon="photo"
+                                :aria-label="__('webms::labels.media_gallery_images')"
+                                wire:click="openImages({{ $gallery->id }})"
+                            />
+                        </flux:tooltip>
+                        <flux:tooltip :content="__('webms::labels.edit')">
+                            <flux:button
+                                size="sm"
+                                variant="ghost"
+                                square
+                                icon="pencil-square"
+                                :aria-label="__('webms::labels.edit')"
+                                wire:click="edit({{ $gallery->id }})"
+                            />
+                        </flux:tooltip>
+                        <x-ui::confirm-button
+                            method="deleteGallery"
+                            :token="$gallery->delete_token"
+                            :label="__('webms::labels.delete')"
+                            :title="__('webms::labels.delete')"
+                            :message="__('webms::labels.media_gallery_delete_confirm')"
+                            :confirm-text="__('webms::labels.yes_delete')"
+                        />
                     </div>
                 </div>
             @empty
-                <p class="webms-empty-state-text">{{ __('webms::labels.media_gallery_empty') }}</p>
+                <flux:text class="py-4 text-center">{{ __('webms::labels.media_gallery_empty') }}</flux:text>
             @endforelse
 
             @if ($this->activeGallery)
                 <div
-                    class="space-y-4 rounded border border-gray-200 p-4 dark:border-gray-700"
+                    class="space-y-4 rounded-lg border border-zinc-200 p-4 dark:border-zinc-700"
                     wire:key="mg-images-{{ $this->activeGallery->id }}"
                 >
                     <div class="flex items-center justify-between">
-                        <h4 class="text-sm font-medium">
+                        <flux:heading>
                             {{ $this->activeGallery->title }}: {{ __('webms::labels.media_gallery_images') }}
-                        </h4>
-                        <button
-                            class="btn xs secondary"
-                            type="button"
+                        </flux:heading>
+                        <flux:button
+                            size="sm"
+                            variant="ghost"
+                            square
+                            icon="x-mark"
+                            aria-label="{{ __('webms::labels.close') }}"
                             wire:click="closeImages"
-                        >
-                            <span class="ph ph-x"></span>
-                        </button>
+                        />
                     </div>
 
-                    <div>
-                        <label class="form-label">{{ __('webms::labels.media_gallery_add_image') }}</label>
+                    <flux:field>
+                        <flux:label>{{ __('webms::labels.media_gallery_add_image') }}</flux:label>
                         <div class="flex items-start gap-2">
                             <div class="flex-1">
                                 <livewire:webms::file-field
-                            :record="true"
+                                    :record="true"
                                     wire:model="newImageUrl"
                                     accept="image/*"
                                     picker-key="media-gallery-add"
                                     wire:key="mg-fm-add-{{ $this->activeGallery->id }}"
                                 />
                             </div>
-                            <button
-                                class="btn primary"
-                                type="button"
+                            <flux:button
+                                variant="primary"
+                                square
+                                icon="plus"
+                                aria-label="{{ __('webms::labels.media_gallery_add_image') }}"
                                 wire:click="addImage"
-                            >
-                                <span class="ph ph-plus"></span>
-                            </button>
+                            />
                         </div>
-                        @error('newFileId')
-                            <p class="form-error">{{ $message }}</p>
-                        @enderror
-                        @error('newImageUrl')
-                            <p class="form-error">{{ $message }}</p>
-                        @enderror
-                    </div>
+                        <flux:error name="newFileId" />
+                        <flux:error name="newImageUrl" />
+                    </flux:field>
 
                     <div
                         class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3"
@@ -144,52 +114,38 @@
                     >
                         @forelse ($this->activeGallery->images as $image)
                             <div
-                                class="rounded-lg border border-gray-200 dark:border-gray-700"
+                                class="rounded-lg border border-zinc-200 dark:border-zinc-700"
                                 data-id="{{ $image->id }}"
                                 wire:key="mg-img-{{ $image->id }}"
                             >
-                                <div class="relative aspect-video bg-gray-100 dark:bg-gray-800">
+                                <div class="relative aspect-video bg-zinc-100 dark:bg-zinc-800">
                                     @if ($image->file)
                                         <img
-                                            class="h-full w-full rounded-t-lg object-cover"
+                                            class="size-full rounded-t-lg object-cover"
                                             src="{{ $image->file->getThumbnailUrl() }}"
                                             alt=""
                                             loading="lazy"
                                         />
                                     @endif
-                                    <div class="absolute right-1 top-1 flex gap-1">
+                                    <div class="absolute end-1 top-1 flex items-center gap-1 rounded-md bg-white/90 p-0.5 dark:bg-zinc-900/90">
                                         <span
-                                            class="btn xs secondary mg-drag-handle cursor-grab"
+                                            class="mg-drag-handle flex size-8 cursor-grab items-center justify-center text-zinc-400"
                                             title="Drag to reorder"
-                                        >
-                                            <span class="ph ph-dots-six-vertical"></span>
-                                        </span>
-                                        <button
-                                            class="btn xs danger"
-                                            type="button"
-                                            data-title="{{ __('webms::labels.delete') }}"
-                                            data-message="{{ __('webms::labels.media_gallery_image_delete_confirm') }}"
-                                            data-confirm="{{ __('webms::labels.yes_delete') }}"
-                                            data-component="{{ $this->getId() }}"
-                                            @click="$dispatch('webms-confirm', {
-                                                title: $el.dataset.title,
-                                                message: $el.dataset.message,
-                                                confirmText: $el.dataset.confirm,
-                                                confirmColor: 'danger',
-                                                icon: 'ph ph-trash',
-                                                wireMethod: 'removeImage',
-                                                wireParams: ['{{ $image->delete_token }}'],
-                                                wireComponent: $el.dataset.component
-                                            })"
-                                        >
-                                            <span class="ph ph-trash"></span>
-                                        </button>
+                                        ><flux:icon.bars-3 class="size-4" /></span>
+                                        <x-ui::confirm-button
+                                            method="removeImage"
+                                            :token="$image->delete_token"
+                                            :label="__('webms::labels.delete')"
+                                            :title="__('webms::labels.delete')"
+                                            :message="__('webms::labels.media_gallery_image_delete_confirm')"
+                                            :confirm-text="__('webms::labels.yes_delete')"
+                                        />
                                     </div>
                                 </div>
                                 <div class="space-y-2 p-2">
                                     @foreach ($this->locales as $locale)
-                                        <input
-                                            class="form-input text-sm"
+                                        <flux:input
+                                            size="sm"
                                             type="text"
                                             placeholder="{{ __('webms::labels.caption') }} ({{ strtoupper($locale) }})"
                                             wire:model="captions.{{ $image->id }}.{{ $locale }}"
@@ -198,121 +154,80 @@
                                 </div>
                             </div>
                         @empty
-                            <p class="webms-empty-state-text">{{ __('webms::labels.media_gallery_no_images') }}</p>
+                            <flux:text class="col-span-full py-4 text-center">{{ __('webms::labels.media_gallery_no_images') }}</flux:text>
                         @endforelse
                     </div>
 
                     @if ($this->activeGallery->images->isNotEmpty())
                         <div class="flex justify-end">
-                            <button
-                                class="btn sm primary"
-                                type="button"
+                            <flux:button
+                                size="sm"
+                                variant="primary"
                                 wire:click="saveCaptions"
-                            >
-                                {{ __('webms::labels.media_gallery_save_captions') }}
-                            </button>
+                            >{{ __('webms::labels.media_gallery_save_captions') }}</flux:button>
                         </div>
                     @endif
                 </div>
             @endif
         </div>
-    </x-webms::ui.panel>
+    </x-webms::card>
 
-    <x-webms::ui.modal
+    <flux:modal
         name="media-gallery-form"
-        maxWidth="lg"
+        class="md:w-[32rem]"
     >
-        <div class="webms-modal-header">
-            <h3 class="webms-modal-title">
+        <div class="space-y-4">
+            <flux:heading size="lg">
                 {{ $editingId ? __('webms::labels.media_gallery_edit') : __('webms::labels.media_gallery_add') }}
-            </h3>
-            <button
-                class="webms-modal-close"
-                type="button"
-                @click="$dispatch('close-modal-media-gallery-form')"
-            >
-                <span class="ph ph-x"></span>
-            </button>
-        </div>
-        <div class="webms-modal-body space-y-4">
-            <div>
-                <label
-                    class="form-label required"
-                    for="mg_title"
-                >{{ __('webms::labels.title') }}</label>
-                <input
-                    class="form-input"
+            </flux:heading>
+
+            <flux:field>
+                <flux:label for="mg_title">{{ __('webms::labels.title') }} <span class="text-red-500">*</span></flux:label>
+                <flux:input
                     id="mg_title"
                     type="text"
                     wire:model.live.debounce.400ms="title"
                 />
-                @error('title')
-                    <p class="form-error">{{ $message }}</p>
-                @enderror
-            </div>
-            <div>
-                <label
-                    class="form-label required"
-                    for="mg_key"
-                >{{ __('webms::labels.media_gallery_key') }}</label>
-                <input
-                    class="form-input font-mono text-sm"
+                <flux:error name="title" />
+            </flux:field>
+            <flux:field>
+                <flux:label for="mg_key">{{ __('webms::labels.media_gallery_key') }} <span class="text-red-500">*</span></flux:label>
+                <flux:input
+                    class="font-mono"
                     id="mg_key"
                     type="text"
                     wire:model="key"
                 />
-                @error('key')
-                    <p class="form-error">{{ $message }}</p>
-                @enderror
-            </div>
-            <div>
-                <label
-                    class="form-label required"
-                    for="mg_layout"
-                >{{ __('webms::labels.media_gallery_layout') }}</label>
-                <select
-                    class="form-select"
+                <flux:error name="key" />
+            </flux:field>
+            <flux:field>
+                <flux:label for="mg_layout">{{ __('webms::labels.media_gallery_layout') }} <span class="text-red-500">*</span></flux:label>
+                <flux:select
                     id="mg_layout"
                     wire:model="layout"
                 >
-                    <option value="slider">{{ __('webms::labels.media_gallery_layout_slider') }}</option>
-                    <option value="grid">{{ __('webms::labels.media_gallery_layout_grid') }}</option>
-                </select>
-                @error('layout')
-                    <p class="form-error">{{ $message }}</p>
-                @enderror
+                    <flux:select.option value="slider">{{ __('webms::labels.media_gallery_layout_slider') }}</flux:select.option>
+                    <flux:select.option value="grid">{{ __('webms::labels.media_gallery_layout_grid') }}</flux:select.option>
+                </flux:select>
+                <flux:error name="layout" />
+            </flux:field>
+
+            <div class="flex justify-end gap-2 pt-2">
+                <flux:modal.close>
+                    <flux:button variant="ghost">{{ __('webms::labels.cancel') }}</flux:button>
+                </flux:modal.close>
+                <flux:button
+                    variant="primary"
+                    wire:click="saveGallery"
+                >{{ __('webms::labels.save') }}</flux:button>
             </div>
         </div>
-        <div class="webms-modal-footer">
-            <button
-                class="btn secondary"
-                type="button"
-                @click="$dispatch('close-modal-media-gallery-form')"
-            >{{ __('webms::labels.cancel') }}</button>
-            <button
-                class="btn primary"
-                type="button"
-                wire:click="saveGallery"
-            >{{ __('webms::labels.save') }}</button>
-        </div>
-    </x-webms::ui.modal>
+    </flux:modal>
 </div>
 
 <script nonce="{{ csp_nonce() }}">
     (() => {
         const register = () => {
-            Alpine.data('cmsCopyGalleryTag', (tag) => ({
-                tag,
-                copied: false,
-                copy() {
-                    navigator.clipboard.writeText(this.tag);
-                    this.copied = true;
-                    setTimeout(() => {
-                        this.copied = false;
-                    }, 1500);
-                },
-            }));
-
             Alpine.data('cmsSortableMediaGalleryImages', () => ({
                 init() {
                     new Sortable(this.$el, {

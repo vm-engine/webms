@@ -9,57 +9,48 @@
             wire:key="webms-file-picker-{{ $pickerKey ?: $this->getId() }}"
         />
     @else
-        @if ($label !== '')
-            <label
-                class="form-label"
-                for="{{ $this->inputId }}"
-            >{{ $label }}</label>
-        @endif
+        <flux:field>
+            @if ($label !== '')
+                <flux:label for="{{ $this->inputId }}">{{ $label }}</flux:label>
+            @endif
 
-        @if ($value !== '')
-            <div class="webms-file-field__current">
-                @if ($this->isImage)
-                    <img
-                        class="webms-file-field__preview"
-                        src="{{ $value }}"
-                        alt=""
-                    >
-                @endif
-                <a
-                    class="webms-file-field__link"
-                    href="{{ $value }}"
-                    target="_blank"
-                    rel="noopener"
-                >{{ basename(parse_url($value, PHP_URL_PATH) ?: $value) }}</a>
-                <button
-                    class="btn btn-icon secondary xs"
-                    type="button"
-                    wire:click="clear"
-                    aria-label="{{ __('webms::labels.remove') }}"
-                    title="{{ __('webms::labels.remove') }}"
-                >
-                    <i
-                        class="ph ph-x"
-                        aria-hidden="true"
-                    ></i>
-                </button>
-            </div>
-        @endif
+            @if ($value !== '')
+                <div class="flex items-center gap-3">
+                    @if ($this->isImage)
+                        <img
+                            class="size-12 rounded border border-zinc-200 object-cover dark:border-zinc-700"
+                            src="{{ $value }}"
+                            alt=""
+                        >
+                    @endif
+                    <a
+                        class="text-sm underline"
+                        href="{{ $value }}"
+                        target="_blank"
+                        rel="noopener"
+                    >{{ basename(parse_url($value, PHP_URL_PATH) ?: $value) }}</a>
+                    <flux:button
+                        size="xs"
+                        variant="ghost"
+                        square
+                        icon="x-mark"
+                        aria-label="{{ __('webms::labels.remove') }}"
+                        wire:click="clear"
+                    />
+                </div>
+            @endif
 
-        <input
-            class="form-input @error('upload') has-error @enderror"
-            id="{{ $this->inputId }}"
-            type="file"
-            wire:model="upload"
-            @if ($accept !== '*') accept="{{ $accept }}" @endif
-        >
-        <p
-            class="form-help"
-            wire:loading
-            wire:target="upload"
-        >{{ __('webms::labels.uploading') }}</p>
-        @error('upload')
-            <p class="form-error-message">{{ $message }}</p>
-        @enderror
+            <flux:input
+                id="{{ $this->inputId }}"
+                type="file"
+                wire:model="upload"
+                :accept="$accept !== '*' ? $accept : null"
+            />
+            <flux:description
+                wire:loading
+                wire:target="upload"
+            >{{ __('webms::labels.uploading') }}</flux:description>
+            <flux:error name="upload" />
+        </flux:field>
     @endif
 </div>

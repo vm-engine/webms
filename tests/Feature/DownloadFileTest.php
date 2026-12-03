@@ -56,7 +56,7 @@ describe('Create Download File', function () {
             ->set('newFileTitle', 'User Manual')
             ->set('newFileDescription', 'PDF manual')
             ->call('addFile')
-            ->assertDispatched('webms-notify');
+            ->assertDispatched('ui-notify');
 
         $this->assertDatabaseHas('webms_download_files', [
             'download_id' => $this->download->id,
@@ -76,7 +76,7 @@ describe('Delete Download File', function () {
         Livewire::actingAs($this->user)
             ->test('webms::admin.download-file-manager', ['downloadId' => $this->download->id])
             ->call('deleteFile', $file->delete_token)
-            ->assertDispatched('webms-notify');
+            ->assertDispatched('ui-notify');
 
         $this->assertDatabaseMissing('webms_download_files', ['id' => $file->id]);
     });

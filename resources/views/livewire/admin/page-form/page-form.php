@@ -75,10 +75,10 @@ new class extends Component
 
         if ($this->pageId) {
             $this->form->update();
-            $this->dispatch('webms-notify', variant: 'success', title: 'Success', message: __('webms::labels.page_updated'));
+            $this->dispatch('ui-notify', variant: 'success', title: 'Success', message: __('webms::labels.page_updated'));
         } else {
             $this->form->store(auth()->id());
-            $this->dispatch('webms-notify', variant: 'success', title: 'Success', message: __('webms::labels.page_created'));
+            $this->dispatch('ui-notify', variant: 'success', title: 'Success', message: __('webms::labels.page_created'));
         }
         $this->redirect(route('webms.admin.page.index'), navigate: true);
     }
@@ -171,7 +171,7 @@ new class extends Component
     #[Computed()]
     public function breadcrumbs(): Breadcrumbs
     {
-        return Breadcrumbs::make(label: __('webms::labels.page_list'), icon: 'ph ph-file-text', url: route('webms.admin.page.index'))
+        return Breadcrumbs::make(label: __('webms::labels.page_list'), url: route('webms.admin.page.index'))
             ->add(label: $this->title());
     }
 

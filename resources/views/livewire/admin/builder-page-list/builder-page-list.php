@@ -42,13 +42,12 @@ new class extends Component
         try {
             app(CmsBuilderPageService::class)->deleteByToken($token);
         } catch (Exception $e) {
-            $this->dispatch('webms-notify', variant: 'danger', title: 'Error', message: $e->getMessage());
+            $this->dispatch('ui-notify', variant: 'danger', title: 'Error', message: $e->getMessage());
 
             return;
         }
 
-        $this->dispatch('webms-confirmed');
-        $this->dispatch('webms-notify', variant: 'success', title: 'Success', message: __('webms::builder.deleted'));
+        $this->dispatch('ui-notify', variant: 'success', title: 'Success', message: __('webms::builder.deleted'));
         unset($this->pages);
     }
 
@@ -64,7 +63,7 @@ new class extends Component
     #[Computed()]
     public function breadcrumbs(): Breadcrumbs
     {
-        return Breadcrumbs::make(label: __('webms::builder.list'), icon: 'ph ph-layout');
+        return Breadcrumbs::make(label: __('webms::builder.list'));
     }
 
     public function render()

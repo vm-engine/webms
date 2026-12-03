@@ -1,167 +1,118 @@
-<div x-data="{ pageName: '{{ $this->title() }}', drawerOpen: false }">
+<div x-data="{ pageName: '{{ $this->title() }}' }">
     @include('webms::partials.breadcrumbs', ['breadcrumbs' => $this->breadcrumbs])
 
-    <x-webms::ui.confirm-dialog />
-
-    <div class="space-y-5 sm:space-y-6">
-        <x-webms::ui.panel :title="__('webms::labels.album_list')">
-            <x-slot:toolbar>
-                @webmsCan('webms.gallery.album.create|webms.gallery.banner.create')
-                <a
-                    class="btn primary w-full justify-center sm:w-auto"
-                    href="{{ route('webms.admin.album.form') }}"
-                    wire:navigate
-                >
-                    <span class="ph ph-plus"></span> {{ __('webms::labels.add') }}
-                </a>
-                @endwebmsCan
-                <x-webms::ui.search-box
+    <flux:card class="space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+            <flux:heading size="lg">{{ __('webms::labels.album_list') }}</flux:heading>
+            <div class="flex w-full flex-wrap items-center gap-2 sm:w-auto">
+                <flux:input
+                    class="sm:w-64"
+                    icon="magnifying-glass"
+                    clearable
                     :placeholder="__('webms::labels.search')"
                     wire:model.live.debounce="q"
-                >
-                    <x-slot:trailing>
-                        <button
-                            type="button"
-                            class="btn"
-                            @click="drawerOpen = true"
-                        >
-                            <span class="ph ph-funnel"></span>
-                        </button>
-                    </x-slot:trailing>
-                </x-webms::ui.search-box>
-            </x-slot:toolbar>
-
-            <div class="webms-panel-body max-w-full overflow-x-auto">
-                <table class="datatable min-w-full">
-                    <thead>
-                        <tr>
-                            <th>
-                                <p>No.</p>
-                            </th>
-                            <th>
-                                <p>{{ __('webms::labels.title') }}</p>
-                            </th>
-                            <th>
-                                <p>{{ __('webms::labels.type') }}</p>
-                            </th>
-                            <th>
-                                <p>{{ __('webms::labels.images') }}</p>
-                            </th>
-                            <th>
-                                <p>{{ __('webms::labels.status') }}</p>
-                            </th>
-                            <th>
-                                <p>{{ __('webms::labels.actions') }}</p>
-                            </th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        @forelse($this->albumList as $i => $album)
-                            <tr>
-                                <td>{{ $this->albumList->firstItem() + $i }}</td>
-                                <td>{{ $album->title }}</td>
-                                <td>
-                                    <x-webms::ui.badge :color="$album->type->value === 'banner' ? 'info' : 'gray'">
-                                        {{ $album->type->label() }}
-                                    </x-webms::ui.badge>
-                                </td>
-                                <td>{{ $album->images_count }}</td>
-                                <td>
-                                    <x-webms::ui.badge :color="$album->status === 'active' ? 'success' : 'gray'">
-                                        {{ ucfirst($album->status) }}
-                                    </x-webms::ui.badge>
-                                </td>
-                                <td>
-                                    <div class="text-center">
-                                        @if ($this->canManageAction($album, 'update'))
-                                            <a
-                                                class="btn-icon warning has-tooltip group"
-                                                href="{{ route('webms.admin.album.form', ['id' => $album->id]) }}"
-                                                wire:navigate
-                                            >
-                                                <span class="ph ph-pencil-simple"></span>
-                                                <span class="tooltip">{{ __('webms::labels.edit') }}</span>
-                                            </a>
-                                        @endif
-                                        @webmsCan('webms.gallery.image.read|webms.gallery.image.update')
-                                        <a
-                                            class="btn-icon info has-tooltip group"
-                                            href="{{ route('webms.admin.album.images', ['albumId' => $album->id]) }}"
-                                            wire:navigate
-                                        >
-                                            <span class="ph ph-images"></span>
-                                            <span class="tooltip">{{ __('webms::labels.manage_images') }}</span>
-                                        </a>
-                                        @endwebmsCan
-                                        @if ($this->canManageAction($album, 'delete'))
-                                            <button
-                                                class="btn-icon danger has-tooltip group"
-                                                data-token="{{ $album->delete_token }}"
-                                                type="button"
-                                                @click="$dispatch('webms-confirm', {
-                                            title: '{{ __('webms::labels.delete_album_title') }}',
-                                            message: '{{ __('webms::labels.delete_album_message', ['title' => addslashes($album->title)]) }}',
-                                            confirmText: '{{ __('webms::labels.yes_delete') }}',
-                                            confirmColor: 'danger',
-                                            icon: 'ph ph-trash',
-                                            wireMethod: 'delete',
-                                            wireParams: [$el.dataset.token],
-                                            wireComponent: '{{ $this->getId() }}'
-                                        })"
-                                            >
-                                                <span class="ph ph-trash"></span>
-                                                <span class="tooltip">{{ __('webms::labels.delete') }}</span>
-                                            </button>
-                                        @endif
-                                    </div>
-                                </td>
-                            </tr>
-                        @empty
-                            <tr>
-                                <td
-                                    colspan="6"
-                                    class="text-center py-8 text-gray-400"
-                                >{{ __('webms::labels.no_data') }}</td>
-                            </tr>
-                        @endforelse
-                    </tbody>
-                </table>
+                />
+                <flux:modal.trigger name="album-filters">
+                    <flux:button
+                        icon="funnel"
+                        :aria-label="__('webms::labels.advanced_filter')"
+                    />
+                </flux:modal.trigger>
+                @webmsCan('webms.gallery.album.create|webms.gallery.banner.create')
+                    <flux:button
+                        variant="primary"
+                        icon="plus"
+                        :href="route('webms.admin.album.form')"
+                        wire:navigate
+                    >{{ __('webms::labels.add') }}</flux:button>
+                @endwebmsCan
             </div>
-
-            <div class="webms-panel-body">
-                <div class="webms-per-page-selector">
-                    <div class="flex-none p-1">
-                        <select
-                            class="webms-per-page-select"
-                            wire:model.live="limit"
-                        >
-                            <option value="10">10</option>
-                            <option value="15">15</option>
-                            <option value="25">25</option>
-                        </select>
-                    </div>
-                    <div class="pagination-container flex-1">{{ $this->albumList->links() }}</div>
-                </div>
-            </div>
-        </x-webms::ui.panel>
-    </div>
-
-    <x-webms::ui.drawer icon="ph ph-funnel" :title="__('webms::labels.advanced_filter')">
-        <div class="mb-6">
-            <label class="mb-2 block text-sm font-medium">{{ __('webms::labels.type') }}</label>
-            <x-webms::ui.adv-select
-                wire-model="filterType"
-                :live="true"
-                :options="$this->typeOptions"
-            />
         </div>
-        <div class="mb-6">
-            <label class="mb-2 block text-sm font-medium">{{ __('webms::labels.status') }}</label>
-            <x-webms::ui.adv-select
-                wire-model="filterStatus"
-                :live="true"
-                :options="$this->statusOptions"
-            />
+
+        <flux:table>
+            <flux:table.columns>
+                <flux:table.column>No.</flux:table.column>
+                <flux:table.column>{{ __('webms::labels.title') }}</flux:table.column>
+                <flux:table.column>{{ __('webms::labels.type') }}</flux:table.column>
+                <flux:table.column>{{ __('webms::labels.images') }}</flux:table.column>
+                <flux:table.column>{{ __('webms::labels.status') }}</flux:table.column>
+                <flux:table.column align="end">{{ __('webms::labels.actions') }}</flux:table.column>
+            </flux:table.columns>
+            <flux:table.rows>
+                @forelse ($this->albumList as $i => $album)
+                    <flux:table.row :key="'album-row-'.$album->id">
+                        <flux:table.cell>{{ $this->albumList->firstItem() + $i }}</flux:table.cell>
+                        <flux:table.cell>{{ $album->title }}</flux:table.cell>
+                        <flux:table.cell>
+                            <x-webms::status-badge :color="$album->type->value === 'banner' ? 'info' : 'gray'">{{ $album->type->label() }}</x-webms::status-badge>
+                        </flux:table.cell>
+                        <flux:table.cell>{{ $album->images_count }}</flux:table.cell>
+                        <flux:table.cell>
+                            <x-webms::status-badge :color="$album->status === 'active' ? 'success' : 'gray'">{{ ucfirst($album->status) }}</x-webms::status-badge>
+                        </flux:table.cell>
+                        <flux:table.cell>
+                            <div class="flex justify-end gap-1">
+                                @if ($this->canManageAction($album, 'update'))
+                                    <x-webms::row-link
+                                        :label="__('webms::labels.edit')"
+                                        :href="route('webms.admin.album.form', ['id' => $album->id])"
+                                    />
+                                @endif
+                                @webmsCan('webms.gallery.image.read|webms.gallery.image.update')
+                                    <x-webms::row-link
+                                        icon="photo"
+                                        :label="__('webms::labels.manage_images')"
+                                        :href="route('webms.admin.album.images', ['albumId' => $album->id])"
+                                    />
+                                @endwebmsCan
+                                @if ($this->canManageAction($album, 'delete'))
+                                    <x-ui::confirm-button
+                                        method="delete"
+                                        :token="$album->delete_token"
+                                        :label="__('webms::labels.delete')"
+                                        :title="__('webms::labels.delete_album_title')"
+                                        :message="__('webms::labels.delete_album_message', ['title' => $album->title])"
+                                        :confirm-text="__('webms::labels.yes_delete')"
+                                    />
+                                @endif
+                            </div>
+                        </flux:table.cell>
+                    </flux:table.row>
+                @empty
+                    <flux:table.row>
+                        <flux:table.cell
+                            class="py-8 text-center text-zinc-400"
+                            colspan="6"
+                        >{{ __('webms::labels.no_data') }}</flux:table.cell>
+                    </flux:table.row>
+                @endforelse
+            </flux:table.rows>
+        </flux:table>
+
+        <x-webms::list-footer :paginator="$this->albumList" />
+    </flux:card>
+
+    <flux:modal
+        name="album-filters"
+        flyout
+        class="w-80"
+    >
+        <div class="space-y-6">
+            <flux:heading size="lg">{{ __('webms::labels.advanced_filter') }}</flux:heading>
+            <flux:field>
+                <flux:label>{{ __('webms::labels.type') }}</flux:label>
+                <x-ui::adv-select
+                    wire:model.live="filterType"
+                    :options="$this->typeOptions"
+                />
+            </flux:field>
+            <flux:field>
+                <flux:label>{{ __('webms::labels.status') }}</flux:label>
+                <x-ui::adv-select
+                    wire:model.live="filterStatus"
+                    :options="$this->statusOptions"
+                />
+            </flux:field>
         </div>
-    </x-webms::ui.drawer>
+    </flux:modal>
 </div>

@@ -73,13 +73,12 @@ new class extends Component
                 fn (CmsDownload $item) => app(CmsAccessService::class)->authorizeManage($item, 'webms.download.category.delete'),
             );
         } catch (Exception $e) {
-            $this->dispatch('webms-notify', variant: 'danger', title: 'Error', message: $e->getMessage());
+            $this->dispatch('ui-notify', variant: 'danger', title: 'Error', message: $e->getMessage());
 
             return;
         }
 
-        $this->dispatch('webms-confirmed');
-        $this->dispatch('webms-notify', variant: 'success', title: 'Success', message: __('webms::labels.download_deleted'));
+        $this->dispatch('ui-notify', variant: 'success', title: 'Success', message: __('webms::labels.download_deleted'));
         unset($this->downloadList);
     }
 
@@ -116,7 +115,7 @@ new class extends Component
     #[Computed()]
     public function breadcrumbs(): Breadcrumbs
     {
-        return Breadcrumbs::make(label: __('webms::labels.download_list'), icon: 'ph ph-download-simple');
+        return Breadcrumbs::make(label: __('webms::labels.download_list'));
     }
 
     public function render()

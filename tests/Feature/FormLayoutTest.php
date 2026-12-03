@@ -21,7 +21,7 @@ it('renders every long CMS form inside the shared form layout', function (Closur
         ->assertSeeHtml('x-data="cmsForm(')
         ->assertSeeHtml('@submit.prevent="submit()"')
         ->assertSeeHtml('data-webms-form-sidebar')
-        ->assertSeeHtml('webms-form-action-bar');
+        ->assertSeeHtml('data-webms-form-action-bar');
 })->with([
     'page' => [fn () => CmsPage::factory()->create(), 'webms::admin.page-form', fn ($m) => ['id' => $m->id]],
     'article' => [fn () => CmsArticle::factory()->create(), 'webms::admin.article-form', fn ($m) => ['sectionId' => $m->section_id, 'id' => $m->id]],
@@ -78,8 +78,9 @@ it('shows inline errors for fields inside the collapsed SEO and custom rendering
         ->set('form.custom_view', str_repeat('a', 300))
         ->call('save')
         ->assertHasErrors(['form.meta_title', 'form.custom_view'])
-        ->assertSeeHtml('<p class="form-error">'.__('validation.max.string', ['attribute' => 'meta title', 'max' => 255]).'</p>')
-        ->assertSeeHtml('<p class="form-error">'.__('validation.max.string', ['attribute' => 'custom view', 'max' => 255]).'</p>');
+        ->assertSeeHtml('data-flux-error')
+        ->assertSee(__('validation.max.string', ['attribute' => 'meta title', 'max' => 255]))
+        ->assertSee(__('validation.max.string', ['attribute' => 'custom view', 'max' => 255]));
 })->with([
     'page' => [fn () => CmsPage::factory()->create(), 'webms::admin.page-form', fn ($m) => ['id' => $m->id]],
     'article' => [fn () => CmsArticle::factory()->create(), 'webms::admin.article-form', fn ($m) => ['sectionId' => $m->section_id, 'id' => $m->id]],

@@ -61,10 +61,10 @@ new class extends Component
 
         if ($this->articleId) {
             $this->form->update(auth()->id());
-            $this->dispatch('webms-notify', variant: 'success', title: 'Success', message: __('webms::labels.article_updated'));
+            $this->dispatch('ui-notify', variant: 'success', title: 'Success', message: __('webms::labels.article_updated'));
         } else {
             $this->form->store(auth()->id());
-            $this->dispatch('webms-notify', variant: 'success', title: 'Success', message: __('webms::labels.article_created'));
+            $this->dispatch('ui-notify', variant: 'success', title: 'Success', message: __('webms::labels.article_created'));
         }
         $this->redirect(route('webms.admin.section.article.index', ['sectionId' => $this->sectionId]), navigate: true);
     }
@@ -151,7 +151,7 @@ new class extends Component
     #[Computed()]
     public function breadcrumbs(): Breadcrumbs
     {
-        return Breadcrumbs::make(label: __('webms::labels.section_list'), icon: 'ph ph-stack', url: route('webms.admin.section.index'))
+        return Breadcrumbs::make(label: __('webms::labels.section_list'), url: route('webms.admin.section.index'))
             ->add(label: $this->sectionName, url: route('webms.admin.section.article.index', ['sectionId' => $this->sectionId]))
             ->add(label: __('webms::labels.article_list'), url: route('webms.admin.section.article.index', ['sectionId' => $this->sectionId]))
             ->add(label: $this->title());

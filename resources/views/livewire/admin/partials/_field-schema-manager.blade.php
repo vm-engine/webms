@@ -1,87 +1,167 @@
-<div class="card mt-6">
-    <div class="card-header flex items-center justify-between gap-4">
+<flux:card class="mt-6 space-y-4">
+    <div class="flex items-center justify-between gap-4">
         <div>
-            <h3 class="card-title">{{ __('webms::labels.custom_fields_schema') }}</h3>
-            <p class="text-xs text-gray-400">{{ __('webms::labels.custom_fields_schema_hint') }}</p>
+            <flux:heading size="lg">{{ __('webms::labels.custom_fields_schema') }}</flux:heading>
+            <flux:text size="sm">{{ __('webms::labels.custom_fields_schema_hint') }}</flux:text>
         </div>
-        <button class="btn xs primary" type="button" wire:click="addField">
-            <span class="ph ph-plus"></span> {{ __('webms::labels.add_field') }}
-        </button>
+        <flux:button
+            size="sm"
+            variant="primary"
+            icon="plus"
+            wire:click="addField"
+        >{{ __('webms::labels.add_field') }}</flux:button>
     </div>
 
-    <div class="card-body space-y-4">
+    <div class="space-y-4">
         @forelse ($form->fieldSchema as $index => $field)
-            <div class="rounded border border-gray-200 p-4 dark:border-gray-700" wire:key="field-def-{{ $field['id'] ?? 'new-'.$index }}">
+            <div
+                class="rounded-lg border border-zinc-200 p-4 dark:border-zinc-700"
+                wire:key="field-def-{{ $field['id'] ?? 'new-'.$index }}"
+            >
                 <div class="grid grid-cols-1 gap-3 sm:grid-cols-3">
-                    <div>
-                        <label class="form-label required">{{ __('webms::labels.field_name') }}</label>
-                        <input class="form-input font-mono text-sm @error('form.fieldSchema.'.$index.'.name') has-error @enderror" type="text" placeholder="field_name" wire:model.blur="form.fieldSchema.{{ $index }}.name" />
-                        @error('form.fieldSchema.'.$index.'.name') <p class="form-error">{{ $message }}</p> @enderror
-                    </div>
-                    <div>
-                        <label class="form-label required">{{ __('webms::labels.field_label') }}</label>
-                        <input class="form-input text-sm @error('form.fieldSchema.'.$index.'.label') has-error @enderror" type="text" wire:model.blur="form.fieldSchema.{{ $index }}.label" />
-                        @error('form.fieldSchema.'.$index.'.label') <p class="form-error">{{ $message }}</p> @enderror
-                    </div>
-                    <div>
-                        <label class="form-label required">{{ __('webms::labels.field_type') }}</label>
-                        <select class="form-select text-sm" wire:model.live="form.fieldSchema.{{ $index }}.type" @disabled($this->isFieldLocked($field))>
+                    <flux:field>
+                        <flux:label>{{ __('webms::labels.field_name') }} <span class="text-red-500">*</span></flux:label>
+                        <flux:input
+                            class="font-mono"
+                            size="sm"
+                            type="text"
+                            placeholder="field_name"
+                            wire:model.blur="form.fieldSchema.{{ $index }}.name"
+                        />
+                        <flux:error name="form.fieldSchema.{{ $index }}.name" />
+                    </flux:field>
+                    <flux:field>
+                        <flux:label>{{ __('webms::labels.field_label') }} <span class="text-red-500">*</span></flux:label>
+                        <flux:input
+                            size="sm"
+                            type="text"
+                            wire:model.blur="form.fieldSchema.{{ $index }}.label"
+                        />
+                        <flux:error name="form.fieldSchema.{{ $index }}.label" />
+                    </flux:field>
+                    <flux:field>
+                        <flux:label>{{ __('webms::labels.field_type') }} <span class="text-red-500">*</span></flux:label>
+                        <flux:select
+                            size="sm"
+                            wire:model.live="form.fieldSchema.{{ $index }}.type"
+                            :disabled="$this->isFieldLocked($field)"
+                        >
                             @foreach ($this->fieldTypeOptions as $type)
-                                <option value="{{ $type['value'] }}">{{ $type['label'] }}</option>
+                                <flux:select.option value="{{ $type['value'] }}">{{ $type['label'] }}</flux:select.option>
                             @endforeach
-                        </select>
+                        </flux:select>
                         @if ($this->isFieldLocked($field))
-                            <p class="mt-1 text-xs text-gray-400"><span class="ph ph-lock"></span> {{ __('webms::labels.field_type_locked') }}</p>
+                            <flux:description>{{ __('webms::labels.field_type_locked') }}</flux:description>
                         @endif
-                        @error('form.fieldSchema.'.$index.'.type') <p class="form-error">{{ $message }}</p> @enderror
-                    </div>
-                    <div>
-                        <label class="form-label">{{ __('webms::labels.field_default') }}</label>
-                        <input class="form-input text-sm" type="text" wire:model.blur="form.fieldSchema.{{ $index }}.default" />
-                    </div>
-                    <div class="sm:col-span-2">
-                        <label class="form-label">{{ __('webms::labels.field_help') }}</label>
-                        <input class="form-input text-sm" type="text" wire:model.blur="form.fieldSchema.{{ $index }}.help" />
-                    </div>
+                        <flux:error name="form.fieldSchema.{{ $index }}.type" />
+                    </flux:field>
+                    <flux:field>
+                        <flux:label>{{ __('webms::labels.field_default') }}</flux:label>
+                        <flux:input
+                            size="sm"
+                            type="text"
+                            wire:model.blur="form.fieldSchema.{{ $index }}.default"
+                        />
+                        <flux:error name="form.fieldSchema.{{ $index }}.default" />
+                    </flux:field>
+                    <flux:field class="sm:col-span-2">
+                        <flux:label>{{ __('webms::labels.field_help') }}</flux:label>
+                        <flux:input
+                            size="sm"
+                            type="text"
+                            wire:model.blur="form.fieldSchema.{{ $index }}.help"
+                        />
+                        <flux:error name="form.fieldSchema.{{ $index }}.help" />
+                    </flux:field>
                 </div>
 
                 @if ($this->fieldHasOptions($field))
                     <div class="mt-3">
                         <div class="mb-2 flex items-center justify-between">
-                            <span class="form-label mb-0">{{ __('webms::labels.field_options') }}</span>
-                            <button class="btn xs secondary" type="button" wire:click="addOption({{ $index }})">
-                                <span class="ph ph-plus"></span> {{ __('webms::labels.add_option') }}
-                            </button>
+                            <flux:label>{{ __('webms::labels.field_options') }}</flux:label>
+                            <flux:button
+                                size="xs"
+                                icon="plus"
+                                wire:click="addOption({{ $index }})"
+                            >{{ __('webms::labels.add_option') }}</flux:button>
                         </div>
-                        @error('form.fieldSchema.'.$index.'.options') <p class="form-error">{{ $message }}</p> @enderror
+                        <flux:error name="form.fieldSchema.{{ $index }}.options" />
                         @foreach ($field['options'] ?? [] as $optionIndex => $option)
-                            <div class="mb-2 flex gap-2" wire:key="field-{{ $index }}-opt-{{ $optionIndex }}">
-                                <input class="form-input font-mono text-sm" type="text" placeholder="{{ __('webms::labels.field_option_value') }}" wire:model.blur="form.fieldSchema.{{ $index }}.options.{{ $optionIndex }}.value" />
-                                <input class="form-input text-sm" type="text" placeholder="{{ __('webms::labels.field_option_label') }}" wire:model.blur="form.fieldSchema.{{ $index }}.options.{{ $optionIndex }}.label" />
-                                <button class="btn xs danger" type="button" title="{{ __('webms::labels.remove_option') }}" wire:click="removeOption({{ $index }}, {{ $optionIndex }})">
-                                    <span class="ph ph-trash"></span>
-                                </button>
+                            <div
+                                class="mb-2 flex gap-2"
+                                wire:key="field-{{ $index }}-opt-{{ $optionIndex }}"
+                            >
+                                <flux:input
+                                    class="font-mono"
+                                    size="sm"
+                                    type="text"
+                                    placeholder="{{ __('webms::labels.field_option_value') }}"
+                                    wire:model.blur="form.fieldSchema.{{ $index }}.options.{{ $optionIndex }}.value"
+                                />
+                                <flux:input
+                                    size="sm"
+                                    type="text"
+                                    placeholder="{{ __('webms::labels.field_option_label') }}"
+                                    wire:model.blur="form.fieldSchema.{{ $index }}.options.{{ $optionIndex }}.label"
+                                />
+                                <flux:button
+                                    size="sm"
+                                    variant="ghost"
+                                    square
+                                    icon="trash"
+                                    aria-label="{{ __('webms::labels.remove_option') }}"
+                                    wire:click="removeOption({{ $index }}, {{ $optionIndex }})"
+                                />
                             </div>
                         @endforeach
                     </div>
                 @endif
 
-                <div class="mt-3 flex flex-wrap items-center gap-4 text-sm">
-                    <label class="flex items-center gap-2"><input class="form-checkbox" type="checkbox" wire:model="form.fieldSchema.{{ $index }}.required" /> {{ __('webms::labels.field_required') }}</label>
-                    <label class="flex items-center gap-2"><input class="form-checkbox" type="checkbox" wire:model="form.fieldSchema.{{ $index }}.searchable" /> {{ __('webms::labels.field_searchable') }}</label>
-                    <label class="flex items-center gap-2"><input class="form-checkbox" type="checkbox" wire:model="form.fieldSchema.{{ $index }}.filterable" /> {{ __('webms::labels.field_filterable') }}</label>
+                <div class="mt-3 flex flex-wrap items-center gap-4">
+                    <flux:checkbox
+                        wire:model="form.fieldSchema.{{ $index }}.required"
+                        label="{{ __('webms::labels.field_required') }}"
+                    />
+                    <flux:checkbox
+                        wire:model="form.fieldSchema.{{ $index }}.searchable"
+                        label="{{ __('webms::labels.field_searchable') }}"
+                    />
+                    <flux:checkbox
+                        wire:model="form.fieldSchema.{{ $index }}.filterable"
+                        label="{{ __('webms::labels.field_filterable') }}"
+                    />
                     @if ($this->fieldIsSortable($field))
-                        <label class="flex items-center gap-2"><input class="form-checkbox" type="checkbox" wire:model="form.fieldSchema.{{ $index }}.sortable" /> {{ __('webms::labels.field_sortable') }}</label>
+                        <flux:checkbox
+                            wire:model="form.fieldSchema.{{ $index }}.sortable"
+                            label="{{ __('webms::labels.field_sortable') }}"
+                        />
                     @endif
-                    <div class="ml-auto flex gap-1">
-                        <button class="btn xs secondary" type="button" wire:click="moveField({{ $index }}, -1)"><span class="ph ph-arrow-up"></span></button>
-                        <button class="btn xs secondary" type="button" wire:click="moveField({{ $index }}, 1)"><span class="ph ph-arrow-down"></span></button>
-                        <button class="btn xs danger" type="button" title="{{ __('webms::labels.remove_field') }}" wire:click="removeField({{ $index }})"><span class="ph ph-trash"></span></button>
+                    <div class="ms-auto flex gap-1">
+                        <flux:button
+                            size="sm"
+                            square
+                            icon="arrow-up"
+                            wire:click="moveField({{ $index }}, -1)"
+                        />
+                        <flux:button
+                            size="sm"
+                            square
+                            icon="arrow-down"
+                            wire:click="moveField({{ $index }}, 1)"
+                        />
+                        <flux:button
+                            size="sm"
+                            variant="danger"
+                            square
+                            icon="trash"
+                            aria-label="{{ __('webms::labels.remove_field') }}"
+                            wire:click="removeField({{ $index }})"
+                        />
                     </div>
                 </div>
             </div>
         @empty
-            <p class="text-sm text-gray-400 dark:text-gray-500">{{ __('webms::labels.no_custom_fields') }}</p>
+            <flux:text size="sm">{{ __('webms::labels.no_custom_fields') }}</flux:text>
         @endforelse
     </div>
-</div>
+</flux:card>

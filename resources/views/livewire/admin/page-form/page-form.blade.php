@@ -6,87 +6,47 @@
         can="webms.page.create|webms.page.update"
     >
         {{-- Main Content --}}
-        <x-webms::ui.panel :title="__('webms::labels.page_content')">
-            <div class="webms-panel-body space-y-4 p-5 sm:p-6">
+        <x-webms::card :title="__('webms::labels.page_content')">
+            <div class="space-y-4">
                 <x-webms::locale-tabs :values="$form->translations" />
-                <div x-show="isPrimary()">
-                    <label
-                        class="form-label required"
-                        for="title"
-                    >{{ __('webms::labels.title') }}</label>
-                    <input
-                        class="form-input @error('form.title') has-error @enderror"
-                        id="title"
-                        type="text"
-                        wire:model.blur="form.title"
-                        @blur="handleTitleBlur($event.target.value)"
-                    />
-                    @error('form.title')
-                        <p class="form-error">{{ $message }}</p>
-                    @enderror
-                </div>
+                <flux:field x-show="isPrimary()">
+<flux:label for="title">{{ __('webms::labels.title') }} <span class="text-red-500">*</span></flux:label>
+<flux:input id="title" type="text" wire:model.blur="form.title" @blur="handleTitleBlur($event.target.value)" />
+<flux:error name="form.title" />
+</flux:field>
                 <x-webms::translation-input
                     field="title"
                     :label="__('webms::labels.title')"
                     :placeholder="$form->title"
                 />
 
-                <div>
-                    <label
-                        class="form-label required"
-                        for="slug"
-                    >{{ __('webms::labels.slug') }}</label>
-                    <div class="input-group">
-                        <input
-                            class="form-input @error('form.slug') has-error @enderror grow"
-                            id="slug"
-                            type="text"
-                            @input="autoSlug = false"
-                            wire:model.live="form.slug"
-                        />
-                        <button
-                            class="input-group-item right btn"
-                            type="button"
-                            title="{{ __('webms::labels.fill_from_title') }}"
-                            @click="fillSlugFromTitle()"
-                        >
-                            <span class="ph ph-magic-wand"></span>
-                        </button>
-                    </div>
-                    @error('form.slug')
-                        <p class="form-error">{{ $message }}</p>
-                    @enderror
-                    <p class="mt-1 text-xs text-gray-400">{{ __('webms::labels.slug_hint') }}</p>
-                </div>
+                <flux:field>
+<flux:label for="slug">{{ __('webms::labels.slug') }} <span class="text-red-500">*</span></flux:label>
+<flux:input.group>
+<flux:input id="slug" type="text" @input="autoSlug = false" wire:model.live="form.slug" />
+<flux:button type="button" icon="sparkles" @click="fillSlugFromTitle()" aria-label="{{ __('webms::labels.fill_from_title') }}" />
+</flux:input.group>
+<flux:error name="form.slug" />
+<flux:description>{{ __('webms::labels.slug_hint') }}</flux:description>
+</flux:field>
 
-                <div>
-                    <label
-                        class="form-label"
-                        for="parent_id"
-                    >{{ __('webms::labels.parent_page') }}</label>
-                    <x-webms::ui.adv-select
-                        wire-model="form.parent_id"
-                        :live="true"
+                <flux:field>
+<flux:label for="parent_id">{{ __('webms::labels.parent_page') }}</flux:label>
+<x-ui::adv-select
+                        wire:model.live="form.parent_id"
                         :options="$this->parentOptions"
                         :disabled="$parentLocked"
                     />
-                    @if ($parentLocked)
-                        <p class="mt-1 text-xs text-gray-400">{{ __('webms::labels.parent_locked') }}</p>
+@if ($parentLocked)
+                        <flux:description>{{ __('webms::labels.parent_locked') }}</flux:description>
                     @endif
-                </div>
+</flux:field>
 
-                <div x-show="isPrimary()">
-                    <label
-                        class="form-label"
-                        for="excerpt"
-                    >{{ __('webms::labels.excerpt') }}</label>
-                    <textarea
-                        class="form-input"
-                        id="excerpt"
-                        rows="3"
-                        wire:model="form.excerpt"
-                    ></textarea>
-                </div>
+                <flux:field x-show="isPrimary()">
+<flux:label for="excerpt">{{ __('webms::labels.excerpt') }}</flux:label>
+<flux:textarea id="excerpt" rows="3" wire:model="form.excerpt" />
+<flux:error name="form.excerpt" />
+</flux:field>
                 <x-webms::translation-input
                     field="excerpt"
                     type="textarea"
@@ -94,20 +54,15 @@
                     :placeholder="Str::limit($form->excerpt, 120)"
                 />
 
-                <div x-show="isPrimary()">
-                    <label
-                        class="form-label"
-                        for="body"
-                    >{{ __('webms::labels.body') }}</label>
-                    <x-webms::rte
+                <flux:field x-show="isPrimary()">
+<flux:label for="body">{{ __('webms::labels.body') }}</flux:label>
+<x-webms::rte
                         name="form.body"
                         :value="$form->body"
                         height="400"
                     />
-                    @error('form.body')
-                        <p class="form-error">{{ $message }}</p>
-                    @enderror
-                </div>
+<flux:error name="form.body" />
+</flux:field>
                 <x-webms::translation-input
                     field="body"
                     type="rte"
@@ -116,128 +71,92 @@
                     :values="$form->translations"
                 />
             </div>
-        </x-webms::ui.panel>
+        </x-webms::card>
 
         {{-- SEO --}}
-        <x-webms::ui.panel
+        <x-webms::card
             :title="__('webms::labels.seo')"
             collapsible
             collapsed
         >
-            <div class="webms-panel-body space-y-4 p-5 sm:p-6">
+            <div class="space-y-4">
                 <x-webms::locale-tabs :values="$form->translations" />
-                <div x-show="isPrimary()">
-                    <label
-                        class="form-label"
-                        for="meta_title"
-                    >{{ __('webms::labels.meta_title') }}</label>
-                    <input
-                        class="form-input @error('form.meta_title') has-error @enderror"
-                        id="meta_title"
-                        type="text"
-                        wire:model="form.meta_title"
-                    />
-                    @error('form.meta_title')
-                        <p class="form-error">{{ $message }}</p>
-                    @enderror
-                </div>
+                <flux:field x-show="isPrimary()">
+<flux:label for="meta_title">{{ __('webms::labels.meta_title') }}</flux:label>
+<flux:input id="meta_title" type="text" wire:model="form.meta_title" />
+<flux:error name="form.meta_title" />
+</flux:field>
                 <x-webms::translation-input
                     field="meta_title"
                     :label="__('webms::labels.meta_title')"
                     :placeholder="$form->meta_title"
                 />
-                <div x-show="isPrimary()">
-                    <label
-                        class="form-label"
-                        for="meta_description"
-                    >{{ __('webms::labels.meta_description') }}</label>
-                    <textarea
-                        class="form-input @error('form.meta_description') has-error @enderror"
-                        id="meta_description"
-                        rows="3"
-                        wire:model="form.meta_description"
-                    ></textarea>
-                    @error('form.meta_description')
-                        <p class="form-error">{{ $message }}</p>
-                    @enderror
-                </div>
+                <flux:field x-show="isPrimary()">
+<flux:label for="meta_description">{{ __('webms::labels.meta_description') }}</flux:label>
+<flux:textarea id="meta_description" rows="3" wire:model="form.meta_description" />
+<flux:error name="form.meta_description" />
+</flux:field>
                 <x-webms::translation-input
                     field="meta_description"
                     type="textarea"
                     :label="__('webms::labels.meta_description')"
                     :placeholder="Str::limit($form->meta_description, 120)"
                 />
-                <div>
-                    <label class="form-label">{{ __('webms::labels.og_image') }}</label>
-                    <livewire:webms::file-field
+                <flux:field>
+<flux:label>{{ __('webms::labels.og_image') }}</flux:label>
+<livewire:webms::file-field
                         wire:model="form.og_image"
                         accept="image/*"
                         picker-key="page-og"
                         wire:key="page-fm-og"
                     />
-                    @error('form.og_image')
-                        <p class="form-error">{{ $message }}</p>
-                    @enderror
-                </div>
+<flux:error name="form.og_image" />
+</flux:field>
             </div>
-        </x-webms::ui.panel>
+        </x-webms::card>
 
         <x-slot:sidebar>
             {{-- Publishing --}}
-            <x-webms::ui.panel :title="__('webms::labels.publishing')">
-                <div class="webms-panel-body grid gap-4 p-5 @md:grid-cols-2 sm:p-6">
-                    <div>
-                        <label
-                            class="form-label required"
-                            for="status"
-                        >{{ __('webms::labels.status') }}</label>
-                        <x-webms::ui.adv-select
-                            wire-model="form.status"
-                            :live="true"
+            <x-webms::card :title="__('webms::labels.publishing')">
+                <div class="grid gap-4 @md:grid-cols-2">
+                    <flux:field>
+<flux:label for="status">{{ __('webms::labels.status') }} <span class="text-red-500">*</span></flux:label>
+<x-ui::adv-select
+                            wire:model.live="form.status"
                             :options="[
                                 ['value' => 'draft', 'label' => 'Draft'],
                                 ['value' => 'published', 'label' => 'Published'],
                                 ['value' => 'scheduled', 'label' => 'Scheduled'],
                             ]"
                         />
-                    </div>
+</flux:field>
                     @if ($form->status === 'scheduled')
-                        <div>
-                            <label
-                                class="form-label"
-                                for="published_at"
-                            >{{ __('webms::labels.publish_date') }}</label>
-                            <x-webms::ui.datepicker
+                        <flux:field>
+<flux:label for="published_at">{{ __('webms::labels.publish_date') }}</flux:label>
+<x-ui::datepicker
                                 id="published_at"
                                 wire:model="form.published_at"
-                                :flatpickr="json_encode(['enableTime' => true, 'time_24hr' => true, 'dateFormat' => 'Y-m-d H:i'])"
+                                :options="['enableTime' => true, 'time_24hr' => true, 'dateFormat' => 'Y-m-d H:i']"
                             />
-                        </div>
+<flux:error name="form.published_at" />
+</flux:field>
                     @endif
-                    <div>
-                        <label
-                            class="form-label"
-                            for="sort_order"
-                        >{{ __('webms::labels.sort_order') }}</label>
-                        <input
-                            class="form-input"
-                            id="sort_order"
-                            type="number"
-                            min="0"
-                            wire:model="form.sort_order"
-                        />
-                    </div>
-                    <div>
-                        <label class="form-label">{{ __('webms::labels.cover_image') }}</label>
-                        <livewire:webms::file-field
+                    <flux:field>
+<flux:label for="sort_order">{{ __('webms::labels.sort_order') }}</flux:label>
+<flux:input id="sort_order" type="number" min="0" wire:model="form.sort_order" />
+<flux:error name="form.sort_order" />
+</flux:field>
+                    <flux:field>
+<flux:label>{{ __('webms::labels.cover_image') }}</flux:label>
+<livewire:webms::file-field
                             wire:model="form.cover_image"
                             accept="image/*"
                             picker-key="page-cover"
                             wire:key="page-fm-cover"
                         />
-                    </div>
+</flux:field>
                 </div>
-            </x-webms::ui.panel>
+            </x-webms::card>
 
             {{-- Access --}}
             @include('webms::livewire.admin.partials._access-panel', [
@@ -247,73 +166,23 @@
             ])
 
             {{-- Page Settings --}}
-            <x-webms::ui.panel :title="__('webms::labels.page_settings')">
-                <div class="webms-panel-body space-y-3 p-5 sm:p-6">
-                    <div class="flex items-center gap-3">
-                        <x-webms::ui.toggler
-                            id="show_title"
-                            wire:model="form.show_title"
-                            :inline="true"
-                            :checked="$form->show_title"
-                            activeColor="green"
-                        />
-                        <span class="text-sm">{{ __('webms::labels.show_title') }}</span>
-                    </div>
-                    <div class="flex items-center gap-3">
-                        <x-webms::ui.toggler
-                            id="show_breadcrumb"
-                            wire:model="form.show_breadcrumb"
-                            :inline="true"
-                            :checked="$form->show_breadcrumb"
-                            activeColor="green"
-                        />
-                        <span class="text-sm">{{ __('webms::labels.show_breadcrumb') }}</span>
-                    </div>
-                    <div class="flex items-center gap-3">
-                        <x-webms::ui.toggler
-                            id="show_excerpt"
-                            wire:model="form.show_excerpt"
-                            :inline="true"
-                            :checked="$form->show_excerpt"
-                            activeColor="green"
-                        />
-                        <span class="text-sm">{{ __('webms::labels.show_excerpt') }}</span>
-                    </div>
-                    <div class="flex items-center gap-3">
-                        <x-webms::ui.toggler
-                            id="show_in_sitemap"
-                            wire:model="form.show_in_sitemap"
-                            :inline="true"
-                            :checked="$form->show_in_sitemap"
-                            activeColor="green"
-                        />
-                        <span class="text-sm">{{ __('webms::labels.show_in_sitemap') }}</span>
-                    </div>
-                    <div class="flex items-center gap-3">
-                        <x-webms::ui.toggler
-                            id="show_submenu"
-                            wire:model="form.show_submenu"
-                            :inline="true"
-                            :checked="$form->show_submenu"
-                            activeColor="green"
-                        />
-                        <span class="text-sm">{{ __('webms::labels.show_submenu') }}</span>
-                    </div>
-                    <div>
-                        <label
-                            class="form-label"
-                            for="children_display"
-                        >{{ __('webms::labels.children_display') }}</label>
-                        <x-webms::ui.adv-select
-                            wire-model="form.children_display"
+            <x-webms::card :title="__('webms::labels.page_settings')">
+                <div class="space-y-3">
+                    <flux:switch wire:model="form.show_title" :label="__('webms::labels.show_title')" />
+                    <flux:switch wire:model="form.show_breadcrumb" :label="__('webms::labels.show_breadcrumb')" />
+                    <flux:switch wire:model="form.show_excerpt" :label="__('webms::labels.show_excerpt')" />
+                    <flux:switch wire:model="form.show_in_sitemap" :label="__('webms::labels.show_in_sitemap')" />
+                    <flux:switch wire:model="form.show_submenu" :label="__('webms::labels.show_submenu')" />
+                    <flux:field>
+<flux:label for="children_display">{{ __('webms::labels.children_display') }}</flux:label>
+<x-ui::adv-select
+                            wire:model="form.children_display"
                             :options="$this->childrenDisplayOptions"
                         />
-                        @error('form.children_display')
-                            <p class="form-error">{{ $message }}</p>
-                        @enderror
-                    </div>
+<flux:error name="form.children_display" />
+</flux:field>
                 </div>
-            </x-webms::ui.panel>
+            </x-webms::card>
         </x-slot:sidebar>
 
         <x-slot:after>
@@ -338,21 +207,9 @@
 
             {{-- Custom field definitions (dev only) --}}
             @webmsDev
-                <div class="card">
-                    <div class="card-body flex items-start gap-3">
-                        <x-webms::ui.toggler
-                            id="allow_child_create"
-                            wire:model="form.allow_child_create"
-                            :inline="true"
-                            :checked="$form->allow_child_create"
-                            activeColor="green"
-                        />
-                        <div>
-                            <span class="text-sm">{{ __('webms::labels.allow_child_create') }}</span>
-                            <p class="form-help">{{ __('webms::labels.allow_child_create_help') }}</p>
-                        </div>
-                    </div>
-                </div>
+                <flux:card>
+<flux:switch wire:model="form.allow_child_create" :label="__('webms::labels.allow_child_create')" :description="__('webms::labels.allow_child_create_help')" />
+</flux:card>
                 @if ($form->parent_id === null)
                     @include('webms::livewire.admin.partials._field-schema-manager')
                     @include('webms::livewire.admin.partials._media-gallery-toggle', ['help' => __('webms::labels.media_gallery_enable_page_help')])
@@ -379,7 +236,7 @@
                     wire:key="mgm-page-{{ $pageId }}"
                 />
             @else
-                <p class="form-help mt-6">{{ __('webms::labels.media_galleries_save_first') }}</p>
+                <flux:text class="mt-6" size="sm">{{ __('webms::labels.media_galleries_save_first') }}</flux:text>
             @endif
         </div>
     @endif

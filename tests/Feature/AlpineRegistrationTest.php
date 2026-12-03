@@ -12,11 +12,13 @@ it('registers its Alpine components even when Alpine is already running', functi
         ->not->toContain("document.addEventListener('alpine:init', () =>");
 })->with(['webms-admin-cms.js', 'webms-frontend.js']);
 
-// <x-webms::ui.datepicker> renders on admin forms and on public field-filter bars,
-// so both built bundles must register it (flatpickr comes from the component's @assets).
-it('ships the datepicker registration in the admin and frontend bundles', function (string $bundle) {
-    expect((string) file_get_contents(dirname(__DIR__, 2).'/resources/dist/'.$bundle))->toContain("Alpine.data('webmsDatepicker'");
-})->with(['webms-admin.js', 'webms-frontend.js']);
+// <x-webms::ui.datepicker> renders on public field-filter bars only; the admin uses ui-kit's.
+it('ships the datepicker registration in the frontend bundle only', function () {
+    $dist = dirname(__DIR__, 2).'/resources/dist/';
+
+    expect((string) file_get_contents($dist.'webms-frontend.js'))->toContain("Alpine.data('webmsDatepicker'")
+        ->and((string) file_get_contents($dist.'webms-admin.js'))->not->toContain("Alpine.data('webmsDatepicker'");
+});
 
 it('loads flatpickr from the datepicker component itself', function () {
     expect((string) file_get_contents(dirname(__DIR__, 2).'/resources/views/components/ui/datepicker.blade.php'))
@@ -25,7 +27,7 @@ it('loads flatpickr from the datepicker component itself', function () {
 });
 
 // Livewire re-runs <body> scripts on every wire:navigate; re-running the admin bundle
-// throws "Identifier 'registerWebmsAdmin' has already been declared".
+// throws "Identifier … has already been declared".
 it('loads the admin bundles once across wire:navigate visits', function () {
     $this->actingAs(webmsSuperUser())
         ->get(route('webms.admin.page.index'))

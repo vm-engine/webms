@@ -5,13 +5,17 @@ declare(strict_types=1);
 namespace VmEngine\WebMS\Tests;
 
 use Carbon\Laravel\ServiceProvider;
+use Flux\FluxServiceProvider;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Facades\View;
+use Illuminate\Support\ViewErrorBag;
 use Livewire\LivewireServiceProvider;
 use Mews\Purifier\PurifierServiceProvider;
 use Orchestra\Testbench\Concerns\WithLaravelMigrations;
 use Orchestra\Testbench\TestCase as Orchestra;
 use Spatie\Permission\PermissionServiceProvider;
 use VmEngine\FileManager\FileManagerServiceProvider;
+use VmEngine\UiKit\UiKitServiceProvider;
 use VmEngine\WebMS\Tests\Fixtures\User;
 use VmEngine\WebMS\WebMSServiceProvider;
 
@@ -22,6 +26,12 @@ abstract class TestCase extends Orchestra
     protected function setUp(): void
     {
         parent::setUp();
+
+        // The admin layout loads the host's Vite assets; the testbench app has none.
+        $this->withoutVite();
+
+        // Real web requests get $errors from ShareErrorsFromSession; Flux fields read it.
+        View::share('errors', new ViewErrorBag);
 
         User::$abilities = [];
 
@@ -48,6 +58,8 @@ abstract class TestCase extends Orchestra
         return [
             ServiceProvider::class, // syncs Carbon locale with app locale (auto-discovered in real apps)
             LivewireServiceProvider::class,
+            FluxServiceProvider::class,
+            UiKitServiceProvider::class,
             PurifierServiceProvider::class,
             FileManagerServiceProvider::class,
             PermissionServiceProvider::class,

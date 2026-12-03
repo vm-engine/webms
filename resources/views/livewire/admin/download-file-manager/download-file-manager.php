@@ -86,7 +86,7 @@ new class extends Component
         $this->fillCustomFields(new CmsDownloadFile(['download_id' => $this->downloadId]));
         $this->newFileId = null;
         unset($this->files);
-        $this->dispatch('webms-notify', variant: 'success', title: 'Success', message: __('webms::labels.file_added'));
+        $this->dispatch('ui-notify', variant: 'success', title: 'Success', message: __('webms::labels.file_added'));
     }
 
     public function deleteFile(string $token): void
@@ -96,16 +96,14 @@ new class extends Component
         $id = CmsDownloadFile::validateDeleteToken($token);
 
         if ($id === false) {
-            $this->dispatch('webms-confirmed');
-            $this->dispatch('webms-notify', variant: 'danger', title: 'Error', message: __('webms::labels.invalid_delete_token'));
+            $this->dispatch('ui-notify', variant: 'danger', title: 'Error', message: __('webms::labels.invalid_delete_token'));
 
             return;
         }
 
         app(CmsDownloadService::class)->deleteFileInDownload($this->downloadId, (int) $id);
         unset($this->files);
-        $this->dispatch('webms-confirmed');
-        $this->dispatch('webms-notify', variant: 'success', title: 'Success', message: __('webms::labels.file_deleted'));
+        $this->dispatch('ui-notify', variant: 'success', title: 'Success', message: __('webms::labels.file_deleted'));
     }
 
     public function updateOrder(array $ids): void
@@ -131,7 +129,7 @@ new class extends Component
     #[Computed()]
     public function breadcrumbs(): Breadcrumbs
     {
-        return Breadcrumbs::make(label: __('webms::labels.download_list'), icon: 'ph ph-download-simple', url: route('webms.admin.download.index'))
+        return Breadcrumbs::make(label: __('webms::labels.download_list'), url: route('webms.admin.download.index'))
             ->add(label: $this->download->title, url: route('webms.admin.download.form', ['id' => $this->downloadId]))
             ->add(label: __('webms::labels.manage_files'));
     }

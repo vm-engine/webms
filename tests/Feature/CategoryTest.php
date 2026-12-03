@@ -63,7 +63,7 @@ describe('Create Category', function () {
             ->set('form.slug', 'tips-tricks')
             ->set('form.status', 'published')
             ->call('save')
-            ->assertDispatched('webms-notify');
+            ->assertDispatched('ui-notify');
 
         $this->assertDatabaseHas('webms_categories', [
             'title' => 'Tips & Tricks',
@@ -99,7 +99,7 @@ describe('Update Category', function () {
             ->set('form.title', 'New Category')
             ->set('form.slug', 'new-category')
             ->call('save')
-            ->assertDispatched('webms-notify');
+            ->assertDispatched('ui-notify');
 
         $this->assertDatabaseHas('webms_categories', [
             'id' => $category->id,
@@ -118,7 +118,7 @@ describe('Delete Category', function () {
         Livewire::actingAs($this->user)
             ->test('webms::admin.category-list', ['sectionId' => $this->section->id])
             ->call('delete', $category->delete_token)
-            ->assertDispatched('webms-notify');
+            ->assertDispatched('ui-notify');
 
         $this->assertDatabaseMissing('webms_categories', ['id' => $category->id]);
     });

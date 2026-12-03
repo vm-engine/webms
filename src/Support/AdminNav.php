@@ -16,16 +16,16 @@ final class AdminNav
     public static function items(): array
     {
         return [
-            self::item('page', 'page.index', 'ph-file-text', 'webms.page.read', ['page.*']),
-            self::item('builder', 'builder.index', 'ph-layout', 'webms.builder.read', ['builder.*']),
-            self::item('section', 'section.index', 'ph-stack', 'webms.article.section.read|webms.article.read', ['section.*', 'category.*', 'article.*']),
-            self::item('gallery', 'album.index', 'ph-images', 'webms.gallery.any', ['album.*']),
-            self::item('menu', 'menu.index', 'ph-list', 'webms.menu.read', ['menu.*']),
-            self::item('download', 'download.index', 'ph-download-simple', 'webms.download.any', ['download.*']),
-            self::item('tag', 'tag.index', 'ph-tag', 'webms.tag.read', ['tag.*']),
-            self::item('search_term', 'search-term.index', 'ph-magnifying-glass', 'webms.search_term.read', ['search-term.*']),
-            self::item('analytics', 'analytics', 'ph-chart-line', 'webms.analytics.read', ['analytics']),
-            self::item('settings', 'settings', 'ph-gear', 'webms.settings.read', ['settings']),
+            self::item('page', 'page.index', 'document-text', 'webms.page.read', ['page.*']),
+            self::item('builder', 'builder.index', 'squares-2x2', 'webms.builder.read', ['builder.*']),
+            self::item('section', 'section.index', 'rectangle-stack', 'webms.article.section.read|webms.article.read', ['section.*', 'category.*', 'article.*']),
+            self::item('gallery', 'album.index', 'photo', 'webms.gallery.any', ['album.*']),
+            self::item('menu', 'menu.index', 'list-bullet', 'webms.menu.read', ['menu.*']),
+            self::item('download', 'download.index', 'arrow-down-tray', 'webms.download.any', ['download.*']),
+            self::item('tag', 'tag.index', 'tag', 'webms.tag.read', ['tag.*']),
+            self::item('search_term', 'search-term.index', 'magnifying-glass', 'webms.search_term.read', ['search-term.*']),
+            self::item('analytics', 'analytics', 'chart-bar', 'webms.analytics.read', ['analytics']),
+            self::item('settings', 'settings', 'cog-6-tooth', 'webms.settings.read', ['settings']),
         ];
     }
 
@@ -46,7 +46,7 @@ final class AdminNav
             $visible[] = [
                 'label' => $item['label'],
                 'url' => route('webms.admin.'.$item['route']),
-                'icon' => 'ph '.$item['icon'],
+                'icon' => $item['icon'],
                 'active' => request()->routeIs(...array_map(fn (string $pattern): string => 'webms.admin.'.$pattern, $item['active'])),
             ];
         }

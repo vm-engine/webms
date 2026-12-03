@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use Flux\Flux;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
@@ -95,7 +96,7 @@ new class extends Component
         $this->authorizeOwner();
         $this->reset('editingId', 'title', 'key', 'layout');
         $this->resetValidation();
-        $this->dispatch('open-modal-media-gallery-form');
+        Flux::modal('media-gallery-form')->show();
     }
 
     public function edit(int $id): void
@@ -107,7 +108,7 @@ new class extends Component
         $this->key = $gallery->key;
         $this->layout = $gallery->layout;
         $this->resetValidation();
-        $this->dispatch('open-modal-media-gallery-form');
+        Flux::modal('media-gallery-form')->show();
     }
 
     /** New galleries get their key from the title until saved. */
@@ -142,8 +143,8 @@ new class extends Component
         }
 
         unset($this->galleries, $this->activeGallery);
-        $this->dispatch('close-modal-media-gallery-form');
-        $this->dispatch('webms-notify', variant: 'success', title: 'Success', message: __('webms::labels.media_gallery_saved'));
+        Flux::modal('media-gallery-form')->close();
+        $this->dispatch('ui-notify', variant: 'success', title: 'Success', message: __('webms::labels.media_gallery_saved'));
     }
 
     public function deleteGallery(string $token): void
@@ -152,8 +153,7 @@ new class extends Component
         $id = CmsMediaGallery::validateDeleteToken($token);
 
         if ($id === false) {
-            $this->dispatch('webms-confirmed');
-            $this->dispatch('webms-notify', variant: 'danger', title: 'Error', message: __('webms::labels.invalid_delete_token'));
+            $this->dispatch('ui-notify', variant: 'danger', title: 'Error', message: __('webms::labels.invalid_delete_token'));
 
             return;
         }
@@ -166,8 +166,7 @@ new class extends Component
         }
 
         unset($this->galleries);
-        $this->dispatch('webms-confirmed');
-        $this->dispatch('webms-notify', variant: 'success', title: 'Success', message: __('webms::labels.media_gallery_deleted'));
+        $this->dispatch('ui-notify', variant: 'success', title: 'Success', message: __('webms::labels.media_gallery_deleted'));
     }
 
     public function openImages(int $id): void
@@ -223,8 +222,7 @@ new class extends Component
         $imageId = CmsMediaGalleryImage::validateDeleteToken($token);
 
         if ($imageId === false) {
-            $this->dispatch('webms-confirmed');
-            $this->dispatch('webms-notify', variant: 'danger', title: 'Error', message: __('webms::labels.invalid_delete_token'));
+            $this->dispatch('ui-notify', variant: 'danger', title: 'Error', message: __('webms::labels.invalid_delete_token'));
 
             return;
         }
@@ -233,7 +231,6 @@ new class extends Component
         $this->service()->removeImage($this->requireActiveGallery(), $imageId);
 
         unset($this->captions[$imageId], $this->activeGallery, $this->galleries);
-        $this->dispatch('webms-confirmed');
     }
 
     /**
@@ -254,7 +251,7 @@ new class extends Component
         $this->service()->saveCaptions($this->requireActiveGallery(), $this->captions);
 
         unset($this->activeGallery);
-        $this->dispatch('webms-notify', variant: 'success', title: 'Success', message: __('webms::labels.media_gallery_captions_saved'));
+        $this->dispatch('ui-notify', variant: 'success', title: 'Success', message: __('webms::labels.media_gallery_captions_saved'));
     }
 
     private function fillCaptions(): void

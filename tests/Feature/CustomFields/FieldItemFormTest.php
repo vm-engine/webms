@@ -102,7 +102,7 @@ it('names custom fields by their label in validation messages', function () {
         ->assertSee(__('validation.required', ['attribute' => 'ISBN Code']));
 });
 
-it('uses the synapse datepicker for date and datetime value inputs', function () {
+it('uses the ui-kit datepicker for date and datetime value inputs', function () {
     $section = CmsSection::factory()->create();
     app(CmsCustomFieldService::class)->syncSchema($section, [
         ['name' => 'event', 'label' => 'Event', 'type' => 'date'],
@@ -112,8 +112,9 @@ it('uses the synapse datepicker for date and datetime value inputs', function ()
 
     Livewire::actingAs(cfAdminUser())
         ->test('webms::admin.article-form', ['sectionId' => $section->id, 'id' => $article->id])
-        ->assertSeeHtml("webmsDatepicker(\$wire.entangle('form.customFieldValues.en.event')")
-        ->assertSeeHtml("webmsDatepicker(\$wire.entangle('form.customFieldValues.en.starts'), {&quot;enableTime&quot;:true")
+        ->assertSeeHtml('uiDatepicker($wire.entangle(&#039;form.customFieldValues.en.event&#039;)')
+        ->assertSeeHtml('uiDatepicker($wire.entangle(&#039;form.customFieldValues.en.starts&#039;)')
+        ->assertSeeHtml('enableTime')
         ->set('form.customFieldValues.en.event', '2026-10-06')
         ->set('form.customFieldValues.en.starts', '2026-10-06 09:30')
         ->call('save')

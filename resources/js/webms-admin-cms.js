@@ -5,13 +5,20 @@
 // loads with Alpine already running, so register right away when it is.
 const onAlpine = (register) => (window.Alpine ? register() : document.addEventListener('alpine:init', register));
 
-// File-manager buttons for <x-webms::ui.rte extension="webms-fm"> (see <x-webms::jodit>).
+// File-manager buttons for <x-ui::rte extension="webms-fm"> (see <x-webms::jodit>).
 // The image/file/video buttons open the vm-engine/file-manager picker instead of Jodit's own
 // uploader, so uploads stay under FM's permissions and storage.
+// ui-kit's rte.js reuses an existing window.uiRte, so the registry is created here when this
+// bundle runs first (a page without an editor loads rte.js only after wire:navigate).
 onAlpine(() => {
-    if (!window.webmsRte) return;
+    window.uiRte = window.uiRte || {
+        extensions: {},
+        extend(name, setup) {
+            this.extensions[name] = setup;
+        },
+    };
 
-    window.webmsRte.extend('webms-fm', (rte, config) => {
+    window.uiRte.extend('webms-fm', (rte, config) => {
         let pending = null;
 
         const insertFile = (mode, file) => {
@@ -77,13 +84,18 @@ onAlpine(() => {
     }));
 });
 
-// Upload buttons for <x-webms::ui.rte extension="webms-upload"> (used when
+// Upload buttons for <x-ui::rte extension="webms-upload"> (used when
 // vm-engine/file-manager is not enabled). Jodit's own uploader posts to WebMS's
 // editor upload endpoint, which answers in Jodit's native format.
 onAlpine(() => {
-    if (!window.webmsRte) return;
+    window.uiRte = window.uiRte || {
+        extensions: {},
+        extend(name, setup) {
+            this.extensions[name] = setup;
+        },
+    };
 
-    window.webmsRte.extend('webms-upload', (rte, config) => ({
+    window.uiRte.extend('webms-upload', (rte, config) => ({
         buttons: ['image', 'file'],
         options: {
             uploader: {
@@ -177,7 +189,7 @@ onAlpine(() => {
         // Focus the first inline error (opening its collapsed panel), or the
         // summary when the failing field has no inline @error. False = no errors.
         revealFirstError() {
-            const error = this.$root.querySelector('.form-error');
+            const error = this.$root.querySelector('[data-flux-error]:not(.hidden)');
             const summary = this.$root.querySelector('[data-webms-error-summary]');
             if (!error) {
                 if (!summary) {
@@ -187,7 +199,7 @@ onAlpine(() => {
                 summary.focus({ preventScroll: true });
                 return true;
             }
-            const collapsible = error.closest('.webms-panel[x-data]');
+            const collapsible = error.closest('[data-webms-collapsible]');
             if (collapsible) {
                 Alpine.$data(collapsible).open = true;
             }
@@ -242,16 +254,14 @@ onAlpine(() => {
         },
         confirmRemove(widget, label) {
             const texts = this.$root.dataset;
-            this.$dispatch('webms-confirm', {
+            this.$dispatch('ui-confirm', {
                 title: texts.removeTitle,
                 message: texts.removeMessage.replace(':widget', label || ''),
                 confirmText: texts.removeConfirm,
-                cancelText: texts.removeCancel,
-                confirmColor: 'danger',
-                icon: 'ph ph-trash',
-                wireMethod: 'removeWidget',
-                wireParams: [String(widget)],
-                wireComponent: this.$wire.$id
+                color: 'red',
+                method: 'removeWidget',
+                params: [String(widget)],
+                component: this.$wire.$id,
             });
         },
         isDevice(device) {

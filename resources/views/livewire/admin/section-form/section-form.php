@@ -52,10 +52,10 @@ new class extends Component
                 'webms.article.section.update',
             );
             $this->form->update();
-            $this->dispatch('webms-notify', variant: 'success', title: 'Success', message: __('webms::labels.section_updated'));
+            $this->dispatch('ui-notify', variant: 'success', title: 'Success', message: __('webms::labels.section_updated'));
         } else {
             $this->form->store(auth()->id());
-            $this->dispatch('webms-notify', variant: 'success', title: 'Success', message: __('webms::labels.section_created'));
+            $this->dispatch('ui-notify', variant: 'success', title: 'Success', message: __('webms::labels.section_created'));
         }
         $this->redirect(route('webms.admin.section.index'), navigate: true);
     }
@@ -69,7 +69,7 @@ new class extends Component
     #[Computed()]
     public function breadcrumbs(): Breadcrumbs
     {
-        return Breadcrumbs::make(label: __('webms::labels.section_list'), icon: 'ph ph-stack', url: route('webms.admin.section.index'))
+        return Breadcrumbs::make(label: __('webms::labels.section_list'), url: route('webms.admin.section.index'))
             ->add(label: $this->title());
     }
 

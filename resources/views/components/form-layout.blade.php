@@ -22,17 +22,19 @@
             tabindex="-1"
             data-webms-error-summary
         >
-            <x-webms::ui.alert
-                type="danger"
-                :dismissible="false"
-                :title="__('webms::labels.fix_errors')"
+            <flux:callout
+                variant="danger"
+                icon="exclamation-circle"
+                :heading="__('webms::labels.fix_errors')"
             >
-                <ul class="list-disc ps-5">
-                    @foreach ($errors->all() as $message)
-                        <li>{{ $message }}</li>
-                    @endforeach
-                </ul>
-            </x-webms::ui.alert>
+                <flux:callout.text>
+                    <ul class="list-disc ps-5">
+                        @foreach ($errors->all() as $message)
+                            <li>{{ $message }}</li>
+                        @endforeach
+                    </ul>
+                </flux:callout.text>
+            </flux:callout>
         </div>
     @endif
 
@@ -50,14 +52,16 @@
         @endisset
     </div>
 
-    <div class="webms-form-action-bar">
-        <a
-            class="btn secondary"
-            href="{{ $back }}"
+    <div
+        class="sticky bottom-4 z-10 mt-6 flex items-center justify-between gap-4 rounded-lg border border-zinc-200 bg-white/90 px-4 py-3 shadow-xs backdrop-blur dark:border-white/10 dark:bg-zinc-900/90"
+        data-webms-form-action-bar
+    >
+        <flux:button
+            variant="ghost"
+            icon="arrow-left"
+            :href="$back"
             wire:navigate
-        >
-            <span class="ph ph-arrow-left"></span> {{ __('webms::labels.back') }}
-        </a>
+        >{{ __('webms::labels.back') }}</flux:button>
         <div class="flex items-center gap-3">
             <span
                 class="flex items-center gap-2 text-sm text-amber-600 dark:text-amber-400"
@@ -69,21 +73,12 @@
                 {{ __('webms::labels.unsaved_changes') }}
             </span>
             @webmsCan($can)
-            <button
-                class="btn primary"
+            <flux:button
                 type="submit"
+                variant="primary"
+                icon="check"
                 wire:loading.attr="disabled"
-            >
-                <span
-                    class="ph ph-floppy-disk"
-                    wire:loading.remove
-                ></span>
-                <span
-                    class="ph ph-circle-notch webms-spin"
-                    wire:loading
-                ></span>
-                {{ __('webms::labels.save') }}
-            </button>
+            >{{ __('webms::labels.save') }}</flux:button>
             @endwebmsCan
         </div>
     </div>

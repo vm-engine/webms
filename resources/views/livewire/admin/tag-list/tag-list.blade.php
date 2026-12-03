@@ -1,176 +1,129 @@
 <div x-data="{ pageName: '{{ $this->title() }}' }">
     @include('webms::partials.breadcrumbs', ['breadcrumbs' => $this->breadcrumbs])
 
-    <x-webms::ui.confirm-dialog />
-
-    <div class="space-y-5 sm:space-y-6">
-        <div class="dark:bg-white/3 rounded-2xl border border-gray-200 bg-white dark:border-gray-800">
-            <div class="flex justify-between">
-                <div class="px-5 py-4 sm:px-6 sm:py-5">
-                    <h3 class="text-base font-medium text-gray-800 dark:text-white/90">{{ __('webms::labels.tag_list') }}
-                    </h3>
-                </div>
-                <div class="my-auto flex gap-3 px-5">
-                    @webmsCan('webms.tag.create')
-                    <button
-                        class="btn primary"
-                        type="button"
-                        @click="$dispatch('open-modal-tag-form')"
-                        wire:click="$dispatch('reset-tag-form')"
-                    >
-                        <span class="ph ph-plus"></span> {{ __('webms::labels.add') }}
-                    </button>
-                    @endwebmsCan
-                    <input
-                        class="form-input p-2"
-                        type="text"
-                        placeholder="{{ __('webms::labels.search') }}"
-                        wire:model.live.debounce="q"
-                    >
-                </div>
-            </div>
-
-            <div class="max-w-full overflow-x-auto border-t border-gray-100 dark:border-gray-800">
-                <table class="datatable min-w-full">
-                    <thead>
-                        <tr>
-                            <th>
-                                <p>No.</p>
-                            </th>
-                            <th>
-                                <p>{{ __('webms::labels.name') }}</p>
-                            </th>
-                            <th>
-                                <p>{{ __('webms::labels.slug') }}</p>
-                            </th>
-                            <th>
-                                <p>{{ __('webms::labels.articles') }}</p>
-                            </th>
-                            <th>
-                                <p>{{ __('webms::labels.actions') }}</p>
-                            </th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        @forelse($this->tagList as $i => $tag)
-                            <tr>
-                                <td>{{ $this->tagList->firstItem() + $i }}</td>
-                                <td>{{ $tag->name }}</td>
-                                <td><code class="text-xs">{{ $tag->slug }}</code></td>
-                                <td>{{ $tag->articles_count }}</td>
-                                <td>
-                                    <div class="text-center">
-                                        @webmsCan('webms.tag.update')
-                                        <button
-                                            class="btn-icon warning has-tooltip group"
-                                            type="button"
-                                            @click="$dispatch('open-modal-tag-form')"
-                                            wire:click="$dispatch('load-tag', { id: {{ $tag->id }} })"
-                                        >
-                                            <span class="ph ph-note-pencil"></span>
-                                            <span class="tooltip">{{ __('webms::labels.edit') }}</span>
-                                        </button>
-                                        @endwebmsCan
-                                        @webmsCan('webms.tag.delete')
-                                        <button
-                                            class="btn-icon danger has-tooltip group"
-                                            type="button"
-                                            data-token="{{ $tag->delete_token }}"
-                                            @click="$dispatch('webms-confirm', {
-                                                    title: '{{ __('webms::labels.delete_tag_title') }}',
-                                                    message: '{{ __('webms::labels.delete_tag_message', ['name' => addslashes($tag->name)]) }}',
-                                                    confirmText: '{{ __('webms::labels.yes_delete') }}',
-                                                    confirmColor: 'danger',
-                                                    icon: 'ph ph-trash',
-                                                    wireMethod: 'delete',
-                                                    wireParams: [$el.dataset.token],
-                                                    wireComponent: '{{ $this->getId() }}'
-                                                })"
-                                        >
-                                            <span class="ph ph-trash"></span>
-                                            <span class="tooltip">{{ __('webms::labels.delete') }}</span>
-                                        </button>
-                                        @endwebmsCan
-                                    </div>
-                                </td>
-                            </tr>
-                        @empty
-                            <tr>
-                                <td
-                                    class="py-8 text-center text-gray-400"
-                                    colspan="5"
-                                >{{ __('webms::labels.no_data') }}</td>
-                            </tr>
-                        @endforelse
-                    </tbody>
-                </table>
-            </div>
-
-            <div class="flex gap-2 border-t border-gray-100 p-3 dark:border-gray-800">
-                <div class="pagination-container flex-1">{{ $this->tagList->links() }}</div>
-            </div>
-        </div>
-    </div>
-
-    {{-- Tag Form Modal --}}
-    <x-webms::ui.modal
-        name="tag-form"
-        maxWidth="md"
-    >
-        <div class="space-y-4 p-6">
-            <h3 class="text-lg font-semibold">{{ $form->tag ? __('webms::labels.edit_tag') : __('webms::labels.add_tag') }}
-            </h3>
-
-            <div x-data="cmsSlugField({{ $form->tag ? 'false' : 'true' }})">
-                <label
-                    class="form-label required"
-                    for="tag_name"
-                >{{ __('webms::labels.name') }}</label>
-                <input
-                    class="form-input @error('form.name') has-error @enderror"
-                    id="tag_name"
-                    type="text"
-                    wire:model.blur="form.name"
-                    @input="handleNameInput($event.target.value)"
+    <flux:card class="space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+            <flux:heading size="lg">{{ __('webms::labels.tag_list') }}</flux:heading>
+            <div class="flex w-full flex-wrap items-center gap-2 sm:w-auto">
+                <flux:input
+                    class="sm:w-64"
+                    icon="magnifying-glass"
+                    clearable
+                    :placeholder="__('webms::labels.search')"
+                    wire:model.live.debounce="q"
                 />
-                @error('form.name')
-                    <p class="form-error">{{ $message }}</p>
-                @enderror
-
-                <label
-                    class="form-label required mt-3"
-                    for="tag_slug"
-                >{{ __('webms::labels.slug') }}</label>
-                <input
-                    class="form-input @error('form.slug') has-error @enderror"
-                    id="tag_slug"
-                    type="text"
-                    wire:model.live="form.slug"
-                    @input="autoSlug = false"
-                />
-                @error('form.slug')
-                    <p class="form-error">{{ $message }}</p>
-                @enderror
-            </div>
-
-            <div class="flex justify-end gap-3 pt-2">
-                <button
-                    class="btn secondary"
-                    type="button"
-                    @click="$dispatch('close-modal-tag-form')"
-                >{{ __('webms::labels.cancel') }}</button>
-                @webmsCan('webms.tag.create|webms.tag.update')
-                <button
-                    class="btn primary"
-                    type="button"
-                    wire:click="save"
-                >
-                    <span class="ph ph-floppy-disk"></span> {{ __('webms::labels.save') }}
-                </button>
+                @webmsCan('webms.tag.create')
+                    <flux:modal.trigger name="tag-form">
+                        <flux:button
+                            variant="primary"
+                            icon="plus"
+                            wire:click="$dispatch('reset-tag-form')"
+                        >{{ __('webms::labels.add') }}</flux:button>
+                    </flux:modal.trigger>
                 @endwebmsCan
             </div>
         </div>
-    </x-webms::ui.modal>
+
+        <flux:table>
+            <flux:table.columns>
+                <flux:table.column>No.</flux:table.column>
+                <flux:table.column>{{ __('webms::labels.name') }}</flux:table.column>
+                <flux:table.column>{{ __('webms::labels.slug') }}</flux:table.column>
+                <flux:table.column>{{ __('webms::labels.articles') }}</flux:table.column>
+                <flux:table.column align="end">{{ __('webms::labels.actions') }}</flux:table.column>
+            </flux:table.columns>
+            <flux:table.rows>
+                @forelse ($this->tagList as $i => $tag)
+                    <flux:table.row :key="'tag-row-'.$tag->id">
+                        <flux:table.cell>{{ $this->tagList->firstItem() + $i }}</flux:table.cell>
+                        <flux:table.cell>{{ $tag->name }}</flux:table.cell>
+                        <flux:table.cell><code class="text-xs">{{ $tag->slug }}</code></flux:table.cell>
+                        <flux:table.cell>{{ $tag->articles_count }}</flux:table.cell>
+                        <flux:table.cell>
+                            <div class="flex justify-end gap-1">
+                                @webmsCan('webms.tag.update')
+                                    <flux:modal.trigger name="tag-form">
+                                        <flux:button
+                                            size="sm"
+                                            variant="ghost"
+                                            square
+                                            icon="pencil-square"
+                                            :aria-label="__('webms::labels.edit')"
+                                            wire:click="$dispatch('load-tag', { id: {{ $tag->id }} })"
+                                        />
+                                    </flux:modal.trigger>
+                                @endwebmsCan
+                                @webmsCan('webms.tag.delete')
+                                    <x-ui::confirm-button
+                                        method="delete"
+                                        :token="$tag->delete_token"
+                                        :label="__('webms::labels.delete')"
+                                        :title="__('webms::labels.delete_tag_title')"
+                                        :message="__('webms::labels.delete_tag_message', ['name' => $tag->name])"
+                                        :confirm-text="__('webms::labels.yes_delete')"
+                                    />
+                                @endwebmsCan
+                            </div>
+                        </flux:table.cell>
+                    </flux:table.row>
+                @empty
+                    <flux:table.row>
+                        <flux:table.cell
+                            class="py-8 text-center text-zinc-400"
+                            colspan="5"
+                        >{{ __('webms::labels.no_data') }}</flux:table.cell>
+                    </flux:table.row>
+                @endforelse
+            </flux:table.rows>
+        </flux:table>
+
+        <flux:pagination :paginator="$this->tagList" />
+    </flux:card>
+
+    <flux:modal
+        name="tag-form"
+        class="md:w-[28rem]"
+    >
+        <div class="space-y-4">
+            <flux:heading size="lg">{{ $form->tag ? __('webms::labels.edit_tag') : __('webms::labels.add_tag') }}</flux:heading>
+
+            <div
+                class="space-y-4"
+                x-data="cmsSlugField({{ $form->tag ? 'false' : 'true' }})"
+            >
+                <flux:field>
+                    <flux:label>{{ __('webms::labels.name') }} <span class="text-red-500">*</span></flux:label>
+                    <flux:input
+                        wire:model.blur="form.name"
+                        @input="handleNameInput($event.target.value)"
+                    />
+                    <flux:error name="form.name" />
+                </flux:field>
+
+                <flux:field>
+                    <flux:label>{{ __('webms::labels.slug') }} <span class="text-red-500">*</span></flux:label>
+                    <flux:input
+                        wire:model.live="form.slug"
+                        @input="autoSlug = false"
+                    />
+                    <flux:error name="form.slug" />
+                </flux:field>
+            </div>
+
+            <div class="flex justify-end gap-2 pt-2">
+                <flux:modal.close>
+                    <flux:button variant="ghost">{{ __('webms::labels.cancel') }}</flux:button>
+                </flux:modal.close>
+                @webmsCan('webms.tag.create|webms.tag.update')
+                    <flux:button
+                        variant="primary"
+                        icon="check"
+                        wire:click="save"
+                    >{{ __('webms::labels.save') }}</flux:button>
+                @endwebmsCan
+            </div>
+        </div>
+    </flux:modal>
 </div>
 
 <script nonce="{{ csp_nonce() }}">

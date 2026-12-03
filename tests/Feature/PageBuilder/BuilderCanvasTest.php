@@ -45,7 +45,7 @@ it('moves and duplicates widgets and tells the shell', function () {
 it('notifies instead of crashing for a stale widget id', function () {
     Livewire::actingAs($this->user)->test('webms::admin.builder-canvas', ['id' => $this->page->id])
         ->call('duplicateWidget', 'gone')
-        ->assertDispatched('webms-notify', variant: 'danger')
+        ->assertDispatched('ui-notify', variant: 'danger')
         ->assertNotDispatched('webms-builder-changed');
 });
 

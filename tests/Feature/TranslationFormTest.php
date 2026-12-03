@@ -175,8 +175,9 @@ describe('Translation components', function () {
             ['values' => ['id' => ['body' => '<p>Isi</p>']]],
         );
 
-        expect($html)->toContain('name="form.translations.id.body"')
-            ->and($html)->toContain('&lt;p&gt;Isi&lt;/p&gt;');
+        // The editor reads its value from the bound Livewire property, so only the path is rendered.
+        expect($html)->toContain('x-data="uiRte(')
+            ->and($html)->toContain('\u0022field\u0022:\u0022form.translations.id.body\u0022');
     });
 
     it('renders a badge per translated secondary locale', function () {
@@ -213,7 +214,7 @@ describe('Form views', function () {
             ->test('webms::admin.page-form', ['id' => $page->id])
             ->set('form.translations.id.title', str_repeat('a', 256))
             ->call('save')
-            ->assertSeeHtml('ph ph-warning-circle');
+            ->assertSeeHtml('text-red-600 dark:text-red-400');
     });
 });
 

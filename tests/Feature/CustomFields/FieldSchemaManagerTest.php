@@ -55,7 +55,7 @@ it('shows schema validation errors inside the definitions card', function () {
         ->set('form.fieldSchema.0.label', 'X')
         ->call('save')
         ->assertHasErrors(['form.fieldSchema.0.name'])
-        ->assertSeeHtml('<p class="form-error">');
+        ->assertSeeHtml('data-flux-error');
 });
 
 it('marks fields whose type is locked', function () {

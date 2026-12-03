@@ -49,10 +49,10 @@ new class extends Component
             $album = app(CmsGalleryService::class)->findAlbumOrFailById($this->albumId);
             app(CmsAccessService::class)->authorizeManage($album, app(CmsAccessService::class)->abilityFor($album, 'update'));
             $this->form->update();
-            $this->dispatch('webms-notify', variant: 'success', title: 'Success', message: __('webms::labels.album_updated'));
+            $this->dispatch('ui-notify', variant: 'success', title: 'Success', message: __('webms::labels.album_updated'));
         } else {
             $this->form->store(auth()->id());
-            $this->dispatch('webms-notify', variant: 'success', title: 'Success', message: __('webms::labels.album_created'));
+            $this->dispatch('ui-notify', variant: 'success', title: 'Success', message: __('webms::labels.album_created'));
         }
         $this->redirect(route('webms.admin.album.index'), navigate: true);
     }
@@ -72,7 +72,7 @@ new class extends Component
     #[Computed()]
     public function breadcrumbs(): Breadcrumbs
     {
-        return Breadcrumbs::make(label: __('webms::labels.album_list'), icon: 'ph ph-images', url: route('webms.admin.album.index'))
+        return Breadcrumbs::make(label: __('webms::labels.album_list'), url: route('webms.admin.album.index'))
             ->add(label: $this->title());
     }
 

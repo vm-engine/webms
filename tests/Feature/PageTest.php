@@ -142,7 +142,7 @@ describe('Delete Page', function () {
         Livewire::actingAs($this->user)
             ->test('webms::admin.page-list')
             ->call('delete', $page->delete_token)
-            ->assertDispatched('webms-notify');
+            ->assertDispatched('ui-notify');
 
         $this->assertDatabaseMissing('webms_pages', ['id' => $page->id]);
     });
@@ -151,7 +151,7 @@ describe('Delete Page', function () {
         Livewire::actingAs($this->user)
             ->test('webms::admin.page-list')
             ->call('delete', 'invalid-token')
-            ->assertDispatched('webms-notify');
+            ->assertDispatched('ui-notify');
     });
 });
 

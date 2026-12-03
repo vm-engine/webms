@@ -49,15 +49,13 @@ new class extends Component
         $id = CmsSearchTerm::validateDeleteToken($token);
 
         if ($id === false) {
-            $this->dispatch('webms-confirmed');
-            $this->dispatch('webms-notify', variant: 'danger', title: 'Error', message: __('webms::labels.invalid_delete_token'));
+            $this->dispatch('ui-notify', variant: 'danger', title: 'Error', message: __('webms::labels.invalid_delete_token'));
 
             return;
         }
 
         app(CmsSearchTermService::class)->delete((int) $id);
-        $this->dispatch('webms-confirmed');
-        $this->dispatch('webms-notify', variant: 'success', title: 'Success', message: __('webms::labels.search_term_deleted'));
+        $this->dispatch('ui-notify', variant: 'success', title: 'Success', message: __('webms::labels.search_term_deleted'));
         unset($this->terms);
     }
 
@@ -82,7 +80,7 @@ new class extends Component
     #[Computed]
     public function breadcrumbs(): Breadcrumbs
     {
-        return Breadcrumbs::make(label: __('webms::labels.search_term_list'), icon: 'ph ph-magnifying-glass');
+        return Breadcrumbs::make(label: __('webms::labels.search_term_list'));
     }
 
     private function authorizeAcl(string $acl): void

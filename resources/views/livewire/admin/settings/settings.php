@@ -80,7 +80,7 @@ new class extends Component
 
         $this->logActivity('updated CMS settings'.($keyReplaced ? ' and replaced the Google service account key' : ''));
 
-        $this->dispatch('webms-notify', variant: 'success', title: 'Success', message: __('webms::labels.settings_saved'));
+        $this->dispatch('ui-notify', variant: 'success', title: 'Success', message: __('webms::labels.settings_saved'));
     }
 
     public function removeServiceAccount(): void
@@ -95,7 +95,7 @@ new class extends Component
 
         $this->logActivity('removed the Google service account key');
 
-        $this->dispatch('webms-notify', variant: 'success', title: 'Success', message: __('webms::labels.analytics_key_removed'));
+        $this->dispatch('ui-notify', variant: 'success', title: 'Success', message: __('webms::labels.analytics_key_removed'));
     }
 
     #[Computed]
@@ -107,7 +107,7 @@ new class extends Component
     #[Computed]
     public function breadcrumbs(): Breadcrumbs
     {
-        return Breadcrumbs::make(label: __('webms::labels.settings'), icon: 'ph ph-gear');
+        return Breadcrumbs::make(label: __('webms::labels.settings'));
     }
 
     public function render()
@@ -125,7 +125,7 @@ new class extends Component
             return true;
         }
 
-        $this->dispatch('webms-notify', variant: 'danger', title: 'Error', message: __('webms::labels.no_permission'));
+        $this->dispatch('ui-notify', variant: 'danger', title: 'Error', message: __('webms::labels.no_permission'));
 
         return false;
     }

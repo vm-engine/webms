@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use Flux\Flux;
 use Livewire\Attributes\Computed;
 use Livewire\Attributes\On;
 use Livewire\Attributes\Url;
@@ -50,12 +51,12 @@ new class extends Component
     {
         if ($this->form->menu) {
             $this->form->update();
-            $this->dispatch('webms-notify', variant: 'success', title: 'Success', message: __('webms::labels.menu_updated'));
+            $this->dispatch('ui-notify', variant: 'success', title: 'Success', message: __('webms::labels.menu_updated'));
         } else {
             $this->form->store();
-            $this->dispatch('webms-notify', variant: 'success', title: 'Success', message: __('webms::labels.menu_created'));
+            $this->dispatch('ui-notify', variant: 'success', title: 'Success', message: __('webms::labels.menu_created'));
         }
-        $this->dispatch('close-modal-menu-form');
+        Flux::modal('menu-form')->close();
         unset($this->menuList);
     }
 
@@ -64,13 +65,12 @@ new class extends Component
         try {
             app(CmsMenuService::class)->deleteMenuByToken($token);
         } catch (Exception $e) {
-            $this->dispatch('webms-notify', variant: 'danger', title: 'Error', message: $e->getMessage());
+            $this->dispatch('ui-notify', variant: 'danger', title: 'Error', message: $e->getMessage());
 
             return;
         }
 
-        $this->dispatch('webms-confirmed');
-        $this->dispatch('webms-notify', variant: 'success', title: 'Success', message: __('webms::labels.menu_deleted'));
+        $this->dispatch('ui-notify', variant: 'success', title: 'Success', message: __('webms::labels.menu_deleted'));
         unset($this->menuList);
     }
 
@@ -86,7 +86,7 @@ new class extends Component
     #[Computed()]
     public function breadcrumbs(): Breadcrumbs
     {
-        return Breadcrumbs::make(label: __('webms::labels.menu_list'), icon: 'ph ph-list');
+        return Breadcrumbs::make(label: __('webms::labels.menu_list'));
     }
 
     public function render()

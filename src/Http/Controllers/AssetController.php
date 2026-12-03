@@ -17,9 +17,7 @@ use Symfony\Component\HttpFoundation\BinaryFileResponse;
 final class AssetController
 {
     private const FILES = [
-        'webms-admin.css' => 'text/css; charset=UTF-8',
         'webms-admin.js' => 'text/javascript; charset=UTF-8',
-        'webms-rte.js' => 'text/javascript; charset=UTF-8',
         'webms-frontend.css' => 'text/css; charset=UTF-8',
         'webms-frontend.js' => 'text/javascript; charset=UTF-8',
         // Vendored @phosphor-icons/web 2.1.2, regular weight (MIT, phosphor-LICENSE).

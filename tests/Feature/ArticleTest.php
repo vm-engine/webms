@@ -162,7 +162,7 @@ describe('Delete Article', function () {
         Livewire::actingAs($this->user)
             ->test('webms::admin.article-list')
             ->call('delete', $article->delete_token)
-            ->assertDispatched('webms-notify');
+            ->assertDispatched('ui-notify');
 
         $this->assertDatabaseMissing('webms_articles', ['id' => $article->id]);
     });

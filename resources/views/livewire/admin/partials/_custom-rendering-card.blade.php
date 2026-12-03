@@ -1,25 +1,22 @@
-{{-- Shared "Custom Rendering" panel (starts collapsed). Expects: $fields (array of ['model', 'label', 'help', 'placeholder', optional 'id', 'wide']) --}}
-<x-webms::ui.panel
+{{-- Shared "Custom Rendering" card (starts collapsed). Expects: $fields (array of ['model', 'label', 'help', 'placeholder', optional 'id', 'wide']) --}}
+<x-webms::card
     :title="__('webms::labels.custom_rendering')"
     collapsible
     collapsed
 >
-    <div class="webms-panel-body grid gap-4 p-5 sm:grid-cols-2 sm:p-6">
+    <div class="grid gap-4 sm:grid-cols-2">
         @foreach ($fields as $field)
-            <div @class(['sm:col-span-2' => $field['wide'] ?? false])>
-                <label class="form-label" @isset($field['id']) for="{{ $field['id'] }}" @endisset>{{ __('webms::labels.'.$field['label']) }}</label>
-                <input
-                    class="form-input @error($field['model']) has-error @enderror"
-                    @isset($field['id']) id="{{ $field['id'] }}" @endisset
+            <flux:field @class(['sm:col-span-2' => $field['wide'] ?? false])>
+                <flux:label :for="$field['id'] ?? null">{{ __('webms::labels.'.$field['label']) }}</flux:label>
+                <flux:input
+                    :id="$field['id'] ?? null"
                     type="text"
                     wire:model="{{ $field['model'] }}"
-                    placeholder="{{ $field['placeholder'] }}"
+                    :placeholder="$field['placeholder']"
                 />
-                @error($field['model'])
-                    <p class="form-error">{{ $message }}</p>
-                @enderror
-                <p class="form-help">{{ __('webms::labels.'.$field['help']) }}</p>
-            </div>
+                <flux:error name="{{ $field['model'] }}" />
+                <flux:description>{{ __('webms::labels.'.$field['help']) }}</flux:description>
+            </flux:field>
         @endforeach
     </div>
-</x-webms::ui.panel>
+</x-webms::card>

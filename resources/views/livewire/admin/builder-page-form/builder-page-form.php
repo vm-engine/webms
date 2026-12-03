@@ -45,7 +45,7 @@ new class extends Component
         $creating = $this->builderPageId === null;
         $page = $this->form->save(auth()->id());
 
-        $this->dispatch('webms-notify', variant: 'success', title: 'Success', message: __('webms::builder.saved'));
+        $this->dispatch('ui-notify', variant: 'success', title: 'Success', message: __('webms::builder.saved'));
 
         if ($creating) {
             $this->redirect(route('webms.admin.builder.editor', ['id' => $page->id]));
@@ -64,7 +64,7 @@ new class extends Component
     #[Computed()]
     public function breadcrumbs(): Breadcrumbs
     {
-        return Breadcrumbs::make(label: __('webms::builder.list'), icon: 'ph ph-layout', url: route('webms.admin.builder.index'))
+        return Breadcrumbs::make(label: __('webms::builder.list'), url: route('webms.admin.builder.index'))
             ->add(label: $this->title());
     }
 

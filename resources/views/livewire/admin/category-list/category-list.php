@@ -71,13 +71,12 @@ new class extends Component
                 fn (CmsCategory $item) => app(CmsAccessService::class)->authorizeManage($item, 'webms.article.category.delete'),
             );
         } catch (Exception $e) {
-            $this->dispatch('webms-notify', variant: 'danger', title: 'Error', message: $e->getMessage());
+            $this->dispatch('ui-notify', variant: 'danger', title: 'Error', message: $e->getMessage());
 
             return;
         }
 
-        $this->dispatch('webms-confirmed');
-        $this->dispatch('webms-notify', variant: 'success', title: 'Success', message: __('webms::labels.category_deleted'));
+        $this->dispatch('ui-notify', variant: 'success', title: 'Success', message: __('webms::labels.category_deleted'));
         unset($this->categoryList);
     }
 
@@ -112,7 +111,7 @@ new class extends Component
     #[Computed()]
     public function breadcrumbs(): Breadcrumbs
     {
-        $bc = Breadcrumbs::make(label: __('webms::labels.section_list'), icon: 'ph ph-stack', url: route('webms.admin.section.index'));
+        $bc = Breadcrumbs::make(label: __('webms::labels.section_list'), url: route('webms.admin.section.index'));
         if ($this->section) {
             $bc->add(label: $this->section->title, url: route('webms.admin.section.index'));
         }

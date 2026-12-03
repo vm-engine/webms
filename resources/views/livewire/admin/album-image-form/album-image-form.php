@@ -46,7 +46,7 @@ new class extends Component
         );
 
         $this->form->update();
-        $this->dispatch('webms-notify', variant: 'success', title: 'Success', message: __('webms::labels.image_updated'));
+        $this->dispatch('ui-notify', variant: 'success', title: 'Success', message: __('webms::labels.image_updated'));
         $this->redirect(route('webms.admin.album.images', ['albumId' => $this->albumId]), navigate: true);
     }
 
@@ -65,7 +65,7 @@ new class extends Component
     #[Computed()]
     public function breadcrumbs(): Breadcrumbs
     {
-        return Breadcrumbs::make(label: __('webms::labels.album_list'), icon: 'ph ph-images', url: route('webms.admin.album.index'))
+        return Breadcrumbs::make(label: __('webms::labels.album_list'), url: route('webms.admin.album.index'))
             ->add(label: $this->album->title, url: route('webms.admin.album.form', ['id' => $this->albumId]))
             ->add(label: __('webms::labels.manage_images'), url: route('webms.admin.album.images', ['albumId' => $this->albumId]))
             ->add(label: $this->title());

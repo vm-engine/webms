@@ -43,7 +43,7 @@ new class extends Component
         $user = Auth::user();
 
         if (! ($user instanceof Authorizable && $user->can('webms.analytics.update'))) {
-            $this->dispatch('webms-notify', variant: 'danger', title: 'Error', message: __('webms::labels.no_permission'));
+            $this->dispatch('ui-notify', variant: 'danger', title: 'Error', message: __('webms::labels.no_permission'));
 
             return;
         }
@@ -70,7 +70,7 @@ new class extends Component
     #[Computed]
     public function breadcrumbs(): Breadcrumbs
     {
-        return Breadcrumbs::make(label: __('webms::labels.analytics'), icon: 'ph ph-chart-line');
+        return Breadcrumbs::make(label: __('webms::labels.analytics'));
     }
 
     public function render()

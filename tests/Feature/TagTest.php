@@ -38,7 +38,7 @@ describe('Create Tag', function () {
             ->set('form.name', 'PHP')
             ->set('form.slug', 'php')
             ->call('save')
-            ->assertDispatched('webms-notify');
+            ->assertDispatched('ui-notify');
 
         $this->assertDatabaseHas('webms_tags', [
             'name' => 'PHP',
@@ -77,7 +77,7 @@ describe('Delete Tag', function () {
         Livewire::actingAs($this->user)
             ->test('webms::admin.tag-list')
             ->call('delete', $tag->delete_token)
-            ->assertDispatched('webms-notify');
+            ->assertDispatched('ui-notify');
 
         $this->assertDatabaseMissing('webms_tags', ['id' => $tag->id]);
     });

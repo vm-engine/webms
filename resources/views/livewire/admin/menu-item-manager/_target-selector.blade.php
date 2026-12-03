@@ -1,91 +1,44 @@
 {{-- $targetType, $wireModelUrl, $wireModelTargetId --}}
-@if ($targetType === 'album_list')
-    <label class="form-label">{{ __('webms::labels.gallery_slug') }}</label>
-    <input
-        class="form-input"
-        type="text"
-        wire:model="{{ $wireModelUrl }}"
-        placeholder="gallery"
-    />
-    <p class="mt-1 text-xs text-gray-400">{{ __('webms::labels.gallery_slug_hint') }}</p>
-    @error($wireModelUrl)
-        <p class="form-error">{{ $message }}</p>
-    @enderror
-@elseif ($targetType === 'download_list')
-    <label class="form-label">{{ __('webms::labels.download_slug') }}</label>
-    <input
-        class="form-input"
-        type="text"
-        wire:model="{{ $wireModelUrl }}"
-        placeholder="downloads"
-    />
-    <p class="mt-1 text-xs text-gray-400">{{ __('webms::labels.download_slug_hint') }}</p>
-    @error($wireModelUrl)
-        <p class="form-error">{{ $message }}</p>
-    @enderror
-@elseif ($targetType === 'url')
-    <label class="form-label">{{ __('webms::labels.url') }}</label>
-    <input
-        class="form-input"
-        type="text"
-        wire:model="{{ $wireModelUrl }}"
-        placeholder="https://..."
-    />
-    @error($wireModelUrl)
-        <p class="form-error">{{ $message }}</p>
-    @enderror
+@php
+    $pickers = [
+        'page' => ['searchPages', 'loadPages'],
+        'builder_page' => ['searchBuilderPages', 'loadBuilderPages'],
+        'section' => ['searchSections', 'loadSections'],
+        'category' => ['searchCategories', 'loadCategories'],
+        'article' => ['searchArticles', 'loadArticles'],
+        'album' => ['searchAlbums', 'loadAlbums'],
+        'album_image' => ['searchAlbumImages', 'loadAlbumImages'],
+        'download' => ['searchDownloads', 'loadDownloads'],
+    ];
+    $textTargets = [
+        'album_list' => ['gallery_slug', 'gallery', 'gallery_slug_hint'],
+        'download_list' => ['download_slug', 'downloads', 'download_slug_hint'],
+        'url' => ['url', 'https://...', null],
+    ];
+@endphp
+@if (isset($textTargets[$targetType]))
+    <flux:field>
+        <flux:label>{{ __('webms::labels.'.$textTargets[$targetType][0]) }}</flux:label>
+        <flux:input
+            type="text"
+            :placeholder="$textTargets[$targetType][1]"
+            wire:model="{{ $wireModelUrl }}"
+        />
+        @if ($textTargets[$targetType][2])
+            <flux:description>{{ __('webms::labels.'.$textTargets[$targetType][2]) }}</flux:description>
+        @endif
+        <flux:error name="{{ $wireModelUrl }}" />
+    </flux:field>
 @else
-    <label class="form-label required">{{ __('webms::labels.select_target') }}</label>
-    @if ($targetType === 'page')
-        <x-webms::ui.adv-select
-            wire-model="{{ $wireModelTargetId }}"
-            search-method="searchPages"
-            load-method="loadPages"
-        />
-    @elseif ($targetType === 'builder_page')
-        <x-webms::ui.adv-select
-            wire-model="{{ $wireModelTargetId }}"
-            search-method="searchBuilderPages"
-            load-method="loadBuilderPages"
-        />
-    @elseif ($targetType === 'section')
-        <x-webms::ui.adv-select
-            wire-model="{{ $wireModelTargetId }}"
-            search-method="searchSections"
-            load-method="loadSections"
-        />
-    @elseif ($targetType === 'category')
-        <x-webms::ui.adv-select
-            wire-model="{{ $wireModelTargetId }}"
-            search-method="searchCategories"
-            load-method="loadCategories"
-        />
-    @elseif ($targetType === 'article')
-        <x-webms::ui.adv-select
-            wire-model="{{ $wireModelTargetId }}"
-            search-method="searchArticles"
-            load-method="loadArticles"
-        />
-    @elseif ($targetType === 'album')
-        <x-webms::ui.adv-select
-            wire-model="{{ $wireModelTargetId }}"
-            search-method="searchAlbums"
-            load-method="loadAlbums"
-        />
-    @elseif ($targetType === 'album_image')
-        <x-webms::ui.adv-select
-            wire-model="{{ $wireModelTargetId }}"
-            search-method="searchAlbumImages"
-            load-method="loadAlbumImages"
-        />
-    @elseif ($targetType === 'download')
-        <x-webms::ui.adv-select
-            wire-model="{{ $wireModelTargetId }}"
-            search-method="searchDownloads"
-            load-method="loadDownloads"
-        />
-    @endif
-    @error($wireModelTargetId)
-        <p class="form-error">{{ $message }}</p>
-    @enderror
+    <flux:field>
+        <flux:label>{{ __('webms::labels.select_target') }} <span class="text-red-500">*</span></flux:label>
+        @if (isset($pickers[$targetType]))
+            <x-ui::adv-select
+                wire:model="{{ $wireModelTargetId }}"
+                :search-method="$pickers[$targetType][0]"
+                :load-method="$pickers[$targetType][1]"
+            />
+        @endif
+        <flux:error name="{{ $wireModelTargetId }}" />
+    </flux:field>
 @endif

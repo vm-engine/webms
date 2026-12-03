@@ -3,48 +3,29 @@
     @param \VmEngine\WebMS\Support\Breadcrumbs|null $breadcrumbs
     The heading text comes from the component root's x-data="{ pageName: … }".
 --}}
-<div class="webms-page-header">
-    <h2
-        class="webms-page-title"
+<div class="mb-5 flex flex-wrap items-center justify-between gap-2 sm:mb-6">
+    <flux:heading
+        size="xl"
+        level="1"
         x-text="pageName"
-    ></h2>
+    />
 
-    <nav aria-label="{{ __('webms::labels.breadcrumb') }}">
-        <ol class="webms-breadcrumbs">
-            <li>
-                <a
-                    class="webms-breadcrumbs__link"
-                    href="{{ route('webms.admin.index') }}"
-                    wire:navigate
-                >{{ __('webms::labels.admin_home') }}</a>
-            </li>
-            @if (isset($breadcrumbs) && $breadcrumbs->hasItems())
-                @foreach ($breadcrumbs->items() as $breadcrumb)
-                    <li class="webms-breadcrumbs__item">
-                        <i
-                            class="ph ph-caret-right webms-breadcrumbs__sep"
-                            aria-hidden="true"
-                        ></i>
-                        @if ($loop->last)
-                            <span aria-current="page">
-                                @if (!empty($breadcrumb['icon']))
-                                    <i
-                                        class="{{ $breadcrumb['icon'] }}"
-                                        aria-hidden="true"
-                                    ></i>
-                                @endif
-                                {{ $breadcrumb['label'] }}
-                            </span>
-                        @else
-                            <a
-                                class="webms-breadcrumbs__link"
-                                href="{{ $breadcrumb['url'] }}"
-                                wire:navigate
-                            >{{ $breadcrumb['label'] }}</a>
-                        @endif
-                    </li>
-                @endforeach
-            @endif
-        </ol>
-    </nav>
+    <flux:breadcrumbs aria-label="{{ __('webms::labels.breadcrumb') }}">
+        <flux:breadcrumbs.item
+            :href="route('webms.admin.index')"
+            wire:navigate
+        >{{ __('webms::labels.admin_home') }}</flux:breadcrumbs.item>
+        @if (isset($breadcrumbs) && $breadcrumbs->hasItems())
+            @foreach ($breadcrumbs->items() as $breadcrumb)
+                @if ($loop->last)
+                    <flux:breadcrumbs.item aria-current="page">{{ $breadcrumb['label'] }}</flux:breadcrumbs.item>
+                @else
+                    <flux:breadcrumbs.item
+                        :href="$breadcrumb['url']"
+                        wire:navigate
+                    >{{ $breadcrumb['label'] }}</flux:breadcrumbs.item>
+                @endif
+            @endforeach
+        @endif
+    </flux:breadcrumbs>
 </div>

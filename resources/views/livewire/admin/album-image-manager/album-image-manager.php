@@ -85,7 +85,7 @@ new class extends Component
         $this->fillCustomFields(new CmsAlbumImage(['album_id' => $this->albumId]));
         $this->newFileId = null;
         unset($this->images);
-        $this->dispatch('webms-notify', variant: 'success', title: 'Success', message: __('webms::labels.image_added'));
+        $this->dispatch('ui-notify', variant: 'success', title: 'Success', message: __('webms::labels.image_added'));
     }
 
     public function deleteImage(string $token): void
@@ -95,16 +95,14 @@ new class extends Component
         $id = CmsAlbumImage::validateDeleteToken($token);
 
         if ($id === false) {
-            $this->dispatch('webms-confirmed');
-            $this->dispatch('webms-notify', variant: 'danger', title: 'Error', message: __('webms::labels.invalid_delete_token'));
+            $this->dispatch('ui-notify', variant: 'danger', title: 'Error', message: __('webms::labels.invalid_delete_token'));
 
             return;
         }
 
         app(CmsGalleryService::class)->deleteImageInAlbum($this->albumId, (int) $id);
         unset($this->images);
-        $this->dispatch('webms-confirmed');
-        $this->dispatch('webms-notify', variant: 'success', title: 'Success', message: __('webms::labels.image_deleted'));
+        $this->dispatch('ui-notify', variant: 'success', title: 'Success', message: __('webms::labels.image_deleted'));
     }
 
     public function updateOrder(array $ids): void
@@ -130,7 +128,7 @@ new class extends Component
     #[Computed()]
     public function breadcrumbs(): Breadcrumbs
     {
-        return Breadcrumbs::make(label: __('webms::labels.album_list'), icon: 'ph ph-images', url: route('webms.admin.album.index'))
+        return Breadcrumbs::make(label: __('webms::labels.album_list'), url: route('webms.admin.album.index'))
             ->add(label: $this->album->title, url: route('webms.admin.album.form', ['id' => $this->albumId]))
             ->add(label: __('webms::labels.manage_images'));
     }

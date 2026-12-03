@@ -77,7 +77,7 @@ it('removes the service account', function () {
     Livewire::actingAs(makeAnalyticsUser('settings', true))
         ->test('webms::admin.settings')
         ->call('removeServiceAccount')
-        ->assertDispatched('webms-notify');
+        ->assertDispatched('ui-notify');
 
     expect(AnalyticsSettings::serviceAccount())->toBeNull();
 });

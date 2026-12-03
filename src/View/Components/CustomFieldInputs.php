@@ -95,16 +95,17 @@ class CustomFieldInputs extends Component
     }
 
     /**
-     * flatpickr options (JSON) for a date/datetime input, matching the
+     * flatpickr options for a date/datetime input, matching the
      * stored formats (Y-m-d / Y-m-d H:i).
      *
      * @param  array<string, mixed>  $definition
+     * @return array<string, bool|string>
      */
-    public function datepickerConfig(array $definition): string
+    public function datepickerConfig(array $definition): array
     {
-        return (string) json_encode($definition['type'] === 'datetime'
+        return $definition['type'] === 'datetime'
             ? ['enableTime' => true, 'time_24hr' => true, 'dateFormat' => 'Y-m-d H:i']
-            : ['dateFormat' => 'Y-m-d']);
+            : ['dateFormat' => 'Y-m-d'];
     }
 
     /**

@@ -1,6 +1,5 @@
-<x-webms::ui.rte
-    :field="$name"
-    :value="$value"
+<x-ui::rte
+    wire:model="{{ $name }}"
     :height="$height"
     :buttons="$buttons()"
     :extension="$extension()"

@@ -6,47 +6,39 @@ use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
 use VmEngine\WebMS\Models\WebmsFile;
 use VmEngine\WebMS\Tests\Fixtures\User;
-use VmEngine\WebMS\View\Components\Ui\Rte;
 
 describe('<x-webms::rte>', function () {
-    it('renders Jodit with the file-manager extension when file-manager is enabled', function () {
+    it('renders the ui-kit editor with the file-manager extension when file-manager is enabled', function () {
         config(['webms.file_manager' => true]);
 
         $this->blade('<x-webms::rte name="form.body" value="<p>Hello</p>" />')
-            ->assertSee('x-data="webmsRte(', false)
-            ->assertSee('&quot;field&quot;:&quot;form.body&quot;', false)
-            ->assertSee('&quot;extension&quot;:&quot;webms-fm&quot;', false)
-            ->assertSee('&quot;pickerKey&quot;:&quot;jodit-form.body&quot;', false)
+            ->assertSee('x-data="uiRte(', false)
+            ->assertSee('\u0022field\u0022:\u0022form.body\u0022', false)
+            ->assertSee('\u0022extension\u0022:\u0022webms-fm\u0022', false)
+            ->assertSee('\u0022pickerKey\u0022:\u0022jodit-form.body\u0022', false)
             ->assertSee('webms-jodit-fm-form-body', false)
-            ->assertSee('&lt;p&gt;Hello&lt;/p&gt;', false)
             ->assertDontSee('underline', false);
     });
 
-    it('renders Jodit with the upload extension when file-manager is off', function () {
+    it('renders the ui-kit editor with the upload extension when file-manager is off', function () {
         config(['webms.file_manager' => false]);
 
         $this->blade('<x-webms::rte name="form.body" value="" />')
-            ->assertSee('&quot;extension&quot;:&quot;webms-upload&quot;', false)
-            ->assertSee(e(json_encode(route('webms.admin.editor.upload'))), false)
+            ->assertSee('\u0022extension\u0022:\u0022webms-upload\u0022', false)
+            ->assertSee(str_replace('/', '\\\\\\/', route('webms.admin.editor.upload')), false)
             ->assertDontSee('filemanager', false);
     });
 
-    it('points at the self-hosted Jodit assets', function () {
-        // @assets is injected into the page head by Livewire; check the URLs it uses.
-        $assets = (new Rte('form.body'))->assets();
-
-        expect($assets['js'])->toContain('/webms-assets/jodit/jodit.min.js?v=')
-            ->and($assets['css'])->toContain('/webms-assets/jodit/jodit.min.css?v=')
-            ->and($assets['runtime'])->toContain('/webms-assets/webms-rte.js?v=');
-
-        $this->get($assets['js'])->assertOk();
+    it('serves the self-hosted Jodit assets through ui-kit', function () {
+        $this->get(route('ui-kit.assets', ['file' => 'vendor/jodit/jodit.min.js']))->assertOk();
+        $this->get(route('ui-kit.assets', ['file' => 'vendor/jodit/jodit.min.css']))->assertOk();
     });
 
     it('passes the video button label to the editor extension', function () {
         config(['webms.file_manager' => true]);
 
         $this->blade('<x-webms::rte name="form.body" value="" />')
-            ->assertSee(e(json_encode(__('webms::labels.rte_insert_video'))), false);
+            ->assertSee(__('webms::labels.rte_insert_video'), false);
     });
 });
 

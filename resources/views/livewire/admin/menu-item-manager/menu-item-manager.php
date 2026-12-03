@@ -181,7 +181,7 @@ new class extends Component
 
         $this->reset('editingId', 'editLabel', 'editLabelTranslations', 'editTargetType', 'editTargetId', 'editTargetUrl', 'editOpenNewTab', 'editParentId', 'editCustomView', 'editCustomLayout');
         unset($this->items);
-        $this->dispatch('webms-notify', variant: 'success', title: 'Success', message: __('webms::labels.item_updated'));
+        $this->dispatch('ui-notify', variant: 'success', title: 'Success', message: __('webms::labels.item_updated'));
     }
 
     /**
@@ -205,16 +205,14 @@ new class extends Component
         $id = CmsMenuItem::validateDeleteToken($token);
 
         if ($id === false) {
-            $this->dispatch('webms-confirmed');
-            $this->dispatch('webms-notify', variant: 'danger', title: 'Error', message: __('webms::labels.invalid_delete_token'));
+            $this->dispatch('ui-notify', variant: 'danger', title: 'Error', message: __('webms::labels.invalid_delete_token'));
 
             return;
         }
 
         app(CmsMenuService::class)->deleteMenuItemInMenu($this->menuId, (int) $id);
         unset($this->items);
-        $this->dispatch('webms-confirmed');
-        $this->dispatch('webms-notify', variant: 'success', title: 'Success', message: __('webms::labels.item_deleted'));
+        $this->dispatch('ui-notify', variant: 'success', title: 'Success', message: __('webms::labels.item_deleted'));
     }
 
     public function updateOrder(array $ids): void
@@ -374,7 +372,7 @@ new class extends Component
     #[Computed()]
     public function breadcrumbs(): Breadcrumbs
     {
-        return Breadcrumbs::make(label: __('webms::labels.menu_list'), icon: 'ph ph-list', url: route('webms.admin.menu.index'))
+        return Breadcrumbs::make(label: __('webms::labels.menu_list'), url: route('webms.admin.menu.index'))
             ->add(label: $this->menu->name)
             ->add(label: __('webms::labels.manage_items'));
     }

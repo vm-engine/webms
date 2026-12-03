@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use Flux\Flux;
 use Livewire\Attributes\Computed;
 use Livewire\Attributes\On;
 use Livewire\Attributes\Url;
@@ -50,12 +51,12 @@ new class extends Component
     {
         if ($this->form->tag) {
             $this->form->update();
-            $this->dispatch('webms-notify', variant: 'success', title: 'Success', message: __('webms::labels.tag_updated'));
+            $this->dispatch('ui-notify', variant: 'success', title: 'Success', message: __('webms::labels.tag_updated'));
         } else {
             $this->form->store();
-            $this->dispatch('webms-notify', variant: 'success', title: 'Success', message: __('webms::labels.tag_created'));
+            $this->dispatch('ui-notify', variant: 'success', title: 'Success', message: __('webms::labels.tag_created'));
         }
-        $this->dispatch('close-modal-tag-form');
+        Flux::modal('tag-form')->close();
         unset($this->tagList);
     }
 
@@ -64,13 +65,12 @@ new class extends Component
         try {
             app(CmsArticleService::class)->deleteTagByToken($token);
         } catch (Exception $e) {
-            $this->dispatch('webms-notify', variant: 'danger', title: 'Error', message: $e->getMessage());
+            $this->dispatch('ui-notify', variant: 'danger', title: 'Error', message: $e->getMessage());
 
             return;
         }
 
-        $this->dispatch('webms-confirmed');
-        $this->dispatch('webms-notify', variant: 'success', title: 'Success', message: __('webms::labels.tag_deleted'));
+        $this->dispatch('ui-notify', variant: 'success', title: 'Success', message: __('webms::labels.tag_deleted'));
         unset($this->tagList);
     }
 
@@ -86,7 +86,7 @@ new class extends Component
     #[Computed()]
     public function breadcrumbs(): Breadcrumbs
     {
-        return Breadcrumbs::make(label: __('webms::labels.tag_list'), icon: 'ph ph-tag');
+        return Breadcrumbs::make(label: __('webms::labels.tag_list'));
     }
 
     public function render()

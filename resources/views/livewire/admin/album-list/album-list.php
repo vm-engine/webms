@@ -72,13 +72,12 @@ new class extends Component
                 fn (CmsAlbum $item) => app(CmsAccessService::class)->authorizeManage($item, app(CmsAccessService::class)->abilityFor($item, 'delete')),
             );
         } catch (Exception $e) {
-            $this->dispatch('webms-notify', variant: 'danger', title: 'Error', message: $e->getMessage());
+            $this->dispatch('ui-notify', variant: 'danger', title: 'Error', message: $e->getMessage());
 
             return;
         }
 
-        $this->dispatch('webms-confirmed');
-        $this->dispatch('webms-notify', variant: 'success', title: 'Success', message: __('webms::labels.album_deleted'));
+        $this->dispatch('ui-notify', variant: 'success', title: 'Success', message: __('webms::labels.album_deleted'));
         unset($this->albumList);
     }
 
@@ -116,7 +115,7 @@ new class extends Component
     #[Computed()]
     public function breadcrumbs(): Breadcrumbs
     {
-        return Breadcrumbs::make(label: __('webms::labels.album_list'), icon: 'ph ph-images');
+        return Breadcrumbs::make(label: __('webms::labels.album_list'));
     }
 
     public function render()

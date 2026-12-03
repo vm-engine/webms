@@ -103,7 +103,7 @@ describe('Delete Album', function () {
         Livewire::actingAs($this->user)
             ->test('webms::admin.album-list')
             ->call('delete', $album->delete_token)
-            ->assertDispatched('webms-notify');
+            ->assertDispatched('ui-notify');
 
         $this->assertDatabaseMissing('webms_albums', ['id' => $album->id]);
     });

@@ -1,89 +1,83 @@
 <div x-data="{ pageName: '{{ $this->title() }}' }">
     @include('webms::partials.breadcrumbs', ['breadcrumbs' => $this->breadcrumbs])
 
-    <x-webms::ui.confirm-dialog />
-
-    <div class="dark:bg-white/3 rounded-2xl border border-gray-200 bg-white dark:border-gray-800">
-        <div class="flex flex-wrap justify-between gap-3 px-5 py-4 sm:px-6 sm:py-5">
-            <h3 class="text-base font-medium text-gray-800 dark:text-white/90">{{ __('webms::labels.search_term_list') }}</h3>
-            <div class="flex gap-3">
+    <flux:card class="space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+            <flux:heading size="lg">{{ __('webms::labels.search_term_list') }}</flux:heading>
+            <div class="flex flex-wrap items-center gap-2">
                 @if (count($this->locales) > 1)
-                    <select class="form-input" wire:model.live="locale" aria-label="{{ __('webms::labels.language') }}">
-                        <option value="">{{ __('webms::labels.all_languages') }}</option>
+                    <flux:select
+                        class="w-40"
+                        wire:model.live="locale"
+                        :aria-label="__('webms::labels.language')"
+                    >
+                        <flux:select.option value="">{{ __('webms::labels.all_languages') }}</flux:select.option>
                         @foreach ($this->locales as $code)
-                            <option value="{{ $code }}">{{ strtoupper($code) }}</option>
+                            <flux:select.option value="{{ $code }}">{{ strtoupper($code) }}</flux:select.option>
                         @endforeach
-                    </select>
+                    </flux:select>
                 @endif
-                <x-webms::ui.search-box :placeholder="__('webms::labels.search')" wire:model.live.debounce="q" />
+                <flux:input
+                    class="sm:w-64"
+                    icon="magnifying-glass"
+                    clearable
+                    :placeholder="__('webms::labels.search')"
+                    wire:model.live.debounce="q"
+                />
             </div>
         </div>
 
-        <div class="max-w-full overflow-x-auto border-t border-gray-100 dark:border-gray-800">
-            <table class="datatable min-w-full">
-                <thead>
-                    <tr>
-                        <th><p>{{ __('webms::labels.search_term') }}</p></th>
-                        <th><p>{{ __('webms::labels.language') }}</p></th>
-                        <th><p>{{ __('webms::labels.search_hits') }}</p></th>
-                        <th><p>{{ __('webms::labels.search_last_searched') }}</p></th>
-                        <th><p>{{ __('webms::labels.status') }}</p></th>
-                        <th class="datatable-col-actions"><p>{{ __('webms::labels.actions') }}</p></th>
-                    </tr>
-                </thead>
-                <tbody>
-                    @forelse ($this->terms as $term)
-                        <tr wire:key="term-{{ $term->id }}">
-                            <td>{{ $term->term }}</td>
-                            <td>{{ strtoupper($term->locale) }}</td>
-                            <td>{{ $term->hits }}</td>
-                            <td>{{ $term->last_searched_at?->diffForHumans() ?? '-' }}</td>
-                            <td>
-                                <x-webms::ui.badge :color="$term->is_hidden ? 'gray' : 'success'" size="sm">
-                                    {{ $term->is_hidden ? __('webms::labels.search_term_hidden') : __('webms::labels.search_term_visible') }}
-                                </x-webms::ui.badge>
-                            </td>
-                            <td class="datatable-col-actions">
-                                <div class="flex gap-2">
-                                    @webmsCan('webms.search_term.update')
-                                    <button class="btn xs" type="button" wire:click="toggleHidden({{ (int) $term->id }})">
-                                        {{ $term->is_hidden ? __('webms::labels.search_term_unhide') : __('webms::labels.search_term_hide') }}
-                                    </button>
-                                    @endwebmsCan
-                                    @webmsCan('webms.search_term.delete')
-                                    <button
-                                        class="btn xs danger"
-                                        type="button"
-                                        data-title="{{ __('webms::labels.delete') }}"
-                                        data-message="{{ __('webms::labels.search_term_delete_confirm') }}"
-                                        data-confirm="{{ __('webms::labels.yes_delete') }}"
-                                        data-component="{{ $this->getId() }}"
-                                        @click="$dispatch('webms-confirm', {
-                                            title: $el.dataset.title,
-                                            message: $el.dataset.message,
-                                            confirmText: $el.dataset.confirm,
-                                            confirmColor: 'danger',
-                                            icon: 'ph ph-trash',
-                                            wireMethod: 'delete',
-                                            wireParams: ['{{ $term->delete_token }}'],
-                                            wireComponent: $el.dataset.component
-                                        })"
-                                    >{{ __('webms::labels.delete') }}</button>
-                                    @endwebmsCan
-                                </div>
-                            </td>
-                        </tr>
-                    @empty
-                        <tr>
-                            <td colspan="6" class="webms-empty-state-text">{{ __('webms::labels.search_terms_empty') }}</td>
-                        </tr>
-                    @endforelse
-                </tbody>
-            </table>
-        </div>
+        <flux:table>
+            <flux:table.columns>
+                <flux:table.column>{{ __('webms::labels.search_term') }}</flux:table.column>
+                <flux:table.column>{{ __('webms::labels.language') }}</flux:table.column>
+                <flux:table.column>{{ __('webms::labels.search_hits') }}</flux:table.column>
+                <flux:table.column>{{ __('webms::labels.search_last_searched') }}</flux:table.column>
+                <flux:table.column>{{ __('webms::labels.status') }}</flux:table.column>
+                <flux:table.column align="end">{{ __('webms::labels.actions') }}</flux:table.column>
+            </flux:table.columns>
+            <flux:table.rows>
+                @forelse ($this->terms as $term)
+                    <flux:table.row :key="'term-'.$term->id">
+                        <flux:table.cell>{{ $term->term }}</flux:table.cell>
+                        <flux:table.cell>{{ strtoupper($term->locale) }}</flux:table.cell>
+                        <flux:table.cell>{{ $term->hits }}</flux:table.cell>
+                        <flux:table.cell>{{ $term->last_searched_at?->diffForHumans() ?? '-' }}</flux:table.cell>
+                        <flux:table.cell>
+                            <x-webms::status-badge :color="$term->is_hidden ? 'gray' : 'success'">{{ $term->is_hidden ? __('webms::labels.search_term_hidden') : __('webms::labels.search_term_visible') }}</x-webms::status-badge>
+                        </flux:table.cell>
+                        <flux:table.cell>
+                            <div class="flex justify-end gap-1">
+                                @webmsCan('webms.search_term.update')
+                                    <flux:button
+                                        size="xs"
+                                        wire:click="toggleHidden({{ (int) $term->id }})"
+                                    >{{ $term->is_hidden ? __('webms::labels.search_term_unhide') : __('webms::labels.search_term_hide') }}</flux:button>
+                                @endwebmsCan
+                                @webmsCan('webms.search_term.delete')
+                                    <x-ui::confirm-button
+                                        method="delete"
+                                        :token="$term->delete_token"
+                                        :label="__('webms::labels.delete')"
+                                        :title="__('webms::labels.delete')"
+                                        :message="__('webms::labels.search_term_delete_confirm')"
+                                        :confirm-text="__('webms::labels.yes_delete')"
+                                    />
+                                @endwebmsCan
+                            </div>
+                        </flux:table.cell>
+                    </flux:table.row>
+                @empty
+                    <flux:table.row>
+                        <flux:table.cell
+                            class="py-8 text-center text-zinc-400"
+                            colspan="6"
+                        >{{ __('webms::labels.search_terms_empty') }}</flux:table.cell>
+                    </flux:table.row>
+                @endforelse
+            </flux:table.rows>
+        </flux:table>
 
-        <div class="px-5 py-4 sm:px-6">
-            <x-webms::ui.per-page-selector :paginator="$this->terms" />
-        </div>
-    </div>
+        <x-ui::per-page-selector :paginator="$this->terms" />
+    </flux:card>
 </div>

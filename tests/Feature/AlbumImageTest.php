@@ -58,7 +58,7 @@ describe('Create Album Image', function () {
             ->set('newImageTitle', 'Mountain View')
             ->set('newImageCaption', 'A scenic mountain')
             ->call('addImage')
-            ->assertDispatched('webms-notify');
+            ->assertDispatched('ui-notify');
 
         $this->assertDatabaseHas('webms_album_images', [
             'album_id' => $this->album->id,
@@ -78,7 +78,7 @@ describe('Delete Album Image', function () {
         Livewire::actingAs($this->user)
             ->test('webms::admin.album-image-manager', ['albumId' => $this->album->id])
             ->call('deleteImage', $image->delete_token)
-            ->assertDispatched('webms-notify');
+            ->assertDispatched('ui-notify');
 
         $this->assertDatabaseMissing('webms_album_images', ['id' => $image->id]);
     });

@@ -68,7 +68,7 @@ new class extends Component
         try {
             $change(app(CmsBuilderPageService::class));
         } catch (InvalidArgumentException $e) {
-            $this->dispatch('webms-notify', variant: 'danger', title: 'Error', message: $e->getMessage());
+            $this->dispatch('ui-notify', variant: 'danger', title: 'Error', message: $e->getMessage());
 
             return;
         }

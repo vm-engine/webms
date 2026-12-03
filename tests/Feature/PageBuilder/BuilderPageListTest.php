@@ -24,9 +24,9 @@ it('deletes with a valid token and refuses a forged one', function () {
 
     Livewire::actingAs($this->user)->test('webms::admin.builder-page-list')
         ->call('delete', 'forged')
-        ->assertDispatched('webms-notify', variant: 'danger')
+        ->assertDispatched('ui-notify', variant: 'danger')
         ->call('delete', $page->delete_token)
-        ->assertDispatched('webms-notify', variant: 'success');
+        ->assertDispatched('ui-notify', variant: 'success');
 
     expect(CmsBuilderPage::find($page->id))->toBeNull();
 });
@@ -35,7 +35,8 @@ it('renders delete buttons with tokens, never raw ids', function () {
     $page = CmsBuilderPage::factory()->create();
 
     Livewire::actingAs($this->user)->test('webms::admin.builder-page-list')
-        ->assertSeeHtml('data-token="'.$page->delete_token.'"');
+        ->assertSeeHtml($page->delete_token)
+        ->assertDontSeeHtml('wire:click="delete('.$page->id.')"');
 });
 
 it('forbids deleting without the delete permission', function () {

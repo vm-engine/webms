@@ -262,7 +262,7 @@ describe('Search Terms backend', function () {
         Livewire::actingAs(($this->makeUser)(true))->test('webms::admin.search-term-list')
             ->assertDontSeeHtml('wireParams: ['.$term->id.']')
             ->call('delete', (string) $term->id)
-            ->assertDispatched('webms-notify', variant: 'danger', message: __('webms::labels.invalid_delete_token'));
+            ->assertDispatched('ui-notify', variant: 'danger', message: __('webms::labels.invalid_delete_token'));
 
         expect(CmsSearchTerm::whereKey($term->id)->exists())->toBeTrue();
     });

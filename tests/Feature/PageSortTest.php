@@ -54,7 +54,7 @@ describe('page-list drag sorting', function () {
         Livewire::actingAs($this->user)
             ->test('webms::admin.page-list')
             ->call('updateOrder', $this->parent->id, [$this->b->id, $this->c->id, $this->a->id])
-            ->assertDispatched('webms-notify');
+            ->assertDispatched('ui-notify');
 
         expect($this->parent->children()->pluck('id')->all())
             ->toBe([$this->b->id, $this->c->id, $this->a->id]);
@@ -99,7 +99,7 @@ describe('page-list drag sorting', function () {
             ->test('webms::admin.page-list')
             ->assertSeeHtml('data-root-handle')
             ->call('updateOrder', null, [$second->id, $this->parent->id])
-            ->assertDispatched('webms-notify');
+            ->assertDispatched('ui-notify');
 
         expect($second->refresh()->sort_order)->toBe(0);
     });

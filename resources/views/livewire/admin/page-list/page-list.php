@@ -42,13 +42,12 @@ new class extends Component
                 fn (CmsPage $page) => app(CmsAccessService::class)->authorizeManage($page, 'webms.page.delete'),
             );
         } catch (Exception $e) {
-            $this->dispatch('webms-notify', variant: 'danger', title: 'Error', message: $e->getMessage());
+            $this->dispatch('ui-notify', variant: 'danger', title: 'Error', message: $e->getMessage());
 
             return;
         }
 
-        $this->dispatch('webms-confirmed');
-        $this->dispatch('webms-notify', variant: 'success', title: 'Success', message: __('webms::labels.page_deleted'));
+        $this->dispatch('ui-notify', variant: 'success', title: 'Success', message: __('webms::labels.page_deleted'));
         unset($this->pageList);
     }
 
@@ -64,7 +63,7 @@ new class extends Component
 
         $service->reorderChildren($parentId, array_map('intval', $ids));
         unset($this->pageList, $this->sortableGroups);
-        $this->dispatch('webms-notify', variant: 'success', title: 'Success', message: __('webms::labels.order_saved'));
+        $this->dispatch('ui-notify', variant: 'success', title: 'Success', message: __('webms::labels.order_saved'));
     }
 
     /**
@@ -149,7 +148,6 @@ new class extends Component
     {
         return Breadcrumbs::make(
             label: __('webms::labels.page_list'),
-            icon: 'ph ph-file-text',
         );
     }
 
