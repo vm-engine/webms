@@ -107,7 +107,8 @@
         <div class="grid grid-cols-2 gap-3 sm:grid-cols-3">
             @foreach ($this->widgets as $type => $widget)
                 <flux:button
-                    class="h-auto justify-center py-4"
+                    class="h-auto flex-col justify-center py-4"
+                    :icon="$widget['icon']"
                     wire:click="addWidget('{{ $type }}')"
                 >{{ __($widget['label']) }}</flux:button>
             @endforeach

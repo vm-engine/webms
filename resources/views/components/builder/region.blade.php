@@ -15,7 +15,7 @@
                 type="button"
                 data-region="{{ $name }}"
                 @click="editRegion"
-            ><span class="ph ph-paint-brush"></span> {{ __('webms::builder.style') }}</button>
+            ><flux:icon.paint-brush class="inline-block align-text-bottom" style="width:1rem;height:1rem" /> {{ __('webms::builder.style') }}</button>
         </div>
         <div
             class="min-h-16 space-y-3"
@@ -32,10 +32,10 @@
                     <div
                         class="absolute end-2 top-2 z-10 hidden items-center gap-1 rounded-md bg-sky-600 px-1 py-0.5 text-white shadow group-hover:flex">
                         <span
-                            class="ph ph-dots-six-vertical cursor-grab px-1"
+                            class="cursor-grab px-1"
                             wire:sort:handle
                             aria-hidden="true"
-                        ></span>
+                        ><flux:icon.bars-3 class="inline-block align-text-bottom" style="width:1rem;height:1rem" /></span>
                         <span class="px-1 text-xs">{{ $item['label'] }}</span>
                         <span
                             class="flex items-center gap-1"
@@ -47,13 +47,13 @@
                                 data-widget="{{ $item['id'] }}"
                                 aria-label="{{ __('webms::builder.settings') }}"
                                 @click="select"
-                            ><span class="ph ph-gear"></span></button>
+                            ><flux:icon.cog-6-tooth class="inline-block align-text-bottom" style="width:1rem;height:1rem" /></button>
                             <button
                                 class="px-1"
                                 type="button"
                                 aria-label="{{ __('webms::builder.duplicate') }}"
                                 wire:click="duplicateWidget('{{ $item['id'] }}')"
-                            ><span class="ph ph-copy"></span></button>
+                            ><flux:icon.document-duplicate class="inline-block align-text-bottom" style="width:1rem;height:1rem" /></button>
                             <button
                                 class="px-1"
                                 type="button"
@@ -61,7 +61,7 @@
                                 data-label="{{ $item['label'] }}"
                                 aria-label="{{ __('webms::builder.remove') }}"
                                 @click="remove"
-                            ><span class="ph ph-trash"></span></button>
+                            ><flux:icon.trash class="inline-block align-text-bottom" style="width:1rem;height:1rem" /></button>
                         </span>
                     </div>
                     @if ($item['heading'] !== '')
@@ -69,14 +69,14 @@
                     @endif
                     @if ($item['empty'])
                         <div class="rounded-lg border border-dashed border-gray-300 p-4 text-sm text-gray-500">
-                            <span class="{{ $item['icon'] }}"></span> {{ $item['label'] }} —
+                            <flux:icon :icon="$item['icon']" class="inline-block align-text-bottom" style="width:1rem;height:1rem" /> {{ $item['label'] }} —
                             {{ __('webms::builder.widget_empty') }}
                         </div>
                     @elseif ($item['html'] !== null)
                         {!! $item['html'] !!}
                     @else
                         <div class="rounded-lg border border-red-300 bg-red-50 p-4 text-sm text-red-700">
-                            <span class="ph ph-warning"></span> {{ __('webms::builder.widget_failed') }}
+                            <flux:icon.exclamation-triangle class="inline-block align-text-bottom" style="width:1rem;height:1rem" /> {{ __('webms::builder.widget_failed') }}
                             ({{ $item['label'] }})
                         </div>
                     @endif
@@ -88,7 +88,7 @@
             type="button"
             data-region="{{ $name }}"
             @click="add"
-        ><span class="ph ph-plus"></span> {{ __('webms::builder.add_widget') }}</button>
+        ><flux:icon.plus class="inline-block align-text-bottom" style="width:1rem;height:1rem" /> {{ __('webms::builder.add_widget') }}</button>
     </section>
 @else
     <section class="webms-builder-region webms-builder-region--{{ $name }} {{ $regionClass }}">

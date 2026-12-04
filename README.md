@@ -297,14 +297,15 @@ The admin lives under `admin.prefix` (`/admin/cms`), behind `admin.middleware` p
 
 ```blade
 <flux:sidebar sticky collapsible="mobile">
-    <x-webms::admin-sidebar />   {{-- optional: the WebMS nav, filtered by ability --}}
+    <flux:sidebar.nav>
+        <x-webms::admin-sidebar />   {{-- optional: a flux:sidebar.group of the WebMS nav, filtered by ability --}}
+    </flux:sidebar.nav>
 </flux:sidebar>
 <flux:main container>{{ $slot }}</flux:main>
 <x-ui::toastr />
 <x-ui::confirm-dialog />
-{{-- data-navigate-once: body scripts otherwise re-run on every wire:navigate --}}
-<script data-navigate-once nonce="{{ csp_nonce() }}" src="{{ \VmEngine\WebMS\Http\Controllers\AssetController::url('sortable/Sortable.min.js') }}"></script>
-<script data-navigate-once nonce="{{ csp_nonce() }}" src="{{ \VmEngine\WebMS\Http\Controllers\AssetController::url('webms-admin.js') }}"></script>
+{{-- Sortable + webms-admin.js, with data-navigate-once so they register once across wire:navigate --}}
+<x-webms::admin-scripts />
 @livewireScripts
 @fluxScripts
 ```

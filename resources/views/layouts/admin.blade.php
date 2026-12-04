@@ -37,7 +37,9 @@
             <flux:sidebar.collapse class="lg:hidden" />
         </flux:sidebar.header>
 
-        <x-webms::admin-sidebar />
+        <flux:sidebar.nav>
+            <x-webms::admin-sidebar />
+        </flux:sidebar.nav>
     </flux:sidebar>
 
     <flux:header class="lg:hidden">
@@ -56,17 +58,7 @@
     <x-ui::toastr />
     <x-ui::confirm-dialog />
 
-    {{-- Body scripts re-run on every wire:navigate; these register globals once. --}}
-    <script
-        data-navigate-once
-        nonce="{{ csp_nonce() }}"
-        src="{{ \VmEngine\WebMS\Http\Controllers\AssetController::url('sortable/Sortable.min.js') }}"
-    ></script>
-    <script
-        data-navigate-once
-        nonce="{{ csp_nonce() }}"
-        src="{{ \VmEngine\WebMS\Http\Controllers\AssetController::url('webms-admin.js') }}"
-    ></script>
+    <x-webms::admin-scripts />
     @livewireScripts
     @fluxScripts
 </body>

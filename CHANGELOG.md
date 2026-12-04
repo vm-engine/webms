@@ -4,8 +4,11 @@ All notable changes to `vm-engine/webms` are documented here. The format follows
 
 ## [Unreleased]
 
+## 0.2.0 - 2026-12-04
+
 ### Added
 
+- `<x-webms::admin-scripts />`: the Sortable and `webms-admin.js` script tags, so a host layout can load them with one tag (use it on `webms.admin.*` routes).
 - Page Builder (Admin → Page Builder), ported from synmod-cms 2.5.0: standalone pages composed from the eight widgets on a live iframe canvas. Widgets go into the regions a template declares (`full` and `sidebar-right` ship; add more with the new `webms.builder.templates` config key) and can be dragged within and across regions, duplicated and removed (with confirmation). Regions and widgets are styled from a curated Tailwind class palette that ships compiled in `webms-frontend.css` (no host build step), including a full-width `mx-[calc(50%-50vw)]` class, plus free-text custom class names (plain names only, at most 20). Every widget has an optional heading. Edits stay in a draft until published. Builder pages get a public route, can be menu targets (*Builder Page*) and are listed in the sitemap. New abilities: `webms.builder.{create,read,update,delete}`, `webms.builder.publish.{read,update}`.
 - `<x-webms::widget.gallery>`: `showAlbumTitle` prints the album name as a linked heading above the grid (off by default; on in the Page Builder).
 
@@ -14,6 +17,9 @@ All notable changes to `vm-engine/webms` are documented here. The format follows
 - **Breaking:** the admin is rebuilt on Flux and `vm-engine/ui-kit` (both now required). Custom admin layouts must render `<x-ui::toastr />` and `<x-ui::confirm-dialog />` and drop `webms-admin.css` / `phosphor.css`. The admin Tailwind bundle (`webms-admin.css`) is gone; the host's Tailwind build must scan webms views (`@source`, see README). `AdminNav` icons are Heroicon names.
 - **Breaking:** `webms-notify` is now `ui-notify`; the `webms-confirm` closure event is replaced by `<x-ui::confirm-button>` (delete tokens only); Livewire `open-modal-*` / `open-drawer-*` events are now Flux modal events (`Flux::modal('name')->show()`).
 - **Breaking:** the `<x-webms::ui.*>` kit is removed except `ui.datepicker`, which the public field-filter bars still use.
+- Widget registry `icon` values are Heroicon names (was Phosphor classes); the builder picker and canvas placeholders render them with `<flux:icon>`.
+- `<x-webms::admin-sidebar />` renders a `flux:sidebar.group` (was a `flux:sidebar.nav`), so it nests inside a host sidebar. The bundled `webms::layouts.admin` wraps it in a `nav`.
+- The admin can render in the host app layout: set `admin.layout` to it (e.g. `layouts::app`), load `<x-webms::admin-scripts />` and `<x-ui::toastr />`, and list `<x-webms::admin-sidebar />` (for example through authman's `nav.items`).
 - New shared admin components: `x-webms::card`, `row-link`, `status-badge`, `list-footer`, `save-bar`.
 - The page form's parent picker indents sub pages with adv-select `depth` instead of a `— ` label prefix.
 - README: the CSP section notes that the demo seeder's picsum.photos images need `csp.img_src` entries outside `local`.

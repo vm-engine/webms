@@ -59,7 +59,7 @@ it('renders a region publicly with palette classes and skips empty regions', fun
 });
 
 it('renders edit chrome with sort hooks and an error card for failing widgets', function () {
-    app(CmsWidgetRegistry::class)->register('broken', ['label' => 'Broken', 'icon' => 'ph ph-x', 'component' => 'webms::does-not-exist', 'props' => []]);
+    app(CmsWidgetRegistry::class)->register('broken', ['label' => 'Broken', 'icon' => 'x-mark', 'component' => 'webms::does-not-exist', 'props' => []]);
     $layout = ['regions' => ['main' => ['class' => [], 'widgets' => [
         ['id' => 'w9', 'type' => 'broken', 'props' => [], 'class' => []],
     ]]]];

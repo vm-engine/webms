@@ -37,7 +37,7 @@ it('renders every widget with its default props', function (string $type) {
 
 it('returns null instead of throwing when a widget fails', function () {
     $registry = app(CmsWidgetRegistry::class);
-    $registry->register('broken', ['label' => 'Broken', 'icon' => 'ph ph-x', 'component' => 'webms::does-not-exist', 'props' => []]);
+    $registry->register('broken', ['label' => 'Broken', 'icon' => 'x-mark', 'component' => 'webms::does-not-exist', 'props' => []]);
 
     expect($registry->renderSafely('broken', []))->toBeNull();
 });

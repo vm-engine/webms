@@ -132,7 +132,7 @@ final class CmsWidgetRegistry
 
         $this->register('page', [
             'label' => 'webms::builder.widget_page',
-            'icon' => 'ph ph-file-text',
+            'icon' => 'document-text',
             'component' => 'webms::widget.page',
             'props' => [
                 'slug' => $source('webms::builder.prop_page', 'pages'),
@@ -143,7 +143,7 @@ final class CmsWidgetRegistry
 
         $this->register('page-children', [
             'label' => 'webms::builder.widget_page_children',
-            'icon' => 'ph ph-tree-structure',
+            'icon' => 'share',
             'component' => 'webms::widget.page-children',
             'props' => [
                 'slug' => $source('webms::builder.prop_page', 'pages'),
@@ -158,7 +158,7 @@ final class CmsWidgetRegistry
 
         $this->register('articles', [
             'label' => 'webms::builder.widget_articles',
-            'icon' => 'ph ph-newspaper',
+            'icon' => 'newspaper',
             'component' => 'webms::widget.articles',
             'props' => [
                 'limit' => $int('webms::builder.prop_limit', 6),
@@ -174,7 +174,7 @@ final class CmsWidgetRegistry
 
         $this->register('section-articles', [
             'label' => 'webms::builder.widget_section_articles',
-            'icon' => 'ph ph-stack',
+            'icon' => 'square-3-stack-3d',
             'component' => 'webms::widget.section-articles',
             'props' => [
                 'section' => $source('webms::builder.prop_section', 'sections'),
@@ -190,7 +190,7 @@ final class CmsWidgetRegistry
 
         $this->register('category-articles', [
             'label' => 'webms::builder.widget_category_articles',
-            'icon' => 'ph ph-folder',
+            'icon' => 'folder',
             'component' => 'webms::widget.category-articles',
             'props' => [
                 'section' => $source('webms::builder.prop_section', 'sections'),
@@ -206,7 +206,7 @@ final class CmsWidgetRegistry
 
         $this->register('tag-articles', [
             'label' => 'webms::builder.widget_tag_articles',
-            'icon' => 'ph ph-tag',
+            'icon' => 'tag',
             'component' => 'webms::widget.tag-articles',
             'props' => [
                 'tags' => ['type' => 'text', 'label' => 'webms::builder.prop_tags', 'default' => ''],
@@ -223,7 +223,7 @@ final class CmsWidgetRegistry
 
         $this->register('banner-slider', [
             'label' => 'webms::builder.widget_banner_slider',
-            'icon' => 'ph ph-slideshow',
+            'icon' => 'presentation-chart-bar',
             'component' => 'webms::widget.banner-slider',
             'props' => [
                 'album' => $source('webms::builder.prop_banner', 'banners'),
@@ -239,7 +239,7 @@ final class CmsWidgetRegistry
 
         $this->register('gallery', [
             'label' => 'webms::builder.widget_gallery',
-            'icon' => 'ph ph-images',
+            'icon' => 'photo',
             'component' => 'webms::widget.gallery',
             'props' => [
                 'album' => $source('webms::builder.prop_album', 'albums'),

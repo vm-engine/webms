@@ -1,4 +1,4 @@
-<flux:sidebar.nav>
+<flux:sidebar.group :heading="__('webms::menu.be.parent')" class="grid">
     @foreach ($items() as $item)
         <flux:sidebar.item
             :icon="$item['icon']"
@@ -7,4 +7,4 @@
             wire:navigate
         >{{ $item['label'] }}</flux:sidebar.item>
     @endforeach
-</flux:sidebar.nav>
+</flux:sidebar.group>
