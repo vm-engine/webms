@@ -14,6 +14,10 @@ parameters:
         # Needs the optional laravel/scout (search.engine = scout).
         - src/Models/CmsScoutSearchable.php
     ignoreErrors:
+        # vm-engine/file-manager is only suggested, so FmFile may not be installed while analysing.
+        -
+            identifier: class.notFound
+            path: src/Files/WebmsFileStore.php
         # Livewire helper traits used only by MFC components, which sit outside the analysed paths
         -
             identifier: trait.unused

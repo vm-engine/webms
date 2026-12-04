@@ -18,7 +18,7 @@ describe('<x-webms::rte>', function () {
             ->assertSee('\u0022pickerKey\u0022:\u0022jodit-form.body\u0022', false)
             ->assertSee('webms-jodit-fm-form-body', false)
             ->assertDontSee('underline', false);
-    });
+    })->skip(! fileManagerInstalled(), 'vm-engine/file-manager is not installed');
 
     it('renders the ui-kit editor with the upload extension when file-manager is off', function () {
         config(['webms.file_manager' => false]);
@@ -39,7 +39,7 @@ describe('<x-webms::rte>', function () {
 
         $this->blade('<x-webms::rte name="form.body" value="" />')
             ->assertSee(__('webms::labels.rte_insert_video'), false);
-    });
+    })->skip(! fileManagerInstalled(), 'vm-engine/file-manager is not installed');
 });
 
 describe('editor upload endpoint', function () {

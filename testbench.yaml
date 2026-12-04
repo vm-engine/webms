@@ -3,5 +3,4 @@
 providers:
   - Livewire\LivewireServiceProvider
   - Mews\Purifier\PurifierServiceProvider
-  - VmEngine\FileManager\FileManagerServiceProvider
   - VmEngine\WebMS\WebMSServiceProvider

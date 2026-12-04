@@ -4,11 +4,20 @@ declare(strict_types=1);
 
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Gate;
+use VmEngine\FileManager\FileManagerServiceProvider;
 use VmEngine\WebMS\Contracts\PrincipalResolver;
 use VmEngine\WebMS\Tests\Fixtures\User;
 use VmEngine\WebMS\Tests\TestCase;
 
 uses(TestCase::class, RefreshDatabase::class)->in('Feature');
+
+/**
+ * vm-engine/file-manager is only suggested; tests that need it skip when it is absent.
+ */
+function fileManagerInstalled(): bool
+{
+    return class_exists(FileManagerServiceProvider::class);
+}
 
 /**
  * Persisted admin user holding webms.access plus full CRUD on each module.

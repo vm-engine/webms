@@ -55,16 +55,22 @@ abstract class TestCase extends Orchestra
      */
     protected function getPackageProviders($app): array
     {
-        return [
+        $providers = [
             ServiceProvider::class, // syncs Carbon locale with app locale (auto-discovered in real apps)
             LivewireServiceProvider::class,
             FluxServiceProvider::class,
             UiKitServiceProvider::class,
             PurifierServiceProvider::class,
-            FileManagerServiceProvider::class,
             PermissionServiceProvider::class,
             WebMSServiceProvider::class,
         ];
+
+        // vm-engine/file-manager is optional (composer suggest), so tests run without it too.
+        if (class_exists(FileManagerServiceProvider::class)) {
+            array_splice($providers, 5, 0, [FileManagerServiceProvider::class]);
+        }
+
+        return $providers;
     }
 
     protected function defineEnvironment($app): void

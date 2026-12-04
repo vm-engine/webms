@@ -57,7 +57,7 @@ it('records a file-manager pick without copying the bytes', function () {
         ->and($file->getUrl())->toBe('/storage/fm/public/report.pdf')
         ->and($file->isImage())->toBeFalse()
         ->and(Storage::disk('public')->allFiles())->toBe(['fm/public/report.pdf']);
-});
+})->skip(! fileManagerInstalled(), 'vm-engine/file-manager is not installed');
 
 it('refuses file-manager picks when file-manager is disabled', function () {
     config()->set('webms.file_manager', false);
@@ -70,7 +70,7 @@ it('resolves whether file-manager is enabled', function () {
 
     config()->set('webms.file_manager', false);
     expect(WebMS::fileManagerEnabled())->toBeFalse();
-});
+})->skip(! fileManagerInstalled(), 'vm-engine/file-manager is not installed');
 
 it('nulls referencing file ids when a file record is deleted', function () {
     $file = app(WebmsFileStore::class)->fromUpload(UploadedFile::fake()->image('a.jpg'));

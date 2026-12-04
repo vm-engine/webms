@@ -92,4 +92,4 @@ describe('with file-manager', function () {
 
         expect(WebmsFile::count())->toBe(0);
     });
-});
+})->skip(! fileManagerInstalled(), 'vm-engine/file-manager is not installed');

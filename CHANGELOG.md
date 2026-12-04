@@ -4,6 +4,12 @@ All notable changes to `vm-engine/webms` are documented here. The format follows
 
 ## [Unreleased]
 
+## 0.2.1 - 2026-12-04
+
+### Changed
+
+- `vm-engine/file-manager` is now only suggested, no longer a dev requirement. The test suite runs without it: the seven tests that need it skip when it isn't installed, and `tests/TestCase.php` registers its service provider only when present. `testbench.yaml` no longer lists the provider and `phpstan.neon` ignores the optional `FmFile` class.
+
 ## 0.2.0 - 2026-12-04
 
 ### Added
