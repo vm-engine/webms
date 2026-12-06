@@ -48,7 +48,7 @@
                                             icon="pencil-square"
                                             :aria-label="__('webms::labels.edit')"
                                             wire:click="$dispatch('load-tag', { id: {{ $tag->id }} })"
-                                        />
+                                            :tooltip="__('webms::labels.edit')" />
                                     </flux:modal.trigger>
                                 @endwebmsCan
                                 @webmsCan('webms.tag.delete')

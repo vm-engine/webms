@@ -52,7 +52,7 @@
                                             icon="pencil-square"
                                             :aria-label="__('webms::labels.edit')"
                                             wire:click="$dispatch('load-menu', { id: {{ $menu->id }} })"
-                                        />
+                                            :tooltip="__('webms::labels.edit')" />
                                     </flux:modal.trigger>
                                     <x-webms::row-link
                                         icon="list-bullet"

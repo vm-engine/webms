@@ -111,7 +111,7 @@
                                     icon="trash"
                                     aria-label="{{ __('webms::labels.remove_option') }}"
                                     wire:click="removeOption({{ $index }}, {{ $optionIndex }})"
-                                />
+                                    tooltip="{{ __('webms::labels.remove_option') }}" />
                             </div>
                         @endforeach
                     </div>
@@ -141,12 +141,16 @@
                             size="sm"
                             square
                             icon="arrow-up"
+                            aria-label="{{ __('webms::labels.move_up') }}"
+                            tooltip="{{ __('webms::labels.move_up') }}"
                             wire:click="moveField({{ $index }}, -1)"
                         />
                         <flux:button
                             size="sm"
                             square
                             icon="arrow-down"
+                            aria-label="{{ __('webms::labels.move_down') }}"
+                            tooltip="{{ __('webms::labels.move_down') }}"
                             wire:click="moveField({{ $index }}, 1)"
                         />
                         <flux:button
@@ -156,7 +160,7 @@
                             icon="trash"
                             aria-label="{{ __('webms::labels.remove_field') }}"
                             wire:click="removeField({{ $index }})"
-                        />
+                            tooltip="{{ __('webms::labels.remove_field') }}" />
                     </div>
                 </div>
             </div>

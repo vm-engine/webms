@@ -24,6 +24,8 @@ return [
     'slug' => 'Slug',
     'slug_hint' => 'Hanya huruf kecil, angka, dan tanda hubung yang diizinkan.',
     'fill_from_title' => 'Isi dari judul',
+    'move_down' => 'Turunkan',
+    'move_up' => 'Naikkan',
     'description' => 'Deskripsi',
     'cover_image' => 'Gambar Sampul',
     'excerpt' => 'Ringkasan',

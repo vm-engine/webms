@@ -28,21 +28,21 @@
                 aria-label="{{ __('webms::builder.device_desktop') }}"
                 x-bind:class="isDevice('desktop') ? 'bg-zinc-100 dark:bg-zinc-700' : ''"
                 @click="setDevice"
-            />
+                tooltip="{{ __('webms::builder.device_desktop') }}" />
             <flux:button
                 icon="device-tablet"
                 data-device="tablet"
                 aria-label="{{ __('webms::builder.device_tablet') }}"
                 x-bind:class="isDevice('tablet') ? 'bg-zinc-100 dark:bg-zinc-700' : ''"
                 @click="setDevice"
-            />
+                tooltip="{{ __('webms::builder.device_tablet') }}" />
             <flux:button
                 icon="device-phone-mobile"
                 data-device="mobile"
                 aria-label="{{ __('webms::builder.device_mobile') }}"
                 x-bind:class="isDevice('mobile') ? 'bg-zinc-100 dark:bg-zinc-700' : ''"
                 @click="setDevice"
-            />
+                tooltip="{{ __('webms::builder.device_mobile') }}" />
         </flux:button.group>
         <flux:tooltip :content="__('webms::builder.reload_canvas')">
             <flux:button

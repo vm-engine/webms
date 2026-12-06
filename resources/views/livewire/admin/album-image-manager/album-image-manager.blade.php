@@ -157,7 +157,7 @@
                 icon="x-mark"
                 aria-label="{{ __('webms::labels.close') }}"
                 @click="closePreview()"
-            />
+                tooltip="{{ __('webms::labels.close') }}" />
         </div>
     </div>
 

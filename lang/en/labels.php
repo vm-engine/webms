@@ -24,6 +24,8 @@ return [
     'slug' => 'Slug',
     'slug_hint' => 'Only lowercase letters, numbers, and hyphens allowed.',
     'fill_from_title' => 'Fill from title',
+    'move_down' => 'Move down',
+    'move_up' => 'Move up',
     'description' => 'Description',
     'cover_image' => 'Cover Image',
     'excerpt' => 'Excerpt',

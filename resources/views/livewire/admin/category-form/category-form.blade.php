@@ -29,7 +29,7 @@
 <flux:label for="slug">{{ __('webms::labels.slug') }} <span class="text-red-500">*</span></flux:label>
 <flux:input.group>
 <flux:input id="slug" type="text" @input="autoSlug = false" wire:model.live="form.slug" />
-<flux:button type="button" icon="sparkles" @click="fillSlugFromTitle()" aria-label="{{ __('webms::labels.fill_from_title') }}" />
+<flux:button type="button" icon="sparkles" @click="fillSlugFromTitle()" aria-label="{{ __('webms::labels.fill_from_title') }}" tooltip="{{ __('webms::labels.fill_from_title') }}" />
 </flux:input.group>
 <flux:error name="form.slug" />
 </flux:field>

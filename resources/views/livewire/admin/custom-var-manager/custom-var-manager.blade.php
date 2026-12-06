@@ -76,7 +76,7 @@
                                 icon="trash"
                                 aria-label="{{ __('webms::labels.remove_var') }}"
                                 wire:click="removeVar({{ $index }})"
-                            />
+                                tooltip="{{ __('webms::labels.remove_var') }}" />
                         </flux:table.cell>
                     </flux:table.row>
                 @endforeach
@@ -111,7 +111,7 @@
                                 icon="trash"
                                 aria-label="{{ __('webms::labels.remove_var') }}"
                                 wire:click="removeVar({{ $index }})"
-                            />
+                                tooltip="{{ __('webms::labels.remove_var') }}" />
                         </div>
                     @elseif ($var['editable'] ?? true)
                         <flux:field>

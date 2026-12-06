@@ -81,7 +81,7 @@
                             icon="x-mark"
                             aria-label="{{ __('webms::labels.close') }}"
                             wire:click="closeImages"
-                        />
+                            tooltip="{{ __('webms::labels.close') }}" />
                     </div>
 
                     <flux:field>
@@ -102,7 +102,7 @@
                                 icon="plus"
                                 aria-label="{{ __('webms::labels.media_gallery_add_image') }}"
                                 wire:click="addImage"
-                            />
+                                tooltip="{{ __('webms::labels.media_gallery_add_image') }}" />
                         </div>
                         <flux:error name="newFileId" />
                         <flux:error name="newImageUrl" />

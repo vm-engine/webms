@@ -36,7 +36,7 @@
                         icon="x-mark"
                         aria-label="{{ __('webms::labels.remove') }}"
                         wire:click="clear"
-                    />
+                        tooltip="{{ __('webms::labels.remove') }}" />
                 </div>
             @endif
 
