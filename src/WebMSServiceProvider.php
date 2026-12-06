@@ -83,6 +83,13 @@ class WebMSServiceProvider extends ServiceProvider
 
     public function boot(): void
     {
+        // Without an explicit admin.layout the admin renders in the host app's own layout.
+        $this->app->booted(static function (): void {
+            if (! config('webms.admin.layout')) {
+                config(['webms.admin.layout' => view()->exists('layouts::app') ? 'layouts::app' : 'webms::layouts.admin']);
+            }
+        });
+
         $this->loadViewsFrom(__DIR__.'/../resources/views', 'webms');
         $this->loadTranslationsFrom(__DIR__.'/../lang', 'webms');
         $this->loadMigrationsFrom(__DIR__.'/../database/migrations');

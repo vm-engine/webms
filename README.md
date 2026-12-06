@@ -125,7 +125,7 @@ Everything lives in `config/webms.php`.
 | `admin.prefix` | `admin/cms` | Admin URL prefix |
 | `admin.middleware` | `['web', 'auth']` | Admin middleware (WebMS adds the ability check) |
 | `admin.ability` | `webms.access` | Ability required for any admin page |
-| `admin.layout` | `webms::layouts.admin` | Admin layout view ([custom layouts](#the-admin)) |
+| `admin.layout` | `null` | Admin layout view. `null` uses your app's `layouts::app`, or the bundled `webms::layouts.admin` when there is none ([layout contract](#the-admin)) |
 | `frontend.layout` | `webms::layouts.frontend` | Default public layout ([contract](#the-public-site)) |
 | `frontend.download_prefix` | `webms-download` | URL prefix of download streams |
 | `builder.templates` | `[]` | Extra Page Builder templates, merged over the package ones ([details](#page-builder)) |
@@ -289,7 +289,7 @@ Markup is unstyled BEM (`webms-language-switcher`, `__current`, `__list`, `__ite
 
 The admin lives under `admin.prefix` (`/admin/cms`), behind `admin.middleware` plus `webms.can:{admin.ability}`. Route names are `webms.admin.*` (`webms.admin.page.index`, `webms.admin.article.form`, …). Its sidebar shows only the sections the user can read.
 
-**Using your own admin layout:** set `admin.layout` to your view. It must:
+**Layout:** by default the admin renders in your app's `layouts::app` (and falls back to the bundled `webms::layouts.admin` when your app has none). Set `admin.layout` to use another view. Whichever layout renders the admin must:
 
 - render `{{ $slot }}` and use `$title` if you want the page title
 - load your app's Vite assets (Flux + Tailwind), `@fluxAppearance` / `@fluxScripts`, and `webms-admin.js` (plus `sortable/Sortable.min.js` for drag-and-drop ordering) before `@livewireScripts`

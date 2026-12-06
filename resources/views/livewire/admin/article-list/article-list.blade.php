@@ -1,23 +1,26 @@
 <div x-data="{ pageName: '{{ $this->title() }}' }">
     @include('webms::partials.breadcrumbs', ['breadcrumbs' => $this->breadcrumbs])
 
-    <flux:card class="space-y-4">
-        <div class="flex flex-wrap items-center justify-between gap-3">
-            <flux:heading size="lg">{{ __('webms::labels.article_list') }}</flux:heading>
-            <div class="flex w-full flex-wrap items-center gap-2 sm:w-auto">
-                <flux:input
-                    class="sm:w-64"
-                    icon="magnifying-glass"
-                    clearable
-                    :placeholder="__('webms::labels.search')"
-                    wire:model.live.debounce="q"
-                />
-                <flux:modal.trigger name="article-filters">
-                    <flux:button
-                        icon="funnel"
-                        :aria-label="__('webms::labels.advanced_filter')"
-                    />
-                </flux:modal.trigger>
+    <div class="space-y-6">
+        <x-ui::filter-bar
+            :placeholder="__('webms::labels.search')"
+            :active="$this->hasActiveFilters()"
+            :total="$this->articleList->total()"
+            search="q"
+        >
+            @unless ($sectionId)
+                <x-ui::filter-field model="filterSection" :label="__('webms::labels.section')">
+                    <x-ui::adv-select wire:model.live="filterSection" :options="$this->sectionOptions" :placeholder="__('webms::labels.section')" />
+                </x-ui::filter-field>
+            @endunless
+            <x-ui::filter-field model="filterCategory" :label="__('webms::labels.category')">
+                <x-ui::adv-select wire:model.live="filterCategory" :options="$this->categoryOptions" :placeholder="__('webms::labels.category')" />
+            </x-ui::filter-field>
+            <x-ui::filter-field model="filterStatus" :label="__('webms::labels.status')">
+                <x-ui::adv-select wire:model.live="filterStatus" :options="$this->statusOptions" :placeholder="__('webms::labels.status')" />
+            </x-ui::filter-field>
+
+            <x-slot:actions>
                 @if ($sectionId && $this->section && $this->canManage($this->section, 'webms.article.create'))
                     <flux:button
                         variant="primary"
@@ -26,9 +29,10 @@
                         wire:navigate
                     >{{ __('webms::labels.add') }}</flux:button>
                 @endif
-            </div>
-        </div>
+            </x-slot:actions>
+        </x-ui::filter-bar>
 
+        <flux:card class="py-2!">
         <flux:table>
             <flux:table.columns>
                 <flux:table.column>No.</flux:table.column>
@@ -111,38 +115,7 @@
         </flux:table>
 
         <x-webms::list-footer :paginator="$this->articleList" />
-    </flux:card>
+        </flux:card>
+    </div>
 
-    <flux:modal
-        name="article-filters"
-        flyout
-        class="w-80"
-    >
-        <div class="space-y-6">
-            <flux:heading size="lg">{{ __('webms::labels.advanced_filter') }}</flux:heading>
-            @unless ($sectionId)
-                <flux:field>
-                    <flux:label>{{ __('webms::labels.section') }}</flux:label>
-                    <x-ui::adv-select
-                        wire:model.live="filterSection"
-                        :options="$this->sectionOptions"
-                    />
-                </flux:field>
-            @endunless
-            <flux:field>
-                <flux:label>{{ __('webms::labels.category') }}</flux:label>
-                <x-ui::adv-select
-                    wire:model.live="filterCategory"
-                    :options="$this->categoryOptions"
-                />
-            </flux:field>
-            <flux:field>
-                <flux:label>{{ __('webms::labels.status') }}</flux:label>
-                <x-ui::adv-select
-                    wire:model.live="filterStatus"
-                    :options="$this->statusOptions"
-                />
-            </flux:field>
-        </div>
-    </flux:modal>
 </div>

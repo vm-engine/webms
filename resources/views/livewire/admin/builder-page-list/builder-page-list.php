@@ -8,13 +8,22 @@ use Livewire\Attributes\Computed;
 use Livewire\Attributes\Url;
 use Livewire\Component;
 use Livewire\WithPagination;
+use VmEngine\WebMS\Concerns\WithListFilters;
 use VmEngine\WebMS\Models\CmsBuilderPage;
 use VmEngine\WebMS\Services\CmsBuilderPageService;
 use VmEngine\WebMS\Support\Breadcrumbs;
 
 new class extends Component
 {
-    use WithPagination;
+    use WithListFilters, WithPagination;
+
+    /**
+     * @return array<int, string>
+     */
+    protected function listFilters(): array
+    {
+        return [];
+    }
 
     #[Url()]
     public string $q = '';

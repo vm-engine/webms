@@ -7,6 +7,7 @@ use Livewire\Attributes\Url;
 use Livewire\Component;
 use Livewire\WithPagination;
 use VmEngine\WebMS\Concerns\RemembersQueryParams;
+use VmEngine\WebMS\Concerns\WithListFilters;
 use VmEngine\WebMS\Enums\CmsVisibility;
 use VmEngine\WebMS\Models\CmsDownload;
 use VmEngine\WebMS\Services\CmsAccessService;
@@ -16,7 +17,15 @@ use VmEngine\WebMS\Traits\WithCmsAccessChecks;
 
 new class extends Component
 {
-    use RemembersQueryParams, WithCmsAccessChecks, WithPagination;
+    use RemembersQueryParams, WithCmsAccessChecks, WithListFilters, WithPagination;
+
+    /**
+     * @return array<int, string>
+     */
+    protected function listFilters(): array
+    {
+        return ['filterStatus', 'filterVisibility'];
+    }
 
     #[Url()]
     public string $q = '';

@@ -7,6 +7,7 @@ use Livewire\Attributes\Computed;
 use Livewire\Attributes\Url;
 use Livewire\Component;
 use VmEngine\WebMS\Concerns\RemembersQueryParams;
+use VmEngine\WebMS\Concerns\WithListFilters;
 use VmEngine\WebMS\Models\CmsPage;
 use VmEngine\WebMS\Services\CmsAccessService;
 use VmEngine\WebMS\Services\CmsPageService;
@@ -16,7 +17,15 @@ use VmEngine\WebMS\WebMS;
 
 new class extends Component
 {
-    use RemembersQueryParams, WithCmsAccessChecks;
+    use RemembersQueryParams, WithCmsAccessChecks, WithListFilters;
+
+    /**
+     * @return array<int, string>
+     */
+    protected function listFilters(): array
+    {
+        return ['filterStatus'];
+    }
 
     #[Url()]
     public string $q = '';

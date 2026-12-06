@@ -49,8 +49,13 @@ final class WebMS
         return $model;
     }
 
+    /**
+     * Installed and active: the package can sit in vendor/ without its provider being registered
+     * (composer dont-discover), in which case its `filemanager::` components do not exist.
+     */
     private static function fileManagerInstalled(): bool
     {
-        return class_exists(FileManagerServiceProvider::class);
+        return class_exists(FileManagerServiceProvider::class)
+            && app()->providerIsLoaded(FileManagerServiceProvider::class);
     }
 }

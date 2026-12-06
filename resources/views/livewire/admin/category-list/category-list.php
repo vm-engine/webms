@@ -6,6 +6,7 @@ use Livewire\Attributes\Computed;
 use Livewire\Attributes\Url;
 use Livewire\Component;
 use Livewire\WithPagination;
+use VmEngine\WebMS\Concerns\WithListFilters;
 use VmEngine\WebMS\Models\CmsCategory;
 use VmEngine\WebMS\Models\CmsSection;
 use VmEngine\WebMS\Services\CmsAccessService;
@@ -15,7 +16,15 @@ use VmEngine\WebMS\Traits\WithCmsAccessChecks;
 
 new class extends Component
 {
-    use WithCmsAccessChecks, WithPagination;
+    use WithCmsAccessChecks, WithListFilters, WithPagination;
+
+    /**
+     * @return array<int, string>
+     */
+    protected function listFilters(): array
+    {
+        return ['filterStatus'];
+    }
 
     public int $sectionId;
 

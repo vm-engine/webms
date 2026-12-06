@@ -87,7 +87,8 @@ return [
         'prefix' => 'admin/cms',
         'middleware' => ['web', 'auth'],
         'ability' => 'webms.access',
-        'layout' => 'webms::layouts.admin',
+        // null = the host app's `layouts::app`, or the bundled `webms::layouts.admin` when it has none.
+        'layout' => null,
     ],
 
     'frontend' => [

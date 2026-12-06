@@ -1,23 +1,18 @@
 <div x-data="{ pageName: '{{ $this->title() }}' }">
     @include('webms::partials.breadcrumbs', ['breadcrumbs' => $this->breadcrumbs])
 
-    <flux:card class="space-y-4">
-        <div class="flex flex-wrap items-center justify-between gap-3">
-            <flux:heading size="lg">{{ __('webms::labels.section_list') }}</flux:heading>
-            <div class="flex w-full flex-wrap items-center gap-2 sm:w-auto">
-                <flux:input
-                    class="sm:w-64"
-                    icon="magnifying-glass"
-                    clearable
-                    :placeholder="__('webms::labels.search')"
-                    wire:model.live.debounce="q"
-                />
-                <flux:modal.trigger name="section-filters">
-                    <flux:button
-                        icon="funnel"
-                        :aria-label="__('webms::labels.advanced_filter')"
-                    />
-                </flux:modal.trigger>
+    <div class="space-y-6">
+        <x-ui::filter-bar
+            :placeholder="__('webms::labels.search')"
+            :active="$this->hasActiveFilters()"
+            :total="$this->sectionList->total()"
+            search="q"
+        >
+            <x-ui::filter-field model="filterStatus" :label="__('webms::labels.status')">
+                <x-ui::adv-select wire:model.live="filterStatus" :options="$this->statusOptions" :placeholder="__('webms::labels.status')" />
+            </x-ui::filter-field>
+
+            <x-slot:actions>
                 @webmsCan('webms.article.section.create')
                     <flux:button
                         variant="primary"
@@ -26,9 +21,10 @@
                         wire:navigate
                     >{{ __('webms::labels.add') }}</flux:button>
                 @endwebmsCan
-            </div>
-        </div>
+            </x-slot:actions>
+        </x-ui::filter-bar>
 
+        <flux:card class="py-2!">
         <flux:table>
             <flux:table.columns>
                 <flux:table.column>No.</flux:table.column>
@@ -97,22 +93,7 @@
         </flux:table>
 
         <x-webms::list-footer :paginator="$this->sectionList" />
-    </flux:card>
+        </flux:card>
+    </div>
 
-    <flux:modal
-        name="section-filters"
-        flyout
-        class="w-80"
-    >
-        <div class="space-y-6">
-            <flux:heading size="lg">{{ __('webms::labels.advanced_filter') }}</flux:heading>
-            <flux:field>
-                <flux:label>{{ __('webms::labels.status') }}</flux:label>
-                <x-ui::adv-select
-                    wire:model.live="filterStatus"
-                    :options="$this->statusOptions"
-                />
-            </flux:field>
-        </div>
-    </flux:modal>
 </div>

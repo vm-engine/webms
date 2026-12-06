@@ -4,6 +4,14 @@ All notable changes to `vm-engine/webms` are documented here. The format follows
 
 ## [Unreleased]
 
+### Fixed
+
+- The rich-text editor and file fields no longer fail with `Unable to find component [filemanager::file-picker]` when `vm-engine/file-manager` is installed but its provider is not registered (composer `dont-discover`). The file manager now counts as available only when its provider is loaded.
+
+### Changed
+
+- **Album, article, category, download, page and section lists** use the shared `<x-ui::filter-bar>` in place of the advanced-filter fly-out: a Filter button toggles a panel with the search and the status, type, section, category and visibility filters, plus a reset button. New `WithListFilters` trait. Needs a `vm-engine/ui-kit` release that includes the filter components.
+
 ## 0.2.1 - 2026-12-04
 
 ### Changed

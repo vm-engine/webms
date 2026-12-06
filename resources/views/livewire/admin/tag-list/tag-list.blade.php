@@ -1,17 +1,14 @@
 <div x-data="{ pageName: '{{ $this->title() }}' }">
     @include('webms::partials.breadcrumbs', ['breadcrumbs' => $this->breadcrumbs])
 
-    <flux:card class="space-y-4">
-        <div class="flex flex-wrap items-center justify-between gap-3">
-            <flux:heading size="lg">{{ __('webms::labels.tag_list') }}</flux:heading>
-            <div class="flex w-full flex-wrap items-center gap-2 sm:w-auto">
-                <flux:input
-                    class="sm:w-64"
-                    icon="magnifying-glass"
-                    clearable
-                    :placeholder="__('webms::labels.search')"
-                    wire:model.live.debounce="q"
-                />
+    <div class="space-y-6">
+        <x-ui::filter-bar
+            :placeholder="__('webms::labels.search')"
+            :active="$this->hasActiveFilters()"
+            :total="$this->tagList->total()"
+            search="q"
+        >
+            <x-slot:actions>
                 @webmsCan('webms.tag.create')
                     <flux:modal.trigger name="tag-form">
                         <flux:button
@@ -21,9 +18,10 @@
                         >{{ __('webms::labels.add') }}</flux:button>
                     </flux:modal.trigger>
                 @endwebmsCan
-            </div>
-        </div>
+            </x-slot:actions>
+        </x-ui::filter-bar>
 
+        <flux:card class="py-2!">
         <flux:table>
             <flux:table.columns>
                 <flux:table.column>No.</flux:table.column>
@@ -76,9 +74,10 @@
                 @endforelse
             </flux:table.rows>
         </flux:table>
+        </flux:card>
 
         <flux:pagination :paginator="$this->tagList" />
-    </flux:card>
+    </div>
 
     <flux:modal
         name="tag-form"
