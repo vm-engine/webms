@@ -11,6 +11,12 @@
     />
 
     <flux:breadcrumbs aria-label="{{ __('webms::labels.breadcrumb') }}">
+        @if ($home = config('webms.admin.home_route'))
+            <flux:breadcrumbs.item
+                :href="route($home)"
+                wire:navigate
+            >{{ __('webms::labels.dashboard') }}</flux:breadcrumbs.item>
+        @endif
         <flux:breadcrumbs.item
             :href="route('webms.admin.index')"
             wire:navigate

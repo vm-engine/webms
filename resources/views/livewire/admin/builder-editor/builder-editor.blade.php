@@ -71,15 +71,33 @@
                 rel="noopener"
             >{{ __('webms::builder.preview') }}</flux:button>
             @webmsCan('webms.builder.publish.update')
-                @if ($this->page->status === 'published')
-                    <flux:button wire:click="unpublish">{{ __('webms::builder.unpublish') }}</flux:button>
+                @php
+                    $live = $this->page->status === 'published';
+                    $idle = $live && ! $this->page->hasUnpublishedChanges();
+                    $empty = ! $this->page->hasWidgets($this->page->layout_draft);
+                @endphp
+                @if ($idle)
+                    <flux:button variant="primary" icon="rocket-launch" disabled data-publish-idle>{{ __('webms::builder.publish') }}</flux:button>
+                @elseif ($empty)
+                    <flux:button variant="primary" icon="rocket-launch" wire:click="publish" wire:confirm="{{ __('webms::builder.publish_empty_confirm') }}">{{ __($live ? 'webms::builder.publish_changes' : 'webms::builder.publish') }}</flux:button>
+                @else
+                    <flux:button variant="primary" icon="rocket-launch" wire:click="publish">{{ __($live ? 'webms::builder.publish_changes' : 'webms::builder.publish') }}</flux:button>
                 @endif
-                <flux:button
-                    variant="primary"
-                    icon="rocket-launch"
-                    wire:click="publish"
-                >{{ __('webms::builder.publish') }}</flux:button>
+                @if ($live)
+                    <flux:dropdown position="bottom" align="end">
+                        <flux:button icon="ellipsis-vertical" aria-label="{{ __('webms::builder.more_actions') }}" />
+                        <flux:menu>
+                            <flux:menu.item icon="eye-slash" wire:click="unpublish">{{ __('webms::builder.unpublish') }}</flux:menu.item>
+                        </flux:menu>
+                    </flux:dropdown>
+                @endif
             @endwebmsCan
+        </div>
+    </div>
+
+    <div class="relative">
+        <div class="absolute inset-0 z-10 flex items-center justify-center" wire:loading.flex wire:target="addWidget">
+            <flux:icon.loading class="size-8" />
         </div>
     </div>
 
@@ -93,7 +111,7 @@
             :class="frameClass"
         >
             <iframe
-                class="h-[calc(100vh-14rem)] w-full rounded-xl border border-zinc-200 bg-white dark:border-zinc-700"
+                class="h-[calc(100vh-19.5rem)] min-h-96 w-full rounded-xl border border-zinc-200 bg-white dark:border-zinc-700"
                 src="{{ route('webms.admin.builder.canvas', ['id' => $builderPageId]) }}"
                 title="{{ __('webms::builder.canvas_title') }}"
                 x-ref="canvas"
@@ -106,11 +124,13 @@
         <flux:heading class="mb-4" size="lg">{{ __('webms::builder.pick_widget') }}</flux:heading>
         <div class="grid grid-cols-2 gap-3 sm:grid-cols-3">
             @foreach ($this->widgets as $type => $widget)
-                <flux:button
-                    class="h-auto flex-col justify-center py-4"
-                    :icon="$widget['icon']"
-                    wire:click="addWidget('{{ $type }}')"
-                >{{ __($widget['label']) }}</flux:button>
+                <flux:modal.close>
+                    <flux:button
+                        class="h-auto flex-col justify-center py-4"
+                        :icon="$widget['icon']"
+                        wire:click="addWidget('{{ $type }}')"
+                    >{{ __($widget['label']) }}</flux:button>
+                </flux:modal.close>
             @endforeach
         </div>
     </flux:modal>
@@ -132,12 +152,11 @@
                         maxlength="120"
                         wire:model="widgetHeading"
                     />
-                    <flux:checkbox
-                        class="mt-2"
-                        wire:model="widgetShowHeading"
-                        label="{{ __('webms::builder.widget_show_heading') }}"
-                    />
                 </flux:field>
+                <flux:checkbox
+                    wire:model="widgetShowHeading"
+                    label="{{ __('webms::builder.widget_show_heading') }}"
+                />
                 @foreach ($this->selectedWidgetDefinition['props'] as $key => $schema)
                     @if ($schema['type'] === 'bool')
                         <flux:checkbox
@@ -146,7 +165,7 @@
                         />
                     @else
                         <flux:field>
-                            <flux:label for="prop-{{ $key }}">{{ __($schema['label']) }}</flux:label>
+                            <flux:label for="prop-{{ $key }}">{{ __($schema['label']) }}@if ($schema['required'] ?? false) <span class="ms-1 text-red-500" aria-hidden="true">*</span>@endif</flux:label>
                             @if ($schema['type'] === 'int')
                                 <flux:input
                                     id="prop-{{ $key }}"
@@ -163,8 +182,23 @@
                                         <flux:select.option value="{{ $value }}">{{ __($label) }}</flux:select.option>
                                     @endforeach
                                 </flux:select>
-                            @elseif ($schema['type'] === 'source')
+                            @elseif ($schema['type'] === 'source' && ($schema['multiple'] ?? false))
                                 <x-ui::adv-select
+                                    wire:model="widgetProps.{{ $key }}"
+                                    multiple
+                                    :options="$this->pickerOptions($schema['source'])"
+                                    :placeholder="__('webms::builder.none')"
+                                />
+                            @elseif ($key === 'section' && isset($this->selectedWidgetDefinition['props']['category']))
+                                <x-ui::adv-select
+                                    wire:model.live="widgetProps.{{ $key }}"
+                                    :options="$this->pickerOptions($schema['source'])"
+                                    :placeholder="__('webms::builder.none')"
+                                />
+                            @elseif ($schema['type'] === 'source')
+                                {{-- adv-select ignores re-renders, so a new section needs a new element. --}}
+                                <x-ui::adv-select
+                                    wire:key="prop-{{ $key }}-{{ $key === 'category' ? ($widgetProps['section'] ?? '') : '' }}"
                                     wire:model="widgetProps.{{ $key }}"
                                     :options="$this->pickerOptions($schema['source'])"
                                     :placeholder="__('webms::builder.none')"
@@ -176,6 +210,7 @@
                                     wire:model="widgetProps.{{ $key }}"
                                 />
                             @endif
+                            <flux:error name="widgetProps.{{ $key }}" />
                         </flux:field>
                     @endif
                 @endforeach
@@ -189,7 +224,7 @@
                             class="group/palette border-b border-zinc-100 py-2 dark:border-zinc-800"
                             @if ($group['selected'] > 0) open @endif
                         >
-                            <summary class="flex cursor-pointer list-none items-center justify-between text-xs font-semibold uppercase tracking-wide text-zinc-500">
+                            <summary class="flex cursor-pointer list-none items-center justify-between text-sm font-medium text-zinc-600 dark:text-zinc-400">
                                 <span>{{ __($group['label']) }}@if ($group['selected'] > 0)
                                         · {{ $group['selected'] }}
                                     @endif
@@ -215,6 +250,7 @@
                     @endforeach
                 </fieldset>
 
+                @webmsDev
                 <flux:field>
                     <flux:label for="builder-custom-class">{{ __('webms::builder.custom_class') }}</flux:label>
                     <flux:input
@@ -225,6 +261,7 @@
                     />
                     <flux:description>{{ __('webms::builder.custom_class_help') }}</flux:description>
                 </flux:field>
+                @endwebmsDev
             @endif
         </div>
 
@@ -233,12 +270,10 @@
                 <flux:modal.close>
                     <flux:button variant="ghost">{{ __('webms::labels.cancel') }}</flux:button>
                 </flux:modal.close>
-                <flux:modal.close>
-                    <flux:button
-                        variant="primary"
-                        wire:click="{{ $selectedRegion ? 'saveRegion' : 'saveWidget' }}"
-                    >{{ __('webms::builder.apply') }}</flux:button>
-                </flux:modal.close>
+                <flux:button
+                    variant="primary"
+                    wire:click="{{ $selectedRegion ? 'saveRegion' : 'saveWidget' }}"
+                >{{ __('webms::builder.apply') }}</flux:button>
             </div>
         @endif
     </flux:modal>

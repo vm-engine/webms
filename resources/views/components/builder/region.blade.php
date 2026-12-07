@@ -8,7 +8,7 @@
         class="webms-builder-region relative rounded-xl border-2 border-dashed border-sky-300 p-3 {{ $regionClass }}"
         data-region="{{ $name }}"
     >
-        <div class="mb-2 flex items-center justify-between text-xs font-semibold uppercase tracking-wide text-sky-600">
+        <div class="mb-2 flex items-center justify-between text-xs font-semibold text-sky-600">
             <span>{{ $label }}</span>
             <button
                 class="rounded px-2 py-1 hover:bg-sky-50"

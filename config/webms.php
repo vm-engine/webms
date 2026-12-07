@@ -89,6 +89,8 @@ return [
         'ability' => 'webms.access',
         // null = the host app's `layouts::app`, or the bundled `webms::layouts.admin` when it has none.
         'layout' => null,
+        // Route name of the host's dashboard, shown as the first breadcrumb. null = none.
+        'home_route' => null,
     ],
 
     'frontend' => [

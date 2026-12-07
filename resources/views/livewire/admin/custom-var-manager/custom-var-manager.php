@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use Livewire\Attributes\Locked;
 use Livewire\Attributes\Modelable;
 use Livewire\Component;
 use VmEngine\WebMS\Support\Abilities;
@@ -13,6 +14,7 @@ new class extends Component
 
     public bool $allowAdd = false;
 
+    #[Locked]
     public bool $canManageSchema = false;
 
     public function mount(bool $allowAdd = false): void

@@ -1,5 +1,6 @@
 @props(['paginator'])
 {{-- Page-size select (bound to the list's $limit) beside the pagination links. --}}
+@if ($paginator->total() > 0)
 <div class="flex flex-wrap items-center gap-3">
     <div class="w-20 flex-none">
         <flux:select
@@ -17,3 +18,4 @@
         <flux:pagination :paginator="$paginator" />
     </div>
 </div>
+@endif

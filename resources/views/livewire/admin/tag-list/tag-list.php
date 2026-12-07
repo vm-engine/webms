@@ -11,6 +11,7 @@ use Livewire\WithPagination;
 use VmEngine\WebMS\Concerns\WithListFilters;
 use VmEngine\WebMS\Livewire\Forms\TagFormObject;
 use VmEngine\WebMS\Services\CmsArticleService;
+use VmEngine\WebMS\Support\Abilities;
 use VmEngine\WebMS\Support\Breadcrumbs;
 
 new class extends Component
@@ -31,7 +32,7 @@ new class extends Component
     public string $q = '';
 
     #[Url()]
-    public int $limit = 20;
+    public int $limit = 25;
 
     public function title(): string
     {
@@ -58,6 +59,8 @@ new class extends Component
 
     public function save(): void
     {
+        Abilities::authorize($this->form->tag ? 'webms.tag.update' : 'webms.tag.create');
+
         if ($this->form->tag) {
             $this->form->update();
             $this->dispatch('ui-notify', variant: 'success', title: 'Success', message: __('webms::labels.tag_updated'));
@@ -71,6 +74,8 @@ new class extends Component
 
     public function delete(string $token): void
     {
+        Abilities::authorize('webms.tag.delete');
+
         try {
             app(CmsArticleService::class)->deleteTagByToken($token);
         } catch (Exception $e) {

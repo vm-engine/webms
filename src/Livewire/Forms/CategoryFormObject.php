@@ -8,6 +8,7 @@ use Livewire\Form;
 use VmEngine\WebMS\Models\CmsCategory;
 use VmEngine\WebMS\Services\CmsArticleService;
 use VmEngine\WebMS\Traits\HasTranslationFields;
+use VmEngine\WebMS\WebMS;
 
 class CategoryFormObject extends Form
 {
@@ -116,7 +117,7 @@ class CategoryFormObject extends Form
      */
     private function toData(): array
     {
-        return [
+        return WebMS::developerFields([
             'section_id' => $this->section_id,
             'title' => $this->title,
             'slug' => $this->slug,
@@ -132,6 +133,6 @@ class CategoryFormObject extends Form
             'custom_view' => $this->custom_view ?: null,
             'custom_layout' => $this->custom_layout ?: null,
             'custom_article_view' => $this->custom_article_view ?: null,
-        ];
+        ]);
     }
 }

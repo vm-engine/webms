@@ -7,9 +7,12 @@ namespace VmEngine\WebMS\Livewire\Forms;
 use Livewire\Form;
 use VmEngine\WebMS\Models\CmsMenu;
 use VmEngine\WebMS\Services\CmsMenuService;
+use VmEngine\WebMS\Traits\HasFieldLabels;
 
 class MenuFormObject extends Form
 {
+    use HasFieldLabels;
+
     public ?CmsMenu $menu = null;
 
     public string $name = '';
@@ -27,6 +30,14 @@ class MenuFormObject extends Form
         $this->position = $menu->position;
         $this->description = $menu->description ?? '';
         $this->is_active = $menu->is_active;
+    }
+
+    /**
+     * @return array<string, string>
+     */
+    public function validationAttributes(): array
+    {
+        return $this->fieldLabels();
     }
 
     /**

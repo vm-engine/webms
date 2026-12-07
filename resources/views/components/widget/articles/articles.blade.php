@@ -5,7 +5,7 @@
         <article class="webms-article-card">
             @if($showCover && $article->cover_image)
             <div class="webms-article-card__image">
-                <a href="{{ $article->section ? \VmEngine\WebMS\Support\CmsUrl::to($article) : '#' }}">
+                <a href="{{ $article->section ? \VmEngine\WebMS\Support\CmsUrl::to($article) : '#' }}" tabindex="-1" aria-hidden="true">
                     <img src="{{ $article->cover_image }}" alt="{{ $article->translate('title') }}" loading="lazy" />
                 </a>
             </div>

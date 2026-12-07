@@ -37,6 +37,18 @@ final class WebMS
     }
 
     /**
+     * Custom view and layout names pick which Blade file renders, so only developers may write
+     * them. For anyone else the keys are dropped: stored values stay, new records get none.
+     *
+     * @param  array<string, mixed>  $data
+     * @return array<string, mixed>
+     */
+    public static function developerFields(array $data): array
+    {
+        return self::isDev() ? $data : array_diff_key($data, array_flip(['custom_view', 'custom_layout', 'custom_category_view', 'custom_article_view']));
+    }
+
+    /**
      * The host's user model (auth.providers.users.model).
      *
      * @return class-string<Model>

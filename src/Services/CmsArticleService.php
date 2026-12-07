@@ -374,8 +374,9 @@ class CmsArticleService
      *
      * @return array<int, array{value: int|string, label: string}>
      */
-    public function getSectionOptions(string $emptyLabel = '-- All Sections --'): array
+    public function getSectionOptions(?string $emptyLabel = null): array
     {
+        $emptyLabel ??= (string) __('webms::labels.all_sections');
         $options = [['value' => '', 'label' => $emptyLabel]];
         foreach (CmsSection::orderBy('title')->get() as $section) {
             $options[] = ['value' => $section->id, 'label' => $section->title];
@@ -485,8 +486,9 @@ class CmsArticleService
      *
      * @return array<int, array{value: int|string, label: string}>
      */
-    public function getCategoryOptions(?int $sectionId = null, string $emptyLabel = '-- All Categories --'): array
+    public function getCategoryOptions(?int $sectionId = null, ?string $emptyLabel = null): array
     {
+        $emptyLabel ??= (string) __('webms::labels.all_categories');
         $options = [['value' => '', 'label' => $emptyLabel]];
         $query = CmsCategory::orderBy('title');
         if ($sectionId !== null) {

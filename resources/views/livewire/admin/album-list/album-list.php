@@ -105,9 +105,9 @@ new class extends Component
     public function typeOptions(): array
     {
         return [
-            ['value' => '', 'label' => '-- All Types --'],
-            ['value' => 'normal', 'label' => 'Normal Gallery'],
-            ['value' => 'banner', 'label' => 'Banner Slider'],
+            ['value' => '', 'label' => __('webms::labels.filter_any')],
+            ['value' => 'normal', 'label' => __('webms::labels.album_type_normal')],
+            ['value' => 'banner', 'label' => __('webms::labels.album_type_banner')],
         ];
     }
 
@@ -115,9 +115,9 @@ new class extends Component
     public function statusOptions(): array
     {
         return [
-            ['value' => '', 'label' => '-- All --'],
-            ['value' => 'active', 'label' => 'Active'],
-            ['value' => 'inactive', 'label' => 'Inactive'],
+            ['value' => '', 'label' => __('webms::labels.filter_any')],
+            ['value' => 'active', 'label' => __('webms::labels.status_active')],
+            ['value' => 'inactive', 'label' => __('webms::labels.status_inactive')],
         ];
     }
 

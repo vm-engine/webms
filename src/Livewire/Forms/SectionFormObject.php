@@ -165,7 +165,7 @@ class SectionFormObject extends Form
      */
     private function toData(): array
     {
-        return [
+        return WebMS::developerFields([
             'title' => $this->title,
             'slug' => $this->slug,
             'description' => $this->description ?: null,
@@ -191,7 +191,7 @@ class SectionFormObject extends Form
             'custom_layout' => $this->custom_layout ?: null,
             'custom_category_view' => $this->custom_category_view ?: null,
             'custom_article_view' => $this->custom_article_view ?: null,
-        ];
+        ]);
     }
 
     /**

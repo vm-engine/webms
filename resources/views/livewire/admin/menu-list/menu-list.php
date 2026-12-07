@@ -11,6 +11,7 @@ use Livewire\WithPagination;
 use VmEngine\WebMS\Concerns\WithListFilters;
 use VmEngine\WebMS\Livewire\Forms\MenuFormObject;
 use VmEngine\WebMS\Services\CmsMenuService;
+use VmEngine\WebMS\Support\Abilities;
 use VmEngine\WebMS\Support\Breadcrumbs;
 
 new class extends Component
@@ -58,6 +59,8 @@ new class extends Component
 
     public function save(): void
     {
+        Abilities::authorize($this->form->menu ? 'webms.menu.update' : 'webms.menu.create');
+
         if ($this->form->menu) {
             $this->form->update();
             $this->dispatch('ui-notify', variant: 'success', title: 'Success', message: __('webms::labels.menu_updated'));
@@ -71,6 +74,8 @@ new class extends Component
 
     public function delete(string $token): void
     {
+        Abilities::authorize('webms.menu.delete');
+
         try {
             app(CmsMenuService::class)->deleteMenuByToken($token);
         } catch (Exception $e) {

@@ -9,6 +9,7 @@ use Livewire\Component;
 use VmEngine\WebMS\Livewire\Forms\DownloadFormObject;
 use VmEngine\WebMS\Services\CmsAccessService;
 use VmEngine\WebMS\Services\CmsDownloadService;
+use VmEngine\WebMS\Support\Abilities;
 use VmEngine\WebMS\Support\Breadcrumbs;
 use VmEngine\WebMS\Traits\WithAccessPicker;
 use VmEngine\WebMS\Traits\WithFieldSchemaEditor;
@@ -50,6 +51,7 @@ new class extends Component
             $this->form->update();
             $this->dispatch('ui-notify', variant: 'success', title: 'Success', message: __('webms::labels.download_updated'));
         } else {
+            Abilities::authorize('webms.download.category.create');
             $this->form->store(auth()->id());
             $this->dispatch('ui-notify', variant: 'success', title: 'Success', message: __('webms::labels.download_created'));
         }

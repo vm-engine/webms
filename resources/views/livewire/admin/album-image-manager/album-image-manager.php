@@ -6,6 +6,7 @@ use Livewire\Attributes\Computed;
 use Livewire\Attributes\Locked;
 use Livewire\Attributes\On;
 use Livewire\Component;
+use VmEngine\WebMS\Files\WebmsFileStore;
 use VmEngine\WebMS\Models\CmsAlbum;
 use VmEngine\WebMS\Models\CmsAlbumImage;
 use VmEngine\WebMS\Services\CmsAccessService;
@@ -69,9 +70,13 @@ new class extends Component
 
         $this->validate([
             'newImageUrl' => 'required|string',
-            'newFileId' => 'required|integer|exists:webms_files,id',
+            'newFileId' => ['required', 'integer', app(WebmsFileStore::class)->pickedRule()],
             ...$this->customFieldRules(),
-        ], [], $this->customFieldAttributes());
+        ], [], [
+            'newImageUrl' => (string) __('webms::labels.image'),
+            'newFileId' => (string) __('webms::labels.file'),
+            ...$this->customFieldAttributes(),
+        ]);
 
         $item = app(CmsGalleryService::class)->addImageToAlbum($this->albumId, [
             'file_id' => $this->newFileId,

@@ -57,6 +57,7 @@ class CmsSitemapService
     {
         return CmsBuilderPage::published()
             ->get()
+            ->filter(fn (CmsBuilderPage $page): bool => $page->hasWidgets($page->layout))
             ->map(fn (CmsBuilderPage $page): array => [
                 'path' => CmsUrl::path($page),
                 'lastmod' => $page->updated_at->toAtomString(),

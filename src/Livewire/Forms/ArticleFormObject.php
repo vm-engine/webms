@@ -11,12 +11,15 @@ use VmEngine\WebMS\Models\CmsSection;
 use VmEngine\WebMS\Services\CmsArticleService;
 use VmEngine\WebMS\Traits\HasAccessFields;
 use VmEngine\WebMS\Traits\HasCustomFieldValues;
+use VmEngine\WebMS\Traits\HasPublishStatus;
 use VmEngine\WebMS\Traits\HasTranslationFields;
+use VmEngine\WebMS\WebMS;
 
 class ArticleFormObject extends Form
 {
     use HasAccessFields;
     use HasCustomFieldValues;
+    use HasPublishStatus;
     use HasTranslationFields;
 
     /** Form values of a per-article display override; `inherit` follows the section. */
@@ -107,6 +110,16 @@ class ArticleFormObject extends Form
         $this->fillAccess(null, $section, 'webms.article.create', CmsVisibility::Inherit);
     }
 
+    public function publishModule(): string
+    {
+        return 'article';
+    }
+
+    public function storedStatus(): ?string
+    {
+        return $this->article?->status->value;
+    }
+
     /**
      * @return array<string, string>
      */
@@ -117,7 +130,7 @@ class ArticleFormObject extends Form
             'category_id' => 'nullable|integer|exists:webms_categories,id',
             'title' => 'required|string|max:255',
             'slug' => 'required|string|max:255|regex:/^[a-z0-9-]+$/',
-            'status' => 'required|in:draft,published,scheduled',
+            'status' => 'required|in:'.implode(',', $this->allowedStatuses()),
             'published_at' => 'nullable|date',
             'expires_at' => 'nullable|date|after:published_at',
             'sort_order' => 'integer|min:0',
@@ -172,7 +185,7 @@ class ArticleFormObject extends Form
      */
     private function toData(): array
     {
-        return [
+        return WebMS::developerFields([
             'section_id' => $this->section_id,
             'category_id' => $this->category_id ?: null,
             'title' => $this->title,
@@ -181,8 +194,8 @@ class ArticleFormObject extends Form
             'excerpt' => $this->excerpt ?: null,
             'cover_image' => $this->cover_image ?: null,
             'status' => $this->status,
-            'published_at' => $this->published_at ?: null,
-            'expires_at' => $this->expires_at ?: null,
+            'published_at' => $this->canPublish() ? ($this->published_at ?: null) : $this->article?->published_at,
+            'expires_at' => $this->canPublish() ? ($this->expires_at ?: null) : $this->article?->expires_at,
             'is_featured' => $this->is_featured,
             'sort_order' => $this->sort_order,
             'meta_title' => $this->meta_title ?: null,
@@ -196,7 +209,7 @@ class ArticleFormObject extends Form
                 'show_date' => self::DISPLAY_OVERRIDES[$this->show_date],
                 'show_excerpt' => self::DISPLAY_OVERRIDES[$this->show_excerpt],
             ],
-        ];
+        ]);
     }
 
     private static function overrideKey(?bool $value): string

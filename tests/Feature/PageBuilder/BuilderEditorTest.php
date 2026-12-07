@@ -62,6 +62,8 @@ it('saves widget settings and classes through the service', function () {
 });
 
 it('saves custom classes for a widget and a region', function () {
+    // The custom class field is developer-only.
+    $this->user = webmsUser(['builder'], ['webms.access.bypass']);
     $id = $this->service->addWidget($this->page, 'main', 'articles');
 
     Livewire::actingAs($this->user)->test('webms::admin.builder-editor', ['id' => $this->page->id])

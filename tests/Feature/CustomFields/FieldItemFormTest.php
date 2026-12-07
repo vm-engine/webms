@@ -72,13 +72,15 @@ it('saves album image and download file values from their edit forms', function 
 it('saves values when adding an image from the album manager', function () {
     $album = CmsAlbum::factory()->create();
     app(CmsCustomFieldService::class)->syncSchema($album, [['name' => 'place', 'label' => 'Place', 'type' => 'text', 'required' => true]]);
+    $user = cfAdminUser();
     $file = WebmsFile::create([
+        'created_by' => $user->id,
         'disk' => 'public', 'path' => 'fm/public/x.jpg',
         'filename' => 'x.jpg', 'original_name' => 'x.jpg', 'extension' => 'jpg',
         'mime_type' => 'image/jpeg', 'size' => 1024,
     ]);
 
-    Livewire::actingAs(cfAdminUser())
+    Livewire::actingAs($user)
         ->test('webms::admin.album-image-manager', ['albumId' => $album->id])
         ->set('newImageUrl', '/x.jpg')->set('newFileId', $file->id)
         ->call('addImage')

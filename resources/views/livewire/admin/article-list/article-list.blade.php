@@ -35,7 +35,6 @@
         <flux:card class="py-2!">
         <flux:table>
             <flux:table.columns>
-                <flux:table.column>No.</flux:table.column>
                 <flux:table.column
                     sortable
                     :sorted="$sort === 'title'"
@@ -45,9 +44,7 @@
                 @unless ($sectionId)
                     <flux:table.column>{{ __('webms::labels.section') }}</flux:table.column>
                 @endunless
-                <flux:table.column>{{ __('webms::labels.category') }}</flux:table.column>
                 <flux:table.column>{{ __('webms::labels.status') }}</flux:table.column>
-                <flux:table.column>{{ __('webms::labels.featured') }}</flux:table.column>
                 <flux:table.column
                     sortable
                     :sorted="$sort === 'created_at'"
@@ -59,31 +56,32 @@
             <flux:table.rows>
                 @forelse ($this->articleList as $i => $article)
                     <flux:table.row :key="'article-row-'.$article->id">
-                        <flux:table.cell>{{ $this->articleList->firstItem() + $i }}</flux:table.cell>
-                        <flux:table.cell>
-                            <div class="font-medium">{{ $article->title }}<x-webms::locale-badges :model="$article" /></div>
-                            @if ($article->read_time > 0)
-                                <div class="text-xs text-zinc-400">{{ $article->read_time }} min read</div>
-                            @endif
+                        <flux:table.cell class="whitespace-normal">
+                            <div class="font-medium">
+                                @if ($article->is_featured)
+                                    <flux:icon.star
+                                        variant="solid"
+                                        class="inline size-4 align-text-bottom text-amber-500"
+                                        role="img"
+                                        aria-hidden="false"
+                                        aria-label="{{ __('webms::labels.featured') }}"
+                                    />
+                                @endif
+                                {{ $article->title }}<x-webms::locale-badges :model="$article" />
+                            </div>
+                            <div class="text-xs text-zinc-400">
+                                {{ collect([$article->category?->title, $article->read_time > 0 ? __('webms::labels.min_read', ['minutes' => $article->read_time]) : null])->filter()->implode(' · ') }}
+                            </div>
                         </flux:table.cell>
                         @unless ($sectionId)
                             <flux:table.cell>{{ $article->section->title }}</flux:table.cell>
                         @endunless
-                        <flux:table.cell>{{ $article->category?->title ?? '-' }}</flux:table.cell>
                         <flux:table.cell>
                             <x-webms::status-badge :color="match ($article->status->value) { 'published' => 'success', 'scheduled' => 'warning', default => 'gray' }">{{ $article->status->label() }}</x-webms::status-badge>
                         </flux:table.cell>
-                        <flux:table.cell>
-                            @if ($article->is_featured)
-                                <flux:icon.star
-                                    variant="solid"
-                                    class="size-4 text-amber-500"
-                                />
-                            @endif
-                        </flux:table.cell>
                         <flux:table.cell>{{ $article->created_at->format('d M Y') }}</flux:table.cell>
                         <flux:table.cell>
-                            <div class="flex justify-end gap-1">
+                            <div class="flex justify-end gap-1 max-sm:gap-3">
                                 @if ($this->canManage($article, 'webms.article.update'))
                                     <x-webms::row-link
                                         :label="__('webms::labels.edit')"
@@ -106,9 +104,19 @@
                 @empty
                     <flux:table.row>
                         <flux:table.cell
-                            class="py-8 text-center text-zinc-400"
-                            colspan="{{ $sectionId ? 7 : 8 }}"
-                        >{{ __('webms::labels.no_data') }}</flux:table.cell>
+                            colspan="{{ $sectionId ? 4 : 5 }}"
+                        >
+                            <x-webms::empty-list :title="__('webms::labels.empty_articles')" :filtered="$this->hasActiveFilters()">
+                                @if ($sectionId && $this->section && $this->canManage($this->section, 'webms.article.create'))
+                                    <flux:button
+                                        variant="primary"
+                                        icon="plus"
+                                        :href="route('webms.admin.section.article.form', ['sectionId' => $sectionId])"
+                                        wire:navigate
+                                    >{{ __('webms::labels.add_article') }}</flux:button>
+                                @endif
+                            </x-webms::empty-list>
+                        </flux:table.cell>
                     </flux:table.row>
                 @endforelse
             </flux:table.rows>

@@ -19,6 +19,7 @@ new class extends Component
     {
         $this->builder_page_id = $builder_page_id;
         $this->page = app(CmsBuilderPageService::class)->findPublishedOrFailById($builder_page_id);
+        abort_unless($this->page->hasWidgets($this->page->layout), 404);
     }
 
     /**

@@ -8,7 +8,7 @@
             <x-webms::card :title="__('webms::labels.add_image')">
                 <div class="grid gap-4 sm:grid-cols-3">
                     <flux:field class="sm:col-span-3">
-                        <flux:label>{{ __('webms::labels.image_url') }} <span class="text-red-500">*</span></flux:label>
+                        <flux:label>{{ __('webms::labels.image') }} <span class="text-red-500">*</span></flux:label>
                         <livewire:webms::file-field
                             :record="true"
                             wire:model="newImageUrl"
@@ -25,6 +25,7 @@
                             type="text"
                             wire:model="newImageTitle"
                         />
+<flux:description>{{ __('webms::labels.image_title_help') }}</flux:description>
                     </flux:field>
                     <flux:field>
                         <flux:label for="newImageCaption">{{ __('webms::labels.caption') }}</flux:label>
@@ -86,7 +87,7 @@
                         @if ($image->title)
                             <div class="truncate px-2 py-1 text-xs">{{ $image->title }}</div>
                         @endif
-                        <div class="absolute end-1 top-1 hidden items-center gap-1 rounded-md bg-white/90 p-0.5 group-hover:flex group-focus-within:flex dark:bg-zinc-900/90">
+                        <div class="absolute end-1 top-1 flex items-center gap-1 rounded-md bg-white/90 p-0.5 dark:bg-zinc-900/90">
                             @if ($this->canManage($this->album, 'webms.gallery.image.delete'))
                                 <x-ui::confirm-button
                                     method="deleteImage"

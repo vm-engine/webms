@@ -25,6 +25,7 @@
 <flux:input id="slug" type="text" @input="autoSlug = false" wire:model.live="form.slug" />
 <flux:button type="button" icon="sparkles" @click="fillSlugFromTitle()" aria-label="{{ __('webms::labels.fill_from_title') }}" tooltip="{{ __('webms::labels.fill_from_title') }}" />
 </flux:input.group>
+<flux:description>{{ __('webms::labels.slug_hint') }}</flux:description>
 <flux:error name="form.slug" />
 </flux:field>
 
@@ -91,8 +92,8 @@
 <x-ui::adv-select
                             wire:model.live="form.status"
                             :options="[
-                                ['value' => 'active', 'label' => 'Active'],
-                                ['value' => 'inactive', 'label' => 'Inactive'],
+                                ['value' => 'active', 'label' => __('webms::labels.status_active')],
+                                ['value' => 'inactive', 'label' => __('webms::labels.status_inactive')],
                             ]"
                         />
 </flux:field>

@@ -27,7 +27,9 @@
                 <flux:table.column>{{ __('webms::labels.slug') }}</flux:table.column>
                 <flux:table.column>{{ __('webms::builder.template') }}</flux:table.column>
                 <flux:table.column>{{ __('webms::builder.status') }}</flux:table.column>
+                @webmsCan('webms.builder.update|webms.builder.delete')
                 <flux:table.column align="end">{{ __('webms::labels.actions') }}</flux:table.column>
+                @endwebmsCan
             </flux:table.columns>
             <flux:table.rows>
                 @forelse ($this->pages as $page)
@@ -43,8 +45,9 @@
                                 @endif
                             </div>
                         </flux:table.cell>
+                        @webmsCan('webms.builder.update|webms.builder.delete')
                         <flux:table.cell>
-                            <div class="flex justify-end gap-1">
+                            <div class="flex justify-end gap-1 max-sm:gap-3">
                                 @webmsCan('webms.builder.update')
                                     {{-- Full page load on purpose: the editor ships its own scripts. --}}
                                     <flux:tooltip :content="__('webms::builder.open_builder')">
@@ -74,19 +77,30 @@
                                 @endwebmsCan
                             </div>
                         </flux:table.cell>
+                        @endwebmsCan
                     </flux:table.row>
                 @empty
                     <flux:table.row>
                         <flux:table.cell
-                            class="py-8 text-center text-zinc-400"
                             colspan="5"
-                        >{{ __('webms::labels.no_data') }}</flux:table.cell>
+                        >
+                            <x-webms::empty-list :title="__('webms::labels.empty_builder_pages')" :filtered="$this->hasActiveFilters()">
+                                @webmsCan('webms.builder.create')
+                                    <flux:button
+                                        variant="primary"
+                                        icon="plus"
+                                        :href="route('webms.admin.builder.form')"
+                                        wire:navigate
+                                    >{{ __('webms::builder.add') }}</flux:button>
+                                @endwebmsCan
+                            </x-webms::empty-list>
+                        </flux:table.cell>
                     </flux:table.row>
                 @endforelse
             </flux:table.rows>
         </flux:table>
         </flux:card>
 
-        <flux:pagination :paginator="$this->pages" />
+        <x-webms::list-footer :paginator="$this->pages" />
     </div>
 </div>

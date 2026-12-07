@@ -12,7 +12,7 @@ use VmEngine\WebMS\Models\CmsPage;
 use VmEngine\WebMS\Models\CmsSection;
 
 beforeEach(function () {
-    $this->user = webmsUser(array_map(fn (array $acl): string => implode('.', $acl), [['page'], ['article'], ['article', 'section'], ['article', 'category'], ['download', 'category'], ['gallery', 'album']]));
+    $this->user = webmsUser(array_map(fn (array $acl): string => implode('.', $acl), [['page'], ['article'], ['article', 'section'], ['article', 'category'], ['download', 'category'], ['gallery', 'album']]), ['webms.access.bypass']);
 });
 
 it('renders every long CMS form inside the shared form layout', function (Closure $make, string $component, Closure $params) {
@@ -79,8 +79,8 @@ it('shows inline errors for fields inside the collapsed SEO and custom rendering
         ->call('save')
         ->assertHasErrors(['form.meta_title', 'form.custom_view'])
         ->assertSeeHtml('data-flux-error')
-        ->assertSee(__('validation.max.string', ['attribute' => 'meta title', 'max' => 255]))
-        ->assertSee(__('validation.max.string', ['attribute' => 'custom view', 'max' => 255]));
+        ->assertSee(__('validation.max.string', ['attribute' => __('webms::labels.meta_title'), 'max' => 255]))
+        ->assertSee(__('validation.max.string', ['attribute' => __('webms::labels.custom_view'), 'max' => 255]));
 })->with([
     'page' => [fn () => CmsPage::factory()->create(), 'webms::admin.page-form', fn ($m) => ['id' => $m->id]],
     'article' => [fn () => CmsArticle::factory()->create(), 'webms::admin.article-form', fn ($m) => ['sectionId' => $m->section_id, 'id' => $m->id]],

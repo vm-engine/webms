@@ -38,6 +38,15 @@ final class Abilities
     ];
 
     /**
+     * Abort unless the user holds one of the abilities, or may bypass access lists.
+     * For actions with no item to ask CmsAccessService about.
+     */
+    public static function authorize(string $abilities): void
+    {
+        abort_unless(self::any($abilities.'|webms.access.bypass'), 403);
+    }
+
+    /**
      * Whether the user holds any of the given abilities. "a|b" lists
      * alternatives; "webms.gallery.any" means any ability under that prefix.
      */

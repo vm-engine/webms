@@ -25,7 +25,7 @@
 
 /* ── Breadcrumb ─────────────────────────── */
 .webms-breadcrumb__list {
-    @apply mb-6 flex flex-wrap items-center gap-2 text-sm text-gray-500 dark:text-gray-400;
+    @apply mb-6 flex list-none flex-wrap items-center gap-2 pl-0 text-sm text-gray-500 dark:text-gray-400;
 }
 
 .webms-breadcrumb__item + .webms-breadcrumb__item::before {
@@ -67,13 +67,13 @@
 .webms-album__description,
 .webms-download-viewer__description,
 .webms-article__excerpt {
-    @apply mb-6 max-w-3xl text-lg text-gray-600 dark:text-gray-400;
+    @apply mb-6 max-w-prose text-lg text-gray-600 dark:text-gray-400;
 }
 
 /* ── Prose (page/article body) ──────────── */
 .webms-page__body,
 .webms-article__body {
-    @apply max-w-3xl leading-relaxed text-gray-700 dark:text-gray-300;
+    @apply max-w-prose leading-relaxed text-gray-700 dark:text-gray-300;
 }
 
 .webms-page__body > * + *,

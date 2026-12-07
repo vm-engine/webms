@@ -24,21 +24,22 @@
         <flux:card class="py-2!">
         <flux:table>
             <flux:table.columns>
-                <flux:table.column>No.</flux:table.column>
                 <flux:table.column>{{ __('webms::labels.name') }}</flux:table.column>
                 <flux:table.column>{{ __('webms::labels.slug') }}</flux:table.column>
                 <flux:table.column>{{ __('webms::labels.articles') }}</flux:table.column>
+                @webmsCan('webms.tag.update|webms.tag.delete')
                 <flux:table.column align="end">{{ __('webms::labels.actions') }}</flux:table.column>
+                @endwebmsCan
             </flux:table.columns>
             <flux:table.rows>
                 @forelse ($this->tagList as $i => $tag)
                     <flux:table.row :key="'tag-row-'.$tag->id">
-                        <flux:table.cell>{{ $this->tagList->firstItem() + $i }}</flux:table.cell>
                         <flux:table.cell>{{ $tag->name }}</flux:table.cell>
                         <flux:table.cell><code class="text-xs">{{ $tag->slug }}</code></flux:table.cell>
                         <flux:table.cell>{{ $tag->articles_count }}</flux:table.cell>
+                        @webmsCan('webms.tag.update|webms.tag.delete')
                         <flux:table.cell>
-                            <div class="flex justify-end gap-1">
+                            <div class="flex justify-end gap-1 max-sm:gap-3">
                                 @webmsCan('webms.tag.update')
                                     <flux:modal.trigger name="tag-form">
                                         <flux:button
@@ -63,20 +64,32 @@
                                 @endwebmsCan
                             </div>
                         </flux:table.cell>
+                        @endwebmsCan
                     </flux:table.row>
                 @empty
                     <flux:table.row>
                         <flux:table.cell
-                            class="py-8 text-center text-zinc-400"
-                            colspan="5"
-                        >{{ __('webms::labels.no_data') }}</flux:table.cell>
+                            colspan="4"
+                        >
+                            <x-webms::empty-list :title="__('webms::labels.empty_tags')" :filtered="$this->hasActiveFilters()">
+                                @webmsCan('webms.tag.create')
+                                    <flux:modal.trigger name="tag-form">
+                                        <flux:button
+                                            variant="primary"
+                                            icon="plus"
+                                            wire:click="$dispatch('reset-tag-form')"
+                                        >{{ __('webms::labels.add_tag') }}</flux:button>
+                                    </flux:modal.trigger>
+                                @endwebmsCan
+                            </x-webms::empty-list>
+                        </flux:table.cell>
                     </flux:table.row>
                 @endforelse
             </flux:table.rows>
         </flux:table>
         </flux:card>
 
-        <flux:pagination :paginator="$this->tagList" />
+        <x-webms::list-footer :paginator="$this->tagList" />
     </div>
 
     <flux:modal

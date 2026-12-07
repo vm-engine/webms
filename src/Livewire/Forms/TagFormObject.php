@@ -7,9 +7,12 @@ namespace VmEngine\WebMS\Livewire\Forms;
 use Livewire\Form;
 use VmEngine\WebMS\Models\CmsTag;
 use VmEngine\WebMS\Services\CmsArticleService;
+use VmEngine\WebMS\Traits\HasFieldLabels;
 
 class TagFormObject extends Form
 {
+    use HasFieldLabels;
+
     public ?CmsTag $tag = null;
 
     public string $name = '';
@@ -21,6 +24,14 @@ class TagFormObject extends Form
         $this->tag = $tag;
         $this->name = $tag->name;
         $this->slug = $tag->slug;
+    }
+
+    /**
+     * @return array<string, string>
+     */
+    public function validationAttributes(): array
+    {
+        return $this->fieldLabels();
     }
 
     /**

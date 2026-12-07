@@ -14,6 +14,7 @@ use VmEngine\WebMS\Models\CmsBuilderPage;
 use VmEngine\WebMS\Models\CmsCategory;
 use VmEngine\WebMS\Models\CmsPage;
 use VmEngine\WebMS\Models\CmsSection;
+use VmEngine\WebMS\Models\CmsTag;
 use VmEngine\WebMS\Support\CmsBuilderClassPalette;
 use VmEngine\WebMS\Support\CmsBuilderTemplates;
 use VmEngine\WebMS\Support\CmsWidgetRegistry;
@@ -258,7 +259,7 @@ class CmsBuilderPageService
      *
      * @return list<array{value: string, label: string, depth?: int}>
      */
-    public function sourceOptions(string $source): array
+    public function sourceOptions(string $source, ?string $section = null): array
     {
         if ($source === 'pages') {
             return $this->pageTreeOptions();
@@ -266,9 +267,12 @@ class CmsBuilderPageService
 
         $pairs = match ($source) {
             'sections' => CmsSection::orderBy('title')->pluck('title', 'slug')->all(),
-            'categories' => CmsCategory::with('section')->orderBy('title')->get()
+            'categories' => CmsCategory::with('section')
+                ->when($section, fn ($query) => $query->whereRelation('section', 'slug', $section))
+                ->orderBy('title')->get()
                 ->mapWithKeys(fn (CmsCategory $category): array => [$category->slug => ($category->section->title ?? '').' › '.$category->title])
                 ->all(),
+            'tags' => CmsTag::orderBy('name')->pluck('name', 'slug')->all(),
             'albums' => CmsAlbum::where('type', AlbumType::Normal)->orderBy('title')->pluck('title', 'slug')->all(),
             'banners' => CmsAlbum::where('type', AlbumType::Banner)->orderBy('title')->pluck('title', 'slug')->all(),
             default => [],

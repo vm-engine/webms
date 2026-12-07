@@ -106,9 +106,9 @@ new class extends Component
     public function statusOptions(): array
     {
         return [
-            ['value' => '', 'label' => '-- All --'],
-            ['value' => 'active', 'label' => 'Active'],
-            ['value' => 'inactive', 'label' => 'Inactive'],
+            ['value' => '', 'label' => __('webms::labels.filter_any')],
+            ['value' => 'active', 'label' => __('webms::labels.status_active')],
+            ['value' => 'inactive', 'label' => __('webms::labels.status_inactive')],
         ];
     }
 
@@ -116,7 +116,7 @@ new class extends Component
     public function visibilityOptions(): array
     {
         return [
-            ['value' => '', 'label' => '-- All --'],
+            ['value' => '', 'label' => __('webms::labels.filter_any')],
             ...CmsVisibility::options(),
         ];
     }

@@ -30,7 +30,6 @@
         <flux:card class="py-2!">
         <flux:table>
             <flux:table.columns>
-                <flux:table.column>No.</flux:table.column>
                 <flux:table.column>{{ __('webms::labels.title') }}</flux:table.column>
                 <flux:table.column>{{ __('webms::labels.type') }}</flux:table.column>
                 <flux:table.column>{{ __('webms::labels.images') }}</flux:table.column>
@@ -40,17 +39,16 @@
             <flux:table.rows>
                 @forelse ($this->albumList as $i => $album)
                     <flux:table.row :key="'album-row-'.$album->id">
-                        <flux:table.cell>{{ $this->albumList->firstItem() + $i }}</flux:table.cell>
                         <flux:table.cell>{{ $album->title }}</flux:table.cell>
                         <flux:table.cell>
                             <x-webms::status-badge :color="$album->type->value === 'banner' ? 'info' : 'gray'">{{ $album->type->label() }}</x-webms::status-badge>
                         </flux:table.cell>
                         <flux:table.cell>{{ $album->images_count }}</flux:table.cell>
                         <flux:table.cell>
-                            <x-webms::status-badge :color="$album->status === 'active' ? 'success' : 'gray'">{{ ucfirst($album->status) }}</x-webms::status-badge>
+                            <x-webms::status-badge :color="$album->status === 'active' ? 'success' : 'gray'">{{ __('webms::labels.status_'.$album->status) }}</x-webms::status-badge>
                         </flux:table.cell>
                         <flux:table.cell>
-                            <div class="flex justify-end gap-1">
+                            <div class="flex justify-end gap-1 max-sm:gap-3">
                                 @if ($this->canManageAction($album, 'update'))
                                     <x-webms::row-link
                                         :label="__('webms::labels.edit')"
@@ -80,9 +78,19 @@
                 @empty
                     <flux:table.row>
                         <flux:table.cell
-                            class="py-8 text-center text-zinc-400"
-                            colspan="6"
-                        >{{ __('webms::labels.no_data') }}</flux:table.cell>
+                            colspan="5"
+                        >
+                            <x-webms::empty-list :title="__('webms::labels.empty_albums')" :filtered="$this->hasActiveFilters()">
+                                @webmsCan('webms.gallery.album.create|webms.gallery.banner.create')
+                                    <flux:button
+                                        variant="primary"
+                                        icon="plus"
+                                        :href="route('webms.admin.album.form')"
+                                        wire:navigate
+                                    >{{ __('webms::labels.add_album') }}</flux:button>
+                                @endwebmsCan
+                            </x-webms::empty-list>
+                        </flux:table.cell>
                     </flux:table.row>
                 @endforelse
             </flux:table.rows>

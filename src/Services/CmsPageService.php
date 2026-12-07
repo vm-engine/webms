@@ -153,7 +153,7 @@ class CmsPageService
      */
     public function getParentOptions(?int $excludeId = null): array
     {
-        $options = [['value' => '', 'label' => '-- No Parent --']];
+        $options = [['value' => '', 'label' => '— '.__('webms::labels.no_parent').' —']];
 
         $pages = CmsPage::whereNull('parent_id')
             ->when($excludeId, fn (Builder $q, int $id) => $q->where('id', '!=', $id))

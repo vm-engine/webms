@@ -7,7 +7,7 @@ return [
     'page_publish' => 'Terbitkan Halaman',
     'builder' => 'Page Builder',
     'builder_publish' => 'Terbitkan Halaman Builder',
-    'section' => 'Seksi',
+    'section' => 'Bagian',
     'article' => 'Artikel',
     'article_publish' => 'Terbitkan Artikel',
     'article_category' => 'Kategori Artikel',

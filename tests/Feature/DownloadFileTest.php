@@ -47,6 +47,7 @@ describe('Create Download File', function () {
             'extension' => 'pdf',
             'mime_type' => 'application/pdf',
             'size' => 2048,
+            'created_by' => $this->user->id,
         ]);
 
         Livewire::actingAs($this->user)

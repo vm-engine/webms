@@ -6,7 +6,7 @@ use Livewire\Livewire;
 use VmEngine\WebMS\Models\CmsPage;
 
 beforeEach(function () {
-    $this->user = webmsUser(['page']);
+    $this->user = webmsUser(['page'], ['webms.page.publish.update']);
 });
 
 describe('Model Factory', function () {

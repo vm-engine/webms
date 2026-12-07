@@ -10,6 +10,7 @@ use VmEngine\WebMS\Enums\AlbumType;
 use VmEngine\WebMS\Livewire\Forms\AlbumFormObject;
 use VmEngine\WebMS\Services\CmsAccessService;
 use VmEngine\WebMS\Services\CmsGalleryService;
+use VmEngine\WebMS\Support\Abilities;
 use VmEngine\WebMS\Support\Breadcrumbs;
 use VmEngine\WebMS\Traits\WithAccessPicker;
 use VmEngine\WebMS\Traits\WithFieldSchemaEditor;
@@ -51,6 +52,7 @@ new class extends Component
             $this->form->update();
             $this->dispatch('ui-notify', variant: 'success', title: 'Success', message: __('webms::labels.album_updated'));
         } else {
+            Abilities::authorize($this->form->type === 'banner' ? 'webms.gallery.banner.create' : 'webms.gallery.album.create');
             $this->form->store(auth()->id());
             $this->dispatch('ui-notify', variant: 'success', title: 'Success', message: __('webms::labels.album_created'));
         }

@@ -9,12 +9,8 @@
         <x-webms::card :title="__('webms::labels.article_content')">
             <div class="space-y-4">
                 <x-webms::locale-tabs :values="$form->translations" />
-                <div class="grid sm:grid-cols-2 gap-4">
-                    <flux:field>
-<flux:label>{{ __('webms::labels.section') }} <span class="text-red-500">*</span></flux:label>
-<flux:input readonly :value="$this->sectionName" />
-<input type="hidden" wire:model="form.section_id" />
-</flux:field>
+                <div class="space-y-4">
+                    <flux:text>{{ __('webms::labels.section') }}: <flux:text inline variant="strong">{{ $this->sectionName }}</flux:text></flux:text>
                     <flux:field>
 <flux:label for="category_id">{{ __('webms::labels.category') }}</flux:label>
 <x-ui::adv-select
@@ -41,6 +37,7 @@
 <flux:input id="slug" type="text" @input="autoSlug = false" wire:model.live="form.slug" />
 <flux:button type="button" icon="sparkles" @click="fillSlugFromTitle()" aria-label="{{ __('webms::labels.fill_from_title') }}" tooltip="{{ __('webms::labels.fill_from_title') }}" />
 </flux:input.group>
+<flux:description>{{ __('webms::labels.slug_hint') }}</flux:description>
 <flux:error name="form.slug" />
 </flux:field>
 
@@ -136,12 +133,9 @@
 <flux:label for="status">{{ __('webms::labels.status') }} <span class="text-red-500">*</span></flux:label>
 <x-ui::adv-select
                             wire:model.live="form.status"
-                            :options="[
-                                ['value' => 'draft', 'label' => 'Draft'],
-                                ['value' => 'published', 'label' => 'Published'],
-                                ['value' => 'scheduled', 'label' => 'Scheduled'],
-                            ]"
+                            :options="$form->statusOptions()"
                         />
+<flux:error name="form.status" />
 </flux:field>
                     <flux:field>
 <flux:label for="published_at">{{ __('webms::labels.publish_date') }}</flux:label>

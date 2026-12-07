@@ -85,8 +85,8 @@
 <x-ui::adv-select
                             wire:model.live="form.status"
                             :options="[
-                                ['value' => 'active', 'label' => 'Active'],
-                                ['value' => 'inactive', 'label' => 'Inactive'],
+                                ['value' => 'active', 'label' => __('webms::labels.status_active')],
+                                ['value' => 'inactive', 'label' => __('webms::labels.status_inactive')],
                             ]"
                         />
 </flux:field>

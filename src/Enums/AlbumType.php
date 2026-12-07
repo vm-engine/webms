@@ -12,8 +12,8 @@ enum AlbumType: string
     public function label(): string
     {
         return match ($this) {
-            self::Normal => 'Normal Gallery',
-            self::Banner => 'Banner Slider',
+            self::Normal => (string) __('webms::labels.album_type_normal'),
+            self::Banner => (string) __('webms::labels.album_type_banner'),
         };
     }
 

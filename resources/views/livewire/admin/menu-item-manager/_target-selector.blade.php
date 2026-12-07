@@ -18,7 +18,7 @@
 @endphp
 @if (isset($textTargets[$targetType]))
     <flux:field>
-        <flux:label>{{ __('webms::labels.'.$textTargets[$targetType][0]) }}</flux:label>
+        <flux:label>{{ __('webms::labels.'.$textTargets[$targetType][0]) }} @if ($targetType === 'url')<span class="text-red-500">*</span>@endif</flux:label>
         <flux:input
             type="text"
             :placeholder="$textTargets[$targetType][1]"

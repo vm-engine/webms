@@ -27,7 +27,6 @@
         <flux:card class="py-2!">
         <flux:table>
             <flux:table.columns>
-                <flux:table.column>No.</flux:table.column>
                 <flux:table.column>{{ __('webms::labels.title') }}</flux:table.column>
                 <flux:table.column>{{ __('webms::labels.slug') }}</flux:table.column>
                 <flux:table.column>{{ __('webms::labels.categories') }}</flux:table.column>
@@ -38,36 +37,33 @@
             <flux:table.rows>
                 @forelse ($this->sectionList as $i => $section)
                     <flux:table.row :key="'section-row-'.$section->id">
-                        <flux:table.cell>{{ $this->sectionList->firstItem() + $i }}</flux:table.cell>
                         <flux:table.cell>{{ $section->title }}</flux:table.cell>
-                        <flux:table.cell><code class="text-xs">{{ $section->slug }}</code></flux:table.cell>
-                        <flux:table.cell>{{ $section->categories_count }}</flux:table.cell>
-                        <flux:table.cell>{{ $section->articles_count }}</flux:table.cell>
+                        <flux:table.cell><code class="text-xs">/{{ $section->slug }}</code></flux:table.cell>
                         <flux:table.cell>
-                            <x-webms::status-badge :color="$section->status === 'published' ? 'success' : 'gray'">{{ ucfirst($section->status) }}</x-webms::status-badge>
+                            @webmsCan('webms.article.section.read')
+                                <flux:link :href="route('webms.admin.category.index', ['sectionId' => $section->id])" wire:navigate>{{ $section->categories_count }} {{ __('webms::labels.categories') }}</flux:link>
+                            @else
+                                {{ $section->categories_count }}
+                            @endwebmsCan
                         </flux:table.cell>
                         <flux:table.cell>
-                            <div class="flex justify-end gap-1">
+                            @webmsCan('webms.article.read')
+                                <flux:link :href="route('webms.admin.section.article.index', ['sectionId' => $section->id])" wire:navigate>{{ $section->articles_count }} {{ __('webms::labels.articles') }}</flux:link>
+                            @else
+                                {{ $section->articles_count }}
+                            @endwebmsCan
+                        </flux:table.cell>
+                        <flux:table.cell>
+                            <x-webms::status-badge :color="$section->status === 'published' ? 'success' : 'gray'">{{ __('webms::labels.status_'.$section->status) }}</x-webms::status-badge>
+                        </flux:table.cell>
+                        <flux:table.cell>
+                            <div class="flex justify-end gap-1 max-sm:gap-3">
                                 @if ($this->canManage($section, 'webms.article.section.update'))
                                     <x-webms::row-link
                                         :label="__('webms::labels.edit')"
                                         :href="route('webms.admin.section.form', ['id' => $section->id])"
                                     />
                                 @endif
-                                @webmsCan('webms.article.section.read')
-                                    <x-webms::row-link
-                                        icon="folder"
-                                        :label="__('webms::labels.manage_categories')"
-                                        :href="route('webms.admin.category.index', ['sectionId' => $section->id])"
-                                    />
-                                @endwebmsCan
-                                @webmsCan('webms.article.read')
-                                    <x-webms::row-link
-                                        icon="newspaper"
-                                        :label="__('webms::labels.view_articles')"
-                                        :href="route('webms.admin.section.article.index', ['sectionId' => $section->id])"
-                                    />
-                                @endwebmsCan
                                 @if ($this->canManage($section, 'webms.article.section.delete'))
                                     <x-ui::confirm-button
                                         method="delete"
@@ -84,9 +80,19 @@
                 @empty
                     <flux:table.row>
                         <flux:table.cell
-                            class="py-8 text-center text-zinc-400"
-                            colspan="7"
-                        >{{ __('webms::labels.no_data') }}</flux:table.cell>
+                            colspan="6"
+                        >
+                            <x-webms::empty-list :title="__('webms::labels.empty_sections')" :filtered="$this->hasActiveFilters()">
+                                @webmsCan('webms.article.section.create')
+                                    <flux:button
+                                        variant="primary"
+                                        icon="plus"
+                                        :href="route('webms.admin.section.form')"
+                                        wire:navigate
+                                    >{{ __('webms::labels.add_section') }}</flux:button>
+                                @endwebmsCan
+                            </x-webms::empty-list>
+                        </flux:table.cell>
                     </flux:table.row>
                 @endforelse
             </flux:table.rows>

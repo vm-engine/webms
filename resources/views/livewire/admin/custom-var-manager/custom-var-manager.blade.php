@@ -1,7 +1,9 @@
-<flux:card class="mt-6 space-y-4">
-    <div class="flex items-center justify-between gap-4">
-        <flux:heading size="lg">{{ __('webms::labels.custom_vars') }}</flux:heading>
-        <div class="flex items-center gap-3">
+<div>
+@if ($canManageSchema || $allowAdd || $value !== [])
+<x-webms::card class="mt-6" :title="__('webms::labels.custom_vars')" collapsible :collapsed="empty($value)">
+<div class="space-y-4">
+    <div>
+        <div class="flex flex-col items-start gap-3">
             @if ($canManageSchema)
                 <flux:checkbox
                     wire:model.live="allowAdd"
@@ -115,7 +117,7 @@
                         </div>
                     @elseif ($var['editable'] ?? true)
                         <flux:field>
-                            <flux:label>{{ $label }}</flux:label>
+                            <flux:label>{{ ($var['label'] ?? '') ?: $var['key'] }}</flux:label>
                             <flux:input
                                 type="text"
                                 wire:model.live="value.{{ $index }}.value"
@@ -123,7 +125,7 @@
                         </flux:field>
                     @else
                         <flux:field>
-                            <flux:label>{{ $label }}</flux:label>
+                            <flux:label>{{ ($var['label'] ?? '') ?: $var['key'] }}</flux:label>
                             <flux:input
                                 icon="lock-closed"
                                 readonly
@@ -136,4 +138,7 @@
             @endforeach
         </div>
     @endif
-</flux:card>
+</div>
+</x-webms::card>
+@endif
+</div>

@@ -27,7 +27,7 @@
         <article class="webms-article-card">
             @if(($section->config['show_thumbnail'] ?? true) && $article->cover_image)
             <div class="webms-article-card__image">
-                <a href="{{ \VmEngine\WebMS\Support\CmsUrl::to($article) }}">
+                <a href="{{ \VmEngine\WebMS\Support\CmsUrl::to($article) }}" tabindex="-1" aria-hidden="true">
                     <img src="{{ $article->cover_image }}" alt="{{ $article->translate('title') }}" loading="lazy" />
                 </a>
             </div>

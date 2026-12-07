@@ -30,7 +30,6 @@
         <flux:card class="py-2!">
         <flux:table>
             <flux:table.columns>
-                <flux:table.column>No.</flux:table.column>
                 <flux:table.column>{{ __('webms::labels.title') }}</flux:table.column>
                 <flux:table.column>{{ __('webms::access.visibility') }}</flux:table.column>
                 <flux:table.column>{{ __('webms::labels.files') }}</flux:table.column>
@@ -40,7 +39,6 @@
             <flux:table.rows>
                 @forelse ($this->downloadList as $i => $download)
                     <flux:table.row :key="'download-row-'.$download->id">
-                        <flux:table.cell>{{ $this->downloadList->firstItem() + $i }}</flux:table.cell>
                         <flux:table.cell>{{ $download->title }}</flux:table.cell>
                         <flux:table.cell>
                             <x-webms::status-badge :color="$download->visibility->value !== 'public' ? 'warning' : 'gray'">
@@ -53,10 +51,10 @@
                         </flux:table.cell>
                         <flux:table.cell>{{ $download->files_count }}</flux:table.cell>
                         <flux:table.cell>
-                            <x-webms::status-badge :color="$download->status === 'active' ? 'success' : 'gray'">{{ ucfirst($download->status) }}</x-webms::status-badge>
+                            <x-webms::status-badge :color="$download->status === 'active' ? 'success' : 'gray'">{{ __('webms::labels.status_'.$download->status) }}</x-webms::status-badge>
                         </flux:table.cell>
                         <flux:table.cell>
-                            <div class="flex justify-end gap-1">
+                            <div class="flex justify-end gap-1 max-sm:gap-3">
                                 @if ($this->canManage($download, 'webms.download.category.update'))
                                     <x-webms::row-link
                                         :label="__('webms::labels.edit')"
@@ -86,9 +84,19 @@
                 @empty
                     <flux:table.row>
                         <flux:table.cell
-                            class="py-8 text-center text-zinc-400"
-                            colspan="6"
-                        >{{ __('webms::labels.no_downloads') }}</flux:table.cell>
+                            colspan="5"
+                        >
+                            <x-webms::empty-list :title="__('webms::labels.empty_downloads')" :filtered="$this->hasActiveFilters()">
+                                @webmsCan('webms.download.category.create')
+                                    <flux:button
+                                        variant="primary"
+                                        icon="plus"
+                                        :href="route('webms.admin.download.form')"
+                                        wire:navigate
+                                    >{{ __('webms::labels.add_download') }}</flux:button>
+                                @endwebmsCan
+                            </x-webms::empty-list>
+                        </flux:table.cell>
                     </flux:table.row>
                 @endforelse
             </flux:table.rows>

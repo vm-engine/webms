@@ -37,9 +37,7 @@
                         :options="$this->parentOptions"
                         :disabled="$parentLocked"
                     />
-@if ($parentLocked)
-                        <flux:description>{{ __('webms::labels.parent_locked') }}</flux:description>
-                    @endif
+<flux:description>{{ __('webms::labels.'.match (true) { ! $parentLocked => 'parent_hint', $lockedParentId !== null => 'parent_locked', default => 'parent_root_hint' }) }}</flux:description>
 </flux:field>
 
                 <flux:field x-show="isPrimary()">
@@ -123,12 +121,9 @@
 <flux:label for="status">{{ __('webms::labels.status') }} <span class="text-red-500">*</span></flux:label>
 <x-ui::adv-select
                             wire:model.live="form.status"
-                            :options="[
-                                ['value' => 'draft', 'label' => 'Draft'],
-                                ['value' => 'published', 'label' => 'Published'],
-                                ['value' => 'scheduled', 'label' => 'Scheduled'],
-                            ]"
+                            :options="$form->statusOptions()"
                         />
+<flux:error name="form.status" />
 </flux:field>
                     @if ($form->status === 'scheduled')
                         <flux:field>

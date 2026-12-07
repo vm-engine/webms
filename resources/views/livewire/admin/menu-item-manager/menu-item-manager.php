@@ -13,7 +13,9 @@ use VmEngine\WebMS\Services\CmsDownloadService;
 use VmEngine\WebMS\Services\CmsGalleryService;
 use VmEngine\WebMS\Services\CmsMenuService;
 use VmEngine\WebMS\Services\CmsPageService;
+use VmEngine\WebMS\Support\Abilities;
 use VmEngine\WebMS\Support\Breadcrumbs;
+use VmEngine\WebMS\WebMS;
 
 new class extends Component
 {
@@ -99,6 +101,8 @@ new class extends Component
 
     public function addItem(): void
     {
+        Abilities::authorize('webms.menu.update');
+
         $validTypes = 'url,page,builder_page,section,category,article,album,album_image,album_list,download,download_list';
         $noIdTypes = ['url', 'album_list', 'download_list'];
         $this->validate([
@@ -106,10 +110,10 @@ new class extends Component
             'newLabelTranslations.*' => 'nullable|string|max:255',
             'newTargetType' => "required|in:{$validTypes}",
             'newTargetId' => ! in_array($this->newTargetType, $noIdTypes) ? 'required|integer' : 'nullable',
-            'newTargetUrl' => $this->newTargetType === 'url' ? 'nullable|string|max:2048' : 'nullable',
+            'newTargetUrl' => $this->newTargetType === 'url' ? 'required|string|max:2048' : 'nullable',
             'newCustomView' => 'nullable|string|max:255',
             'newCustomLayout' => 'nullable|string|max:255',
-        ]);
+        ], [], $this->itemAttributes('new'));
 
         $supportsCustomView = in_array($this->newTargetType, ['album', 'album_list', 'download', 'download_list']);
 
@@ -120,8 +124,10 @@ new class extends Component
                 'target_id' => ! in_array($this->newTargetType, $noIdTypes) ? $this->newTargetId : null,
                 'target_url' => in_array($this->newTargetType, ['url', 'album_list', 'download_list']) ? ($this->newTargetUrl ?: null) : null,
                 'open_new_tab' => $this->newOpenNewTab,
-                'custom_view' => $supportsCustomView ? ($this->newCustomView ?: null) : null,
-                'custom_layout' => $supportsCustomView ? ($this->newCustomLayout ?: null) : null,
+                ...WebMS::developerFields([
+                    'custom_view' => $supportsCustomView ? ($this->newCustomView ?: null) : null,
+                    'custom_layout' => $supportsCustomView ? ($this->newCustomLayout ?: null) : null,
+                ]),
             ], $this->addingChildFor);
             $item->setTranslations($this->labelTranslationsByLocale($this->newLabelTranslations));
         });
@@ -150,6 +156,8 @@ new class extends Component
 
     public function saveEdit(): void
     {
+        Abilities::authorize('webms.menu.update');
+
         $validTypes = 'url,page,builder_page,section,category,article,album,album_image,album_list,download,download_list';
         $noIdTypes = ['url', 'album_list', 'download_list'];
         $this->validate([
@@ -157,15 +165,19 @@ new class extends Component
             'editLabelTranslations.*' => 'nullable|string|max:255',
             'editTargetType' => "required|in:{$validTypes}",
             'editTargetId' => ! in_array($this->editTargetType, $noIdTypes) ? 'required|integer' : 'nullable',
-            'editTargetUrl' => $this->editTargetType === 'url' ? 'nullable|string|max:2048' : 'nullable',
+            'editTargetUrl' => $this->editTargetType === 'url' ? 'required|string|max:2048' : 'nullable',
             'editCustomView' => 'nullable|string|max:255',
             'editCustomLayout' => 'nullable|string|max:255',
-        ]);
+        ], [], $this->itemAttributes('edit'));
 
         $supportsCustomView = in_array($this->editTargetType, ['album', 'album_list', 'download', 'download_list']);
 
         $item = app(CmsMenuService::class)->findMenuItemOrFailInMenu($this->menuId, $this->editingId);
-        DB::transaction(function () use ($item, $noIdTypes, $supportsCustomView): void {
+        $views = [
+            'custom_view' => $supportsCustomView ? ($this->editCustomView ?: null) : null,
+            'custom_layout' => $supportsCustomView ? ($this->editCustomLayout ?: null) : null,
+        ];
+        DB::transaction(function () use ($item, $noIdTypes, $views): void {
             app(CmsMenuService::class)->updateMenuItem($item, [
                 'label' => $this->editLabel,
                 'target_type' => $this->editTargetType,
@@ -173,8 +185,10 @@ new class extends Component
                 'target_url' => in_array($this->editTargetType, ['url', 'album_list', 'download_list']) ? ($this->editTargetUrl ?: null) : null,
                 'open_new_tab' => $this->editOpenNewTab,
                 'parent_id' => $this->editParentId,
-                'custom_view' => $supportsCustomView ? ($this->editCustomView ?: null) : null,
-                'custom_layout' => $supportsCustomView ? ($this->editCustomLayout ?: null) : null,
+                ...($item->target_type === $this->editTargetType
+                    ? WebMS::developerFields($views)
+                    // A view written for the old target type would not fit the new one.
+                    : ['custom_view' => null, 'custom_layout' => null, ...WebMS::developerFields($views)]),
             ]);
             $item->setTranslations($this->labelTranslationsByLocale($this->editLabelTranslations));
         });
@@ -182,6 +196,17 @@ new class extends Component
         $this->reset('editingId', 'editLabel', 'editLabelTranslations', 'editTargetType', 'editTargetId', 'editTargetUrl', 'editOpenNewTab', 'editParentId', 'editCustomView', 'editCustomLayout');
         unset($this->items);
         $this->dispatch('ui-notify', variant: 'success', title: 'Success', message: __('webms::labels.item_updated'));
+    }
+
+    /** @return array<string, string> */
+    private function itemAttributes(string $prefix): array
+    {
+        return [
+            "{$prefix}Label" => (string) __('webms::labels.label'),
+            "{$prefix}TargetType" => (string) __('webms::labels.target_type'),
+            "{$prefix}TargetId" => (string) __('webms::labels.select_target'),
+            "{$prefix}TargetUrl" => (string) __('webms::labels.url'),
+        ];
     }
 
     /**
@@ -202,6 +227,8 @@ new class extends Component
 
     public function deleteItem(string $token): void
     {
+        Abilities::authorize('webms.menu.update');
+
         $id = CmsMenuItem::validateDeleteToken($token);
 
         if ($id === false) {
@@ -217,6 +244,8 @@ new class extends Component
 
     public function updateOrder(array $ids): void
     {
+        Abilities::authorize('webms.menu.update');
+
         app(CmsMenuService::class)->reorderItemsInMenu($this->menuId, $ids);
         unset($this->items);
     }

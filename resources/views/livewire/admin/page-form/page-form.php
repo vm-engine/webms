@@ -11,6 +11,7 @@ use VmEngine\WebMS\Livewire\Forms\PageFormObject;
 use VmEngine\WebMS\Models\CmsPage;
 use VmEngine\WebMS\Services\CmsAccessService;
 use VmEngine\WebMS\Services\CmsPageService;
+use VmEngine\WebMS\Support\Abilities;
 use VmEngine\WebMS\Support\Breadcrumbs;
 use VmEngine\WebMS\Traits\WithAccessPicker;
 use VmEngine\WebMS\Traits\WithFieldSchemaEditor;
@@ -96,6 +97,9 @@ new class extends Component
         }
 
         $parentId = $this->form->parent_id;
+        if ($this->pageId === null && $parentId === null) {
+            Abilities::authorize('webms.page.create');
+        }
         if ($parentId !== null && ($this->pageId === null || $parentId !== $this->originalParentId)) {
             $parent = $service->findOrFailById($parentId);
             $access->authorizeManage($parent, $this->pageId ? 'webms.page.update' : 'webms.page.create');

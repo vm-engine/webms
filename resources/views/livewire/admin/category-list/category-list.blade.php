@@ -27,7 +27,6 @@
         <flux:card class="py-2!">
         <flux:table>
             <flux:table.columns>
-                <flux:table.column>No.</flux:table.column>
                 <flux:table.column>{{ __('webms::labels.title') }}</flux:table.column>
                 <flux:table.column>{{ __('webms::labels.slug') }}</flux:table.column>
                 <flux:table.column>{{ __('webms::labels.articles') }}</flux:table.column>
@@ -37,15 +36,14 @@
             <flux:table.rows>
                 @forelse ($this->categoryList as $i => $category)
                     <flux:table.row :key="'category-row-'.$category->id">
-                        <flux:table.cell>{{ $this->categoryList->firstItem() + $i }}</flux:table.cell>
                         <flux:table.cell>{{ $category->title }}</flux:table.cell>
-                        <flux:table.cell><code class="text-xs">{{ $category->slug }}</code></flux:table.cell>
+                        <flux:table.cell><code class="text-xs">/{{ $category->slug }}</code></flux:table.cell>
                         <flux:table.cell>{{ $category->articles_count }}</flux:table.cell>
                         <flux:table.cell>
-                            <x-webms::status-badge :color="$category->status === 'published' ? 'success' : 'gray'">{{ ucfirst($category->status) }}</x-webms::status-badge>
+                            <x-webms::status-badge :color="$category->status === 'published' ? 'success' : 'gray'">{{ __('webms::labels.status_'.$category->status) }}</x-webms::status-badge>
                         </flux:table.cell>
                         <flux:table.cell>
-                            <div class="flex justify-end gap-1">
+                            <div class="flex justify-end gap-1 max-sm:gap-3">
                                 @if ($this->canManage($category, 'webms.article.category.update'))
                                     <x-webms::row-link
                                         :label="__('webms::labels.edit')"
@@ -68,9 +66,19 @@
                 @empty
                     <flux:table.row>
                         <flux:table.cell
-                            class="py-8 text-center text-zinc-400"
-                            colspan="6"
-                        >{{ __('webms::labels.no_data') }}</flux:table.cell>
+                            colspan="5"
+                        >
+                            <x-webms::empty-list :title="__('webms::labels.empty_categories')" :filtered="$this->hasActiveFilters()">
+                                @if ($this->section && $this->canManage($this->section, 'webms.article.category.create'))
+                                    <flux:button
+                                        variant="primary"
+                                        icon="plus"
+                                        :href="route('webms.admin.category.form', ['sectionId' => $sectionId])"
+                                        wire:navigate
+                                    >{{ __('webms::labels.add_category') }}</flux:button>
+                                @endif
+                            </x-webms::empty-list>
+                        </flux:table.cell>
                     </flux:table.row>
                 @endforelse
             </flux:table.rows>

@@ -5,10 +5,14 @@ declare(strict_types=1);
 use Illuminate\Contracts\View\View;
 use Illuminate\Validation\ValidationException;
 use Livewire\Attributes\Computed;
+use Livewire\Attributes\Locked;
 use Livewire\Attributes\Modelable;
 use Livewire\Attributes\On;
 use Livewire\Component;
 use Livewire\WithFileUploads;
+use VmEngine\FileManager\Config\FmConfig;
+use VmEngine\FileManager\Enums\FmAction;
+use VmEngine\FileManager\Models\FmFile;
 use VmEngine\WebMS\Files\WebmsFileStore;
 use VmEngine\WebMS\WebMS;
 
@@ -29,12 +33,16 @@ new class extends Component
 
     public string $label = '';
 
+    #[Locked]
     public string $accept = '*';
 
+    #[Locked]
     public string $folder = '';
 
+    #[Locked]
     public string $pickerKey = '';
 
+    #[Locked]
     public bool $record = false;
 
     /** @var mixed */
@@ -50,6 +58,25 @@ new class extends Component
     public function isImage(): bool
     {
         return preg_match('/\.(jpe?g|png|gif|webp|svg|avif)$/i', parse_url($this->value, PHP_URL_PATH) ?: '') === 1;
+    }
+
+    /**
+     * Extensions offered by the file dialog and named in the hint; the server checks again.
+     *
+     * @return list<string>
+     */
+    #[Computed]
+    public function allowedTypes(): array
+    {
+        if ($this->accept === 'image/*') {
+            return ['jpg', 'jpeg', 'png', 'gif', 'webp'];
+        }
+
+        if (str_starts_with($this->accept, '.')) {
+            return array_map(fn (string $type): string => ltrim(trim($type), '.'), explode(',', $this->accept));
+        }
+
+        return [];
     }
 
     #[Computed]
@@ -85,6 +112,10 @@ new class extends Component
         if (! $this->record || ! $this->usesFileManager || $key !== $this->pickerKey) {
             return;
         }
+
+        $picked = FmFile::active()->findOrFail($fileId);
+        $user = auth()->user();
+        abort_unless($user !== null && FmConfig::canUserDo($user, $picked->folder_path, FmAction::Read), 403);
 
         $file = app(WebmsFileStore::class)->fromFileManager($fileId);
 

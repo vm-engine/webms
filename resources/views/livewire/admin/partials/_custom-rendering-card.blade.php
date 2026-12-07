@@ -1,4 +1,5 @@
 {{-- Shared "Custom Rendering" card (starts collapsed). Expects: $fields (array of ['model', 'label', 'help', 'placeholder', optional 'id', 'wide']) --}}
+@webmsDev
 <x-webms::card
     :title="__('webms::labels.custom_rendering')"
     collapsible
@@ -20,3 +21,4 @@
         @endforeach
     </div>
 </x-webms::card>
+@endwebmsDev

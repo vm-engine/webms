@@ -1,9 +1,7 @@
-<flux:card class="mt-6 space-y-4">
+<x-webms::card class="mt-6" :title="__('webms::labels.custom_fields_schema')" collapsible :collapsed="$form->fieldSchema === []">
+<div class="space-y-4">
     <div class="flex items-center justify-between gap-4">
-        <div>
-            <flux:heading size="lg">{{ __('webms::labels.custom_fields_schema') }}</flux:heading>
-            <flux:text size="sm">{{ __('webms::labels.custom_fields_schema_hint') }}</flux:text>
-        </div>
+        <flux:text size="sm">{{ __('webms::labels.custom_fields_schema_hint') }}</flux:text>
         <flux:button
             size="sm"
             variant="primary"
@@ -168,4 +166,5 @@
             <flux:text size="sm">{{ __('webms::labels.no_custom_fields') }}</flux:text>
         @endforelse
     </div>
-</flux:card>
+</div>
+</x-webms::card>

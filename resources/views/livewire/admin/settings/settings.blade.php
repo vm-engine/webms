@@ -4,6 +4,7 @@
     <form class="space-y-6" wire:submit.prevent="save">
         <x-webms::card :title="__('webms::labels.analytics_tracking_section')">
             <div class="space-y-4">
+                <flux:text size="sm">{{ __('webms::labels.analytics_tracking_intro') }}</flux:text>
                 <flux:field>
                     <flux:label for="measurementId">{{ __('webms::labels.analytics_measurement_id') }}</flux:label>
                     <flux:input id="measurementId" type="text" placeholder="G-XXXXXXXXXX" wire:model="measurementId" />
@@ -16,16 +17,13 @@
                     <flux:description>{{ __('webms::labels.analytics_gsc_verification_help') }}</flux:description>
                     <flux:error name="gscVerification" />
                 </flux:field>
-                <flux:field variant="inline">
-                    <flux:switch wire:model="requireConsent" />
-                    <flux:label>{{ __('webms::labels.analytics_require_consent') }}</flux:label>
-                    <flux:description>{{ __('webms::labels.analytics_require_consent_help') }}</flux:description>
-                </flux:field>
+                <flux:switch wire:model="requireConsent" :label="__('webms::labels.analytics_require_consent')" :description="__('webms::labels.analytics_require_consent_help')" />
             </div>
         </x-webms::card>
 
         <x-webms::card :title="__('webms::labels.analytics_api_section')">
             <div class="space-y-4">
+                <flux:text size="sm">{{ __('webms::labels.analytics_api_intro') }}</flux:text>
                 <flux:field>
                     <flux:label for="propertyId">{{ __('webms::labels.analytics_property_id') }}</flux:label>
                     <flux:input id="propertyId" type="text" inputmode="numeric" wire:model="propertyId" />

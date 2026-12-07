@@ -49,6 +49,7 @@ describe('Create Album Image', function () {
             'extension' => 'jpg',
             'mime_type' => 'image/jpeg',
             'size' => 1024,
+            'created_by' => $this->user->id,
         ]);
 
         Livewire::actingAs($this->user)

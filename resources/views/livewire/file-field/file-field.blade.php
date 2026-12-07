@@ -40,17 +40,13 @@
                 </div>
             @endif
 
-            <flux:input
+            <x-ui::file-drop
                 id="{{ $this->inputId }}"
-                type="file"
                 wire:model="upload"
-                :accept="$accept !== '*' ? $accept : null"
+                :allowed-types="$this->allowedTypes"
+                :max-size-kb="(int) config('webms.uploads.max_kb', 10240)"
+                :error="$errors->first('upload')"
             />
-            <flux:description
-                wire:loading
-                wire:target="upload"
-            >{{ __('webms::labels.uploading') }}</flux:description>
-            <flux:error name="upload" />
         </flux:field>
     @endif
 </div>

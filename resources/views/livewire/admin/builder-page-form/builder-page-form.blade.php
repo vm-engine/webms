@@ -25,6 +25,7 @@
             <flux:field>
 <flux:label for="slug">{{ __('webms::labels.slug') }} <span class="text-red-500">*</span></flux:label>
 <flux:input id="slug" type="text" wire:model.live.blur="form.slug" @input="stopAutoSlug" />
+<flux:description>{{ __('webms::labels.slug_hint') }}</flux:description>
 <flux:error name="form.slug" />
 </flux:field>
 

@@ -24,25 +24,26 @@
         <flux:card class="py-2!">
         <flux:table>
             <flux:table.columns>
-                <flux:table.column>No.</flux:table.column>
                 <flux:table.column>{{ __('webms::labels.name') }}</flux:table.column>
                 <flux:table.column>{{ __('webms::labels.position') }}</flux:table.column>
                 <flux:table.column>{{ __('webms::labels.items') }}</flux:table.column>
                 <flux:table.column>{{ __('webms::labels.status') }}</flux:table.column>
+                @webmsCan('webms.menu.update|webms.menu.delete')
                 <flux:table.column align="end">{{ __('webms::labels.actions') }}</flux:table.column>
+                @endwebmsCan
             </flux:table.columns>
             <flux:table.rows>
                 @forelse ($this->menuList as $i => $menu)
                     <flux:table.row :key="'menu-row-'.$menu->id">
-                        <flux:table.cell>{{ $this->menuList->firstItem() + $i }}</flux:table.cell>
                         <flux:table.cell>{{ $menu->name }}</flux:table.cell>
                         <flux:table.cell><code class="text-xs">{{ $menu->position }}</code></flux:table.cell>
                         <flux:table.cell>{{ $menu->items_count }}</flux:table.cell>
                         <flux:table.cell>
-                            <x-webms::status-badge :color="$menu->is_active ? 'success' : 'gray'">{{ $menu->is_active ? 'Active' : 'Inactive' }}</x-webms::status-badge>
+                            <x-webms::status-badge :color="$menu->is_active ? 'success' : 'gray'">{{ __($menu->is_active ? 'webms::labels.status_active' : 'webms::labels.status_inactive') }}</x-webms::status-badge>
                         </flux:table.cell>
+                        @webmsCan('webms.menu.update|webms.menu.delete')
                         <flux:table.cell>
-                            <div class="flex justify-end gap-1">
+                            <div class="flex justify-end gap-1 max-sm:gap-3">
                                 @webmsCan('webms.menu.update')
                                     <flux:modal.trigger name="menu-form">
                                         <flux:button
@@ -72,20 +73,32 @@
                                 @endwebmsCan
                             </div>
                         </flux:table.cell>
+                        @endwebmsCan
                     </flux:table.row>
                 @empty
                     <flux:table.row>
                         <flux:table.cell
-                            class="py-8 text-center text-zinc-400"
-                            colspan="6"
-                        >{{ __('webms::labels.no_data') }}</flux:table.cell>
+                            colspan="5"
+                        >
+                            <x-webms::empty-list :title="__('webms::labels.empty_menus')" :filtered="$this->hasActiveFilters()">
+                                @webmsCan('webms.menu.create')
+                                    <flux:modal.trigger name="menu-form">
+                                        <flux:button
+                                            variant="primary"
+                                            icon="plus"
+                                            wire:click="$dispatch('reset-menu-form')"
+                                        >{{ __('webms::labels.add_menu') }}</flux:button>
+                                    </flux:modal.trigger>
+                                @endwebmsCan
+                            </x-webms::empty-list>
+                        </flux:table.cell>
                     </flux:table.row>
                 @endforelse
             </flux:table.rows>
         </flux:table>
         </flux:card>
 
-        <flux:pagination :paginator="$this->menuList" />
+        <x-webms::list-footer :paginator="$this->menuList" />
     </div>
 
     <flux:modal

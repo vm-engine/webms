@@ -93,6 +93,14 @@ class CmsBuilderPage extends Model implements TranslatableContent
     }
 
     /**
+     * @param  array<string, mixed>|null  $layout
+     */
+    public function hasWidgets(?array $layout): bool
+    {
+        return array_filter((array) ($layout['regions'] ?? []), fn (mixed $region): bool => ! empty($region['widgets'])) !== [];
+    }
+
+    /**
      * @param  Builder<CmsBuilderPage>  $builder
      */
     #[Scope]

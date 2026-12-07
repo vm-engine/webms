@@ -26,7 +26,9 @@
                 <flux:table.column>{{ __('webms::labels.search_hits') }}</flux:table.column>
                 <flux:table.column>{{ __('webms::labels.search_last_searched') }}</flux:table.column>
                 <flux:table.column>{{ __('webms::labels.status') }}</flux:table.column>
+                @webmsCan('webms.search_term.update|webms.search_term.delete')
                 <flux:table.column align="end">{{ __('webms::labels.actions') }}</flux:table.column>
+                @endwebmsCan
             </flux:table.columns>
             <flux:table.rows>
                 @forelse ($this->terms as $term)
@@ -38,8 +40,9 @@
                         <flux:table.cell>
                             <x-webms::status-badge :color="$term->is_hidden ? 'gray' : 'success'">{{ $term->is_hidden ? __('webms::labels.search_term_hidden') : __('webms::labels.search_term_visible') }}</x-webms::status-badge>
                         </flux:table.cell>
+                        @webmsCan('webms.search_term.update|webms.search_term.delete')
                         <flux:table.cell>
-                            <div class="flex justify-end gap-1">
+                            <div class="flex justify-end gap-1 max-sm:gap-3">
                                 @webmsCan('webms.search_term.update')
                                     <flux:button
                                         size="xs"
@@ -58,19 +61,23 @@
                                 @endwebmsCan
                             </div>
                         </flux:table.cell>
+                        @endwebmsCan
                     </flux:table.row>
                 @empty
                     <flux:table.row>
                         <flux:table.cell
-                            class="py-8 text-center text-zinc-400"
                             colspan="6"
-                        >{{ __('webms::labels.search_terms_empty') }}</flux:table.cell>
+                        >
+                            <x-webms::empty-list :title="__('webms::labels.search_terms_empty')" :filtered="$this->hasActiveFilters()"></x-webms::empty-list>
+                        </flux:table.cell>
                     </flux:table.row>
                 @endforelse
             </flux:table.rows>
         </flux:table>
         </flux:card>
 
-        <x-ui::per-page-selector :paginator="$this->terms" />
+        @if ($this->terms->total() > 0)
+            <x-ui::per-page-selector :paginator="$this->terms" />
+        @endif
     </div>
 </div>

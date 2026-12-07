@@ -38,8 +38,8 @@ dataset('gated content', [
 ]);
 
 describe('single items', function () {
-    it('redirects guests to login', function ($item) {
-        $this->get(CmsUrl::to($item))->assertRedirect(route('login'));
+    it('hides private items from guests', function ($item) {
+        $this->get(CmsUrl::to($item))->assertNotFound();
     })->with('gated content');
 
     it('returns 404 for logged-in users not on the list', function ($item) {

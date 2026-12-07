@@ -10,7 +10,7 @@ function mgImageFile(string $name = 'beach.jpg', string $mime = 'image/jpeg'): W
     return WebmsFile::create([
         'disk' => 'public', 'path' => 'fm/public/'.$name,
         'filename' => $name, 'original_name' => $name, 'extension' => pathinfo($name, PATHINFO_EXTENSION),
-        'mime_type' => $mime, 'size' => 1024,
+        'mime_type' => $mime, 'size' => 1024, 'created_by' => auth()->id(),
     ]);
 }
 

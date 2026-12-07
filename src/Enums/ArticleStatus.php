@@ -13,9 +13,9 @@ enum ArticleStatus: string
     public function label(): string
     {
         return match ($this) {
-            self::Draft => 'Draft',
-            self::Published => 'Published',
-            self::Scheduled => 'Scheduled',
+            self::Draft => (string) __('webms::labels.status_draft'),
+            self::Published => (string) __('webms::labels.status_published'),
+            self::Scheduled => (string) __('webms::labels.status_scheduled'),
         };
     }
 

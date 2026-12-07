@@ -74,7 +74,8 @@ class CmsAccessService
     }
 
     /**
-     * Frontend gate for a single item: guests go to login, others get a 404.
+     * Frontend gate for a single item. A guest is sent to login only for protected items;
+     * a private item answers 404 so its address gives nothing away.
      */
     public function authorizeView(Model $item): void
     {
@@ -85,7 +86,7 @@ class CmsAccessService
         }
 
         // Guests go wherever the host sends unauthenticated users (redirectGuestsTo / route "login").
-        if ($user === null) {
+        if ($user === null && $this->effectiveVisibility($item) === CmsVisibility::Protected) {
             throw new AuthenticationException;
         }
 

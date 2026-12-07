@@ -16,7 +16,7 @@ use Throwable;
  * The widgets' template/card/with/bare/wrapper-class props are deliberately not
  * exposed: builder styling goes through the class palette wrapper instead.
  *
- * @phpstan-type PropSchema array{type: string, label: string, default: mixed, options?: array<string, string>, source?: string}
+ * @phpstan-type PropSchema array{type: string, label: string, default: mixed, options?: array<string, string>, source?: string, required?: bool, multiple?: bool}
  * @phpstan-type WidgetDefinition array{label: string, icon: string, component: string, props: array<string, PropSchema>}
  */
 final class CmsWidgetRegistry
@@ -85,7 +85,10 @@ final class CmsWidgetRegistry
                 'int' => max(0, (int) (is_scalar($value) ? $value : 0)),
                 'bool' => filter_var($value, FILTER_VALIDATE_BOOLEAN),
                 'select' => is_scalar($value) && array_key_exists((string) $value, $schema['options'] ?? []) ? (string) $value : $schema['default'],
-                default => Str::limit(trim(is_scalar($value) ? (string) $value : ''), 255, ''),
+                // A multi-pick arrives as a list; widgets take it comma separated.
+                default => is_array($value)
+                    ? implode(',', array_filter($value, is_string(...)))
+                    : Str::limit(trim(is_scalar($value) ? (string) $value : ''), 1000, ''),
             };
         }
 
@@ -126,7 +129,7 @@ final class CmsWidgetRegistry
     {
         $bool = fn (string $label, bool $default = true): array => ['type' => 'bool', 'label' => $label, 'default' => $default];
         $int = fn (string $label, int $default): array => ['type' => 'int', 'label' => $label, 'default' => $default];
-        $source = fn (string $label, string $source): array => ['type' => 'source', 'label' => $label, 'default' => '', 'source' => $source];
+        $source = fn (string $label, string $source): array => ['type' => 'source', 'label' => $label, 'default' => '', 'source' => $source, 'required' => true];
         $sort = ['type' => 'select', 'label' => 'webms::builder.prop_sort', 'default' => 'latest', 'options' => self::SORTS];
         $layout = ['type' => 'select', 'label' => 'webms::builder.prop_layout', 'default' => 'grid', 'options' => self::LAYOUTS];
 
@@ -136,7 +139,7 @@ final class CmsWidgetRegistry
             'component' => 'webms::widget.page',
             'props' => [
                 'slug' => $source('webms::builder.prop_page', 'pages'),
-                'showTitle' => $bool('webms::builder.prop_show_title'),
+                'showTitle' => $bool('webms::builder.prop_show_page_title'),
                 'showCover' => $bool('webms::builder.prop_show_cover'),
             ],
         ]);
@@ -149,7 +152,7 @@ final class CmsWidgetRegistry
                 'slug' => $source('webms::builder.prop_page', 'pages'),
                 'layout' => $layout,
                 'limit' => $int('webms::builder.prop_limit', 12),
-                'showTitle' => $bool('webms::builder.prop_show_title'),
+                'showTitle' => $bool('webms::builder.prop_show_page_title'),
                 'showCover' => $bool('webms::builder.prop_show_cover'),
                 'showExcerpt' => $bool('webms::builder.prop_show_excerpt'),
                 'recursive' => $bool('webms::builder.prop_recursive', false),
@@ -209,7 +212,7 @@ final class CmsWidgetRegistry
             'icon' => 'tag',
             'component' => 'webms::widget.tag-articles',
             'props' => [
-                'tags' => ['type' => 'text', 'label' => 'webms::builder.prop_tags', 'default' => ''],
+                'tags' => [...$source('webms::builder.prop_tags', 'tags'), 'multiple' => true],
                 'match' => ['type' => 'select', 'label' => 'webms::builder.prop_match', 'default' => 'any', 'options' => ['any' => 'webms::builder.match_any', 'all' => 'webms::builder.match_all']],
                 'limit' => $int('webms::builder.prop_limit', 6),
                 'sort' => $sort,

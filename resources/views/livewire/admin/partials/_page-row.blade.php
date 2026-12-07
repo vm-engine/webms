@@ -22,10 +22,10 @@
             <x-webms::locale-badges :model="$page" />
         </span>
     </flux:table.cell>
-    <flux:table.cell><code class="text-xs">{{ $page->full_slug }}</code></flux:table.cell>
-    <flux:table.cell><x-webms::status-badge :color="$this->statusColor($page->status)">{{ ucfirst($page->status) }}</x-webms::status-badge></flux:table.cell>
+    <flux:table.cell><code class="text-xs">/{{ ltrim($page->full_slug, '/') }}</code></flux:table.cell>
+    <flux:table.cell><x-webms::status-badge :color="$this->statusColor($page->status)">{{ __('webms::labels.status_'.$page->status) }}</x-webms::status-badge></flux:table.cell>
     <flux:table.cell>
-        <div class="flex justify-end gap-1">
+        <div class="flex justify-end gap-1 max-sm:gap-3">
             @if ($depth < 2 && $this->canManage($page, 'webms.page.create') && $page->acceptsChildrenFromCurrentUser())
                 <flux:tooltip :content="__('webms::labels.add_child_page')">
                     <flux:button

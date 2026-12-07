@@ -26,7 +26,7 @@ beforeEach(function () {
     $this->user = webmsUser(array_map(fn (array $acl): string => implode('.', $acl), [
         ['page'], ['article'], ['article', 'section'], ['article', 'category'],
         ['gallery', 'album'], ['gallery', 'image'], ['download', 'category'], ['download', 'file'], ['menu'],
-    ]));
+    ]), ['webms.page.publish.update', 'webms.article.publish.update']);
 });
 
 describe('Page form translations', function () {

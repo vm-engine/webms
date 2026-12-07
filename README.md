@@ -126,6 +126,7 @@ Everything lives in `config/webms.php`.
 | `admin.middleware` | `['web', 'auth']` | Admin middleware (WebMS adds the ability check) |
 | `admin.ability` | `webms.access` | Ability required for any admin page |
 | `admin.layout` | `null` | Admin layout view. `null` uses your app's `layouts::app`, or the bundled `webms::layouts.admin` when there is none ([layout contract](#the-admin)) |
+| `admin.home_route` | `null` | Route name of your dashboard, shown as the first breadcrumb |
 | `frontend.layout` | `webms::layouts.frontend` | Default public layout ([contract](#the-public-site)) |
 | `frontend.download_prefix` | `webms-download` | URL prefix of download streams |
 | `builder.templates` | `[]` | Extra Page Builder templates, merged over the package ones ([details](#page-builder)) |

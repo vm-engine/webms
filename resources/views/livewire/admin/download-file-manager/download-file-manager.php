@@ -6,6 +6,7 @@ use Livewire\Attributes\Computed;
 use Livewire\Attributes\Locked;
 use Livewire\Attributes\On;
 use Livewire\Component;
+use VmEngine\WebMS\Files\WebmsFileStore;
 use VmEngine\WebMS\Models\CmsDownload;
 use VmEngine\WebMS\Models\CmsDownloadFile;
 use VmEngine\WebMS\Services\CmsAccessService;
@@ -70,9 +71,13 @@ new class extends Component
 
         $this->validate([
             'newFileUrl' => 'required|string',
-            'newFileId' => 'required|integer|exists:webms_files,id',
+            'newFileId' => ['required', 'integer', app(WebmsFileStore::class)->pickedRule()],
             ...$this->customFieldRules(),
-        ], [], $this->customFieldAttributes());
+        ], [], [
+            'newFileUrl' => (string) __('webms::labels.file'),
+            'newFileId' => (string) __('webms::labels.file'),
+            ...$this->customFieldAttributes(),
+        ]);
 
         $item = app(CmsDownloadService::class)->addFileToDownload($this->downloadId, [
             'file_id' => $this->newFileId,

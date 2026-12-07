@@ -133,7 +133,7 @@ class AlbumFormObject extends Form
      */
     private function toData(): array
     {
-        return [
+        return WebMS::developerFields([
             'title' => $this->title,
             'slug' => $this->slug,
             'description' => $this->description ?: null,
@@ -146,7 +146,7 @@ class AlbumFormObject extends Form
             'custom_view' => $this->custom_view ?: null,
             'custom_layout' => $this->custom_layout ?: null,
             'config' => ['custom_var' => $this->customVars, 'custom_var_allow_add' => $this->customVarAllowAdd],
-        ];
+        ]);
     }
 
     /**

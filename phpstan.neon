@@ -18,6 +18,11 @@ parameters:
         -
             identifier: class.notFound
             path: src/Files/WebmsFileStore.php
+            reportUnmatched: false
+        # layouts::app is the host app's view; larastan only sees the package, where it never exists.
+        -
+            identifier: method.impossibleType
+            path: src/WebMSServiceProvider.php
         # Livewire helper traits used only by MFC components, which sit outside the analysed paths
         -
             identifier: trait.unused

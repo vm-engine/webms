@@ -29,7 +29,7 @@ new class extends Component
     public string $q = '';
 
     #[Url()]
-    public int $limit = 20;
+    public int $limit = 25;
 
     public function title(): string
     {

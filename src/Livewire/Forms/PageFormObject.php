@@ -12,6 +12,7 @@ use VmEngine\WebMS\Traits\HasAccessFields;
 use VmEngine\WebMS\Traits\HasCustomFieldValues;
 use VmEngine\WebMS\Traits\HasFieldSchema;
 use VmEngine\WebMS\Traits\HasMediaGalleryFlag;
+use VmEngine\WebMS\Traits\HasPublishStatus;
 use VmEngine\WebMS\Traits\HasTranslationFields;
 use VmEngine\WebMS\WebMS;
 
@@ -21,6 +22,7 @@ class PageFormObject extends Form
     use HasCustomFieldValues;
     use HasFieldSchema;
     use HasMediaGalleryFlag;
+    use HasPublishStatus;
     use HasTranslationFields;
 
     public ?CmsPage $page = null;
@@ -139,6 +141,16 @@ class PageFormObject extends Form
         }
     }
 
+    public function publishModule(): string
+    {
+        return 'page';
+    }
+
+    public function storedStatus(): ?string
+    {
+        return $this->page?->status;
+    }
+
     /**
      * @return array<string, string>
      */
@@ -147,7 +159,7 @@ class PageFormObject extends Form
         $rules = [
             'title' => 'required|string|max:255',
             'slug' => 'required|string|max:255|regex:/^[a-z0-9-]+$/',
-            'status' => 'required|in:draft,published,scheduled',
+            'status' => 'required|in:'.implode(',', $this->allowedStatuses()),
             'published_at' => 'nullable|date',
             'sort_order' => 'integer|min:0',
             'meta_title' => 'nullable|string|max:255',
@@ -218,7 +230,7 @@ class PageFormObject extends Form
      */
     private function toData(): array
     {
-        return [
+        return WebMS::developerFields([
             'parent_id' => $this->parent_id,
             'title' => $this->title,
             'slug' => $this->slug,
@@ -226,7 +238,7 @@ class PageFormObject extends Form
             'excerpt' => $this->excerpt ?: null,
             'cover_image' => $this->cover_image ?: null,
             'status' => $this->status,
-            'published_at' => $this->published_at ?: null,
+            'published_at' => $this->canPublish() ? ($this->published_at ?: null) : $this->page?->published_at,
             'sort_order' => $this->sort_order,
             'config' => [
                 'show_title' => $this->show_title,
@@ -246,6 +258,6 @@ class PageFormObject extends Form
             'og_image' => $this->og_image ?: null,
             'custom_view' => $this->custom_view ?: null,
             'custom_layout' => $this->custom_layout ?: null,
-        ];
+        ]);
     }
 }

@@ -10,6 +10,7 @@ use Livewire\Attributes\Computed;
 use Livewire\Attributes\Locked;
 use Livewire\Attributes\On;
 use Livewire\Component;
+use VmEngine\WebMS\Files\WebmsFileStore;
 use VmEngine\WebMS\Models\CmsArticle;
 use VmEngine\WebMS\Models\CmsDownloadFile;
 use VmEngine\WebMS\Models\CmsMediaGallery;
@@ -200,7 +201,7 @@ new class extends Component
 
         $this->validate([
             'newImageUrl' => 'required|string',
-            'newFileId' => 'required|integer|exists:webms_files,id',
+            'newFileId' => ['required', 'integer', app(WebmsFileStore::class)->pickedRule()],
         ]);
 
         if (! WebmsFile::findOrFail($this->newFileId)->isImage()) {

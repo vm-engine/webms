@@ -9,6 +9,7 @@ use Livewire\Component;
 use VmEngine\WebMS\Livewire\Forms\SectionFormObject;
 use VmEngine\WebMS\Services\CmsAccessService;
 use VmEngine\WebMS\Services\CmsArticleService;
+use VmEngine\WebMS\Support\Abilities;
 use VmEngine\WebMS\Support\Breadcrumbs;
 use VmEngine\WebMS\Traits\WithAccessPicker;
 use VmEngine\WebMS\Traits\WithFieldSchemaEditor;
@@ -54,6 +55,7 @@ new class extends Component
             $this->form->update();
             $this->dispatch('ui-notify', variant: 'success', title: 'Success', message: __('webms::labels.section_updated'));
         } else {
+            Abilities::authorize('webms.article.section.create');
             $this->form->store(auth()->id());
             $this->dispatch('ui-notify', variant: 'success', title: 'Success', message: __('webms::labels.section_created'));
         }

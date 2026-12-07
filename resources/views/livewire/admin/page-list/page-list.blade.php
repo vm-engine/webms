@@ -23,6 +23,10 @@
             </x-slot:actions>
         </x-ui::filter-bar>
 
+        @unless ($this->isSearching)
+            <flux:text size="sm">{{ __('webms::labels.drag_to_sort') }}</flux:text>
+        @endunless
+
         <flux:card class="py-2!">
         <flux:table>
             <flux:table.columns>
@@ -48,9 +52,19 @@
                 @empty
                     <flux:table.row>
                         <flux:table.cell
-                            class="py-8 text-center text-zinc-400"
                             colspan="4"
-                        >{{ __('webms::labels.no_data') }}</flux:table.cell>
+                        >
+                            <x-webms::empty-list :title="__('webms::labels.empty_pages')" :filtered="$this->hasActiveFilters()">
+                                @webmsCan('webms.page.create')
+                                    <flux:button
+                                        variant="primary"
+                                        icon="plus"
+                                        :href="route('webms.admin.page.form')"
+                                        wire:navigate
+                                    >{{ __('webms::labels.add_page') }}</flux:button>
+                                @endwebmsCan
+                            </x-webms::empty-list>
+                        </flux:table.cell>
                     </flux:table.row>
                 @endforelse
             </flux:table.rows>

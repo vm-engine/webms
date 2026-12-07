@@ -3,7 +3,7 @@
     Params: $withInherit (bool), $withManagers (bool), $inheritedValue (?string label of the inherited visibility).
     The host component must `use WithAccessPicker` (searchPrincipals / loadPrincipals).
 --}}
-<x-webms::card :title="__('webms::access.panel')">
+<x-webms::card :title="__('webms::access.panel')" collapsible collapsed>
     <div class="grid gap-4">
         @unless ($this->form->canEditAccess)
             <flux:callout

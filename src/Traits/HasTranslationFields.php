@@ -14,6 +14,8 @@ use VmEngine\WebMS\Support\TranslatableContent;
  */
 trait HasTranslationFields
 {
+    use HasFieldLabels;
+
     /** @var array<string, array<string, string>> */
     public array $translations = [];
 
@@ -49,7 +51,7 @@ trait HasTranslationFields
      */
     public function validationAttributes(): array
     {
-        $attributes = [];
+        $attributes = $this->fieldLabels();
 
         foreach (CmsTranslation::FIELDS as $field) {
             $attributes["translations.*.{$field}"] = (string) __("webms::labels.{$field}");

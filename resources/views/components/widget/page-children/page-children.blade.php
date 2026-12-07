@@ -17,7 +17,7 @@
         <div class="webms-page-card">
             @if($showCover && $child->cover_image)
             <div class="webms-page-card__image">
-                <a href="{{ \VmEngine\WebMS\Support\CmsUrl::to($child) }}">
+                <a href="{{ \VmEngine\WebMS\Support\CmsUrl::to($child) }}" tabindex="-1" aria-hidden="true">
                     <img src="{{ $child->cover_image }}" alt="{{ $child->translate('title') }}" loading="lazy" />
                 </a>
             </div>

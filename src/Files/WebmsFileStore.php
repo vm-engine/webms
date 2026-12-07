@@ -7,6 +7,8 @@ namespace VmEngine\WebMS\Files;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Validator;
+use Illuminate\Validation\Rule;
+use Illuminate\Validation\Rules\Exists;
 use Illuminate\Validation\ValidationException;
 use LogicException;
 use RuntimeException;
@@ -26,7 +28,13 @@ class WebmsFileStore
      */
     public function fromUpload(UploadedFile $upload, string $accept = '*'): WebmsFile
     {
-        Validator::make(['file' => $upload], ['file' => $this->uploadRules($accept)])->validate();
+        $wrongType = (string) __($accept === 'image/*' ? 'webms::labels.upload_not_image' : 'webms::labels.upload_wrong_type');
+
+        Validator::make(
+            ['file' => $upload],
+            ['file' => $this->uploadRules($accept)],
+            ['file.extensions' => $wrongType, 'file.mimes' => $wrongType, 'file.mimetypes' => $wrongType],
+        )->validate();
 
         $disk = (string) config('webms.uploads.disk', 'public');
         $directory = trim((string) config('webms.uploads.path', 'webms/uploads'), '/').'/'.now()->format('Y/m');
@@ -47,6 +55,15 @@ class WebmsFileStore
             'source' => WebmsFile::SOURCE_UPLOAD,
             'created_by' => Auth::id(),
         ]);
+    }
+
+    /**
+     * Rule for a file ID coming back from the browser. Every upload and pick creates a record
+     * owned by the current user, so anyone else's ID was not picked by them.
+     */
+    public function pickedRule(): Exists
+    {
+        return Rule::exists('webms_files', 'id')->where('created_by', Auth::id());
     }
 
     /**

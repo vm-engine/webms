@@ -40,7 +40,7 @@ describe('registry', function () {
             ['slug' => 'b', 'handler' => 'webms-test::probe', 'params' => ['page_id' => 9]],
         ]);
 
-        expect(WebmsRoute::pluck('slug')->sort()->values()->all())->toBe(['a', 'b']);
+        expect(WebmsRoute::pluck('slug')->sort()->values()->all())->toBe(['a', 'b', 'search']); // 'search' comes from the migrations
     });
 
     it('splits a leading enabled locale only when multi-language is on', function () {

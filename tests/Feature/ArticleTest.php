@@ -10,7 +10,7 @@ use VmEngine\WebMS\Models\CmsSection;
 use VmEngine\WebMS\Models\CmsTag;
 
 beforeEach(function () {
-    $this->user = webmsUser(['article']);
+    $this->user = webmsUser(['article'], ['webms.article.publish.update']);
 
     $this->section = CmsSection::factory()->create([
         'title' => 'Tech',

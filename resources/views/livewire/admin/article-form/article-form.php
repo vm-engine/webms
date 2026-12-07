@@ -131,7 +131,7 @@ new class extends Component
     {
         return app(CmsArticleService::class)->getCategoryOptions(
             sectionId: $this->sectionId,
-            emptyLabel: '-- No Category --',
+            emptyLabel: __('webms::labels.no_category'),
         );
     }
 

@@ -111,9 +111,9 @@ new class extends Component
     public function statusOptions(): array
     {
         return [
-            ['value' => '', 'label' => '-- All --'],
-            ['value' => 'draft', 'label' => 'Draft'],
-            ['value' => 'published', 'label' => 'Published'],
+            ['value' => '', 'label' => __('webms::labels.filter_any')],
+            ['value' => 'draft', 'label' => __('webms::labels.status_draft')],
+            ['value' => 'published', 'label' => __('webms::labels.status_published')],
         ];
     }
 

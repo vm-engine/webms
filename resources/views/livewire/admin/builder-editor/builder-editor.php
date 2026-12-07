@@ -110,7 +110,12 @@ new class extends Component
      */
     public function pickerOptions(string $source): array
     {
-        return [['value' => '', 'label' => __('webms::builder.none')], ...$this->service()->sourceOptions($source)];
+        $section = $source === 'categories' ? (string) ($this->widgetProps['section'] ?? '') : null;
+
+        $options = $this->service()->sourceOptions($source, $section);
+
+        // Tags are a multi-pick, cleared chip by chip.
+        return $source === 'tags' ? $options : [['value' => '', 'label' => __('webms::builder.none')], ...$options];
     }
 
     /**
@@ -128,6 +133,16 @@ new class extends Component
             fn (array $group): array => [...$group, 'selected' => count(array_intersect($group['classes'], $chosen))],
             $this->paletteGroups,
         ));
+    }
+
+    /** A category belongs to one section, so changing the section drops it. */
+    public function updatedWidgetProps(mixed $value, string $key): void
+    {
+        $this->resetValidation("widgetProps.{$key}");
+
+        if ($key === 'section' && array_key_exists('category', $this->widgetProps)) {
+            $this->widgetProps['category'] = '';
+        }
     }
 
     public function updatedTemplate(string $value): void
@@ -179,6 +194,14 @@ new class extends Component
         $this->widgetCustomClass = $widget['custom_class'];
         $this->widgetHeading = $widget['heading'];
         $this->widgetShowHeading = $widget['show_heading'];
+
+        foreach ($this->widgets[$widget['type']]['props'] as $key => $schema) {
+            if ($schema['multiple'] ?? false) {
+                $this->widgetProps[$key] = array_values(array_filter(explode(',', (string) ($this->widgetProps[$key] ?? ''))));
+            }
+        }
+
+        $this->resetValidation();
         unset($this->selectedWidgetDefinition, $this->paletteGroupsForSelection);
         Flux::modal('builder-settings')->show();
     }
@@ -187,6 +210,14 @@ new class extends Component
     {
         if ($this->selectedWidgetId === null) {
             return;
+        }
+
+        $required = array_filter($this->selectedWidgetDefinition['props'] ?? [], fn (array $schema): bool => (bool) ($schema['required'] ?? false));
+        if ($required !== []) {
+            $this->validate(
+                collect($required)->mapWithKeys(fn (array $schema, string $key): array => ["widgetProps.{$key}" => 'required'])->all(),
+                attributes: collect($required)->mapWithKeys(fn (array $schema, string $key): array => ["widgetProps.{$key}" => __($schema['label'])])->all(),
+            );
         }
 
         $id = $this->selectedWidgetId;
@@ -199,6 +230,7 @@ new class extends Component
             $this->widgetHeading,
             $this->widgetShowHeading,
         ));
+        Flux::modal('builder-settings')->close();
     }
 
     public function removeWidget(string $id): void
@@ -233,6 +265,7 @@ new class extends Component
 
         $region = $this->selectedRegion;
         $this->mutate(fn () => $this->service()->updateRegionClasses($this->page, $region, $this->regionClasses, $this->regionCustomClass));
+        Flux::modal('builder-settings')->close();
     }
 
     public function publish(): void

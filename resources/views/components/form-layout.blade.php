@@ -58,10 +58,10 @@
     >
         <flux:button
             variant="ghost"
-            icon="arrow-left"
+            icon="x-mark"
             :href="$back"
             wire:navigate
-        >{{ __('webms::labels.back') }}</flux:button>
+        >{{ __('webms::labels.cancel') }}</flux:button>
         <div class="flex items-center gap-3">
             <span
                 class="flex items-center gap-2 text-sm text-amber-600 dark:text-amber-400"
@@ -78,6 +78,7 @@
                 variant="primary"
                 icon="check"
                 wire:loading.attr="disabled"
+                wire:target="save"
             >{{ __('webms::labels.save') }}</flux:button>
             @endwebmsCan
         </div>

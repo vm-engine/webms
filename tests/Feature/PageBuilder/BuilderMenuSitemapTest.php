@@ -31,7 +31,7 @@ it('offers only published builder pages as menu targets', function () {
 });
 
 it('lists published builder pages in the sitemap', function () {
-    CmsBuilderPage::factory()->published()->create(['slug' => 'promo']);
+    CmsBuilderPage::factory()->published()->create(['slug' => 'promo', 'layout' => ['regions' => ['main' => ['widgets' => [['type' => 'articles']]]]]]);
     CmsBuilderPage::factory()->create(['slug' => 'secret-draft']);
 
     $this->get('/sitemap.xml')

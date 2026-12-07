@@ -1,4 +1,5 @@
 {{-- Plain (no-card) 2-column grid of custom_view + custom_layout inputs. Expects: $viewModel, $layoutModel, optional $wrapperClass --}}
+@webmsDev
 <div class="{{ $wrapperClass ?? '' }} grid gap-3 sm:grid-cols-2">
     <flux:field>
 <flux:label>{{ __('webms::labels.custom_view') }}</flux:label>
@@ -13,3 +14,4 @@
 <flux:description>{{ __('webms::labels.custom_layout_help') }}</flux:description>
 </flux:field>
 </div>
+@endwebmsDev

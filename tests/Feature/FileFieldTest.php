@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Storage;
 use Livewire\Livewire;
 use VmEngine\FileManager\Models\FmFile;
@@ -80,7 +81,9 @@ describe('with file-manager', function () {
             'original_name' => 'a.jpg', 'extension' => 'jpg', 'mime_type' => 'image/jpeg', 'size' => 1,
         ]);
 
-        Livewire::test('webms::file-field', ['record' => true, 'pickerKey' => 'album-add'])
+        Gate::define('fm.read', fn () => true);
+
+        Livewire::actingAs(webmsUser())->test('webms::file-field', ['record' => true, 'pickerKey' => 'album-add'])
             ->dispatch('fm:file-selected', url: '/storage/fm/public/a.jpg', path: 'fm/public/a.jpg', fileId: $fm->id, key: 'album-add')
             ->assertDispatched('webms:file-selected', fileId: WebmsFile::where('source_id', $fm->id)->value('id'), key: 'album-add');
     });
