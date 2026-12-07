@@ -2,15 +2,48 @@
 
 All notable changes to `vm-engine/webms` are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses [Semantic Versioning](https://semver.org/).
 
-## [Unreleased]
+## 0.3.0 - 2026-12-07
+
+**When upgrading:** run `php artisan migrate`, grant `webms.page.publish.update` and `webms.article.publish.update` to your publishers, and update `vm-engine/ui-kit` to ^0.3 (0.3.2 or later for a clean editor status bar).
+
+### Security
+
+- Custom view and layout names are saved only for developers (`webms.access.bypass`); hiding the inputs was the only guard before, and menu items still showed them to everyone.
+- A file ID sent by the browser is accepted only for a file the same user uploaded or picked, so another user's (for example private) file cannot be attached.
+- Picking from the file manager now requires its read permission on the folder (`fm.read` with the gate authorizer) and refuses trashed files.
+- Guests get a 404 instead of the login screen on **private** items, so their addresses no longer reveal that they exist. Protected items still redirect to login; a listed user must log in before opening a private link.
+- Tag, menu and menu item actions, and creating a section, album, download or root page, now check the ability on the server; hiding the button was the only guard before.
+- `webms.page.publish.update` and `webms.article.publish.update` are enforced: without them a user cannot set Published or Scheduled or change the publication dates. **Grant them to your publishers when upgrading.**
+
+### Added
+
+- `webms.admin.home_route`: the host's dashboard route, shown as the first breadcrumb.
+- Tooltips on the admin's icon buttons, and labelled move up/down actions.
 
 ### Fixed
 
+- The CMS sidebar group is hidden from users without any CMS ability.
+- Validation messages name fields by their label instead of the raw key.
+- `/search` no longer returns 404 before `webms:search-reindex` has run: a migration registers the page. Run `php artisan migrate`.
+- Empty admin lists say what is missing and offer to add it.
+- Article list: category and featured moved into the title cell, so the actions stay on screen.
+- Album image buttons are always visible (they never appeared on touch screens).
+- Builder canvas height fits the window; the access, field definition and variable cards start collapsed.
+- Forms: developer-only options are hidden from editors; clearer parent, inherit and section fields; "Cancel" instead of "Back"; file fields use a drop zone with plain upload errors; the variable card no longer crashes for non-managers.
+- Lists: translated status and type labels, slugs shown as paths, section counts link to their categories and articles, one pagination footer, and an optional dashboard breadcrumb (`webms.admin.home_route`).
+- Menus: the add form is behind a button, inactive items are marked, the URL is required for URL items.
+- Analytics settings: shorter help and clearer card titles.
+- Page builder: one publish button that says what it does (unpublish moved to a menu), a warning before publishing an empty layout, required widget choices block Apply, tags are picked from a list, categories follow the chosen section, clearer setting labels, and the custom class field is developer-only.
+- A published builder page with no widgets returns 404 and is left out of the sitemap.
+- Polish: slug rule on every slug field, plain card names for extra fields and text variables, "Ubah" and "Bagian" in Indonesian, no row-number columns, no empty actions column, a drag hint, drag handles on every menu level, plain builder region names, and wider spacing before Delete on phones.
+- Public pages: narrower article text, no numbers in the breadcrumb, and card images are skipped by keyboard and screen readers.
 - The rich-text editor and file fields no longer fail with `Unable to find component [filemanager::file-picker]` when `vm-engine/file-manager` is installed but its provider is not registered (composer `dont-discover`). The file manager now counts as available only when its provider is loaded.
 
 ### Changed
 
-- **Album, article, category, download, page and section lists** use the shared `<x-ui::filter-bar>` in place of the advanced-filter fly-out: a Filter button toggles a panel with the search and the status, type, section, category and visibility filters, plus a reset button. New `WithListFilters` trait. Needs a `vm-engine/ui-kit` release that includes the filter components.
+- The admin renders in your app's `layouts::app` by default (the bundled `webms::layouts.admin` when there is none). Set `webms.admin.layout` to keep another view.
+- Requires `vm-engine/ui-kit` ^0.3.
+- **Album, article, category, download, page and section lists** use the shared `<x-ui::filter-bar>` in place of the advanced-filter fly-out: a Filter button toggles a panel with the search and the status, type, section, category and visibility filters, plus a reset button. New `WithListFilters` trait. The menu, tag, builder page and search term lists share the same bar and cards.
 
 ## 0.2.1 - 2026-12-04
 
