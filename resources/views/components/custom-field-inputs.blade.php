@@ -118,7 +118,7 @@
                                         <flux:input
                                             id="{{ $inputId($locale, $definition) }}"
                                             type="{{ $htmlInputType($definition) }}"
-                                            @if ($type($definition) === 'number') step="any" @endif
+                                            :step="$type($definition) === 'number' ? 'any' : null"
                                             wire:model="{{ $path($locale, $definition) }}"
                                         />
                                 @endswitch

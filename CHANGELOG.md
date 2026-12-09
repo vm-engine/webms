@@ -2,6 +2,12 @@
 
 All notable changes to `vm-engine/webms` are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses [Semantic Versioning](https://semver.org/).
 
+## 0.3.1 - 2026-12-09
+
+### Fixed
+
+- Custom field text inputs no longer print their own attributes as text under the field (an `@if` inside the `<flux:input>` tag is not compiled by Blade); `step="any"` is now bound only for number fields.
+
 ## 0.3.0 - 2026-12-07
 
 **When upgrading:** run `php artisan migrate`, grant `webms.page.publish.update` and `webms.article.publish.update` to your publishers, and update `vm-engine/ui-kit` to ^0.3 (0.3.2 or later for a clean editor status bar).
