@@ -13,6 +13,7 @@ use VmEngine\WebMS\Traits\HasCustomFieldValues;
 use VmEngine\WebMS\Traits\HasFieldSchema;
 use VmEngine\WebMS\Traits\HasMediaGalleryFlag;
 use VmEngine\WebMS\Traits\HasPublishStatus;
+use VmEngine\WebMS\Traits\HasRobotsFields;
 use VmEngine\WebMS\Traits\HasTranslationFields;
 use VmEngine\WebMS\WebMS;
 
@@ -23,6 +24,7 @@ class PageFormObject extends Form
     use HasFieldSchema;
     use HasMediaGalleryFlag;
     use HasPublishStatus;
+    use HasRobotsFields;
     use HasTranslationFields;
 
     public ?CmsPage $page = null;
@@ -79,6 +81,7 @@ class PageFormObject extends Form
 
     public function setPage(CmsPage $page): void
     {
+        $this->fillRobots($page);
         $this->page = $page;
         $this->parent_id = $page->parent_id;
         $this->title = $page->title;
@@ -240,7 +243,7 @@ class PageFormObject extends Form
             'status' => $this->status,
             'published_at' => $this->canPublish() ? ($this->published_at ?: null) : $this->page?->published_at,
             'sort_order' => $this->sort_order,
-            'config' => [
+            'config' => [...$this->robotsConfig(),
                 'show_title' => $this->show_title,
                 'show_breadcrumb' => $this->show_breadcrumb,
                 'children_display' => $this->children_display,

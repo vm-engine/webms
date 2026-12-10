@@ -572,6 +572,8 @@ $layout = FrontendViewResolver::layout($page->resolveCustomLayout());
 
 **Sitemap:** `/sitemap.xml` (route `webms.sitemap`) lists every visible item, with `hreflang` alternates when multi-language is on, plus `sitemap.static_paths`.
 
+**Robots:** pages, sections, categories, articles, albums and downloads have **noindex** and **nofollow** switches (`config.noindex`, `config.nofollow`), sent as an `X-Robots-Tag` header. A section's settings cover its categories and articles, and a category's cover its articles. `noindex` content is left out of the sitemap.
+
 **Feeds** (only content a guest can see, 20 items, `application/rss+xml`):
 
 | Feed | URL |

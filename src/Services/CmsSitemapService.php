@@ -75,7 +75,7 @@ class CmsSitemapService
     {
         return CmsPage::published()
             ->get()
-            ->filter(fn (CmsPage $model) => $model->showInSitemap() && $this->access->isPublic($model))
+            ->filter(fn (CmsPage $model) => $model->showInSitemap() && $this->isListable($model))
             ->map(fn (CmsPage $p) => [
                 'path' => CmsUrl::path($p),
                 'lastmod' => $p->updated_at->toAtomString(),
@@ -92,7 +92,7 @@ class CmsSitemapService
     {
         return CmsSection::published()
             ->get()
-            ->filter(fn ($model) => $this->access->isPublic($model))
+            ->filter(fn ($model) => $this->isListable($model))
             ->map(fn (CmsSection $s) => [
                 'path' => CmsUrl::path($s),
                 'lastmod' => $s->updated_at->toAtomString(),
@@ -111,7 +111,7 @@ class CmsSitemapService
             ->with('section')
             ->get()
             ->filter(fn (CmsCategory $c) => $c->section->status === 'published')
-            ->filter(fn ($model) => $this->access->isPublic($model))
+            ->filter(fn ($model) => $this->isListable($model))
             ->map(fn (CmsCategory $c) => [
                 'path' => CmsUrl::path($c),
                 'lastmod' => $c->updated_at->toAtomString(),
@@ -129,7 +129,7 @@ class CmsSitemapService
         return CmsArticle::published()
             ->with(['section', 'category'])
             ->get()
-            ->filter(fn ($model) => $this->access->isPublic($model))
+            ->filter(fn ($model) => $this->isListable($model))
             ->map(function (CmsArticle $a) {
                 return [
                     'path' => CmsUrl::path($a),
@@ -148,7 +148,7 @@ class CmsSitemapService
     {
         return CmsAlbum::active()->normal()
             ->get()
-            ->filter(fn ($model) => $this->access->isPublic($model))
+            ->filter(fn ($model) => $this->isListable($model))
             ->map(fn (CmsAlbum $a) => [
                 'path' => CmsUrl::path($a),
                 'lastmod' => $a->updated_at->toAtomString(),
@@ -156,6 +156,11 @@ class CmsSitemapService
                 'priority' => '0.5',
             ])
             ->toArray();
+    }
+
+    private function isListable(CmsPage|CmsSection|CmsCategory|CmsArticle|CmsAlbum $model): bool
+    {
+        return ! $model->isNoindex() && $this->access->isPublic($model);
     }
 
     /**

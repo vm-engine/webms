@@ -21,6 +21,7 @@ use VmEngine\WebMS\Support\TranslatableContent;
 use VmEngine\WebMS\Traits\HasCmsAccess;
 use VmEngine\WebMS\Traits\HasCustomFields;
 use VmEngine\WebMS\Traits\HasMediaGalleries;
+use VmEngine\WebMS\Traits\HasRobotsDirectives;
 use VmEngine\WebMS\Traits\HasTranslations;
 use VmEngine\WebMS\WebMS;
 
@@ -63,6 +64,7 @@ class CmsArticle extends Model implements CustomFieldContent, TranslatableConten
     use HasFactory;
 
     use HasMediaGalleries;
+    use HasRobotsDirectives;
     use HasTranslations;
     use WithDeleteToken;
 
@@ -245,5 +247,13 @@ class CmsArticle extends Model implements CustomFieldContent, TranslatableConten
     public function fieldSchemaOwner(): ?CmsSection
     {
         return $this->section;
+    }
+
+    /**
+     * @return list<object|null>
+     */
+    protected function robotsParents(): array
+    {
+        return [$this->section, $this->category];
     }
 }

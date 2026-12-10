@@ -12,6 +12,7 @@ use VmEngine\WebMS\Traits\HasAccessFields;
 use VmEngine\WebMS\Traits\HasCustomFieldValues;
 use VmEngine\WebMS\Traits\HasFieldSchema;
 use VmEngine\WebMS\Traits\HasMediaGalleryFlag;
+use VmEngine\WebMS\Traits\HasRobotsFields;
 use VmEngine\WebMS\Traits\HasTranslationFields;
 use VmEngine\WebMS\WebMS;
 
@@ -21,6 +22,7 @@ class SectionFormObject extends Form
     use HasCustomFieldValues;
     use HasFieldSchema;
     use HasMediaGalleryFlag;
+    use HasRobotsFields;
     use HasTranslationFields;
 
     public ?CmsSection $section = null;
@@ -72,6 +74,7 @@ class SectionFormObject extends Form
 
     public function setSection(CmsSection $section): void
     {
+        $this->fillRobots($section);
         $this->section = $section;
         $this->title = $section->title;
         $this->slug = $section->slug;
@@ -172,7 +175,7 @@ class SectionFormObject extends Form
             'cover_image' => $this->cover_image ?: null,
             'status' => $this->status,
             'sort_order' => $this->sort_order,
-            'config' => [
+            'config' => [...$this->robotsConfig(),
                 'order_by' => $this->order_by,
                 'order_dir' => $this->order_dir,
                 'show_date' => $this->show_date,

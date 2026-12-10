@@ -10,6 +10,7 @@ use Illuminate\Routing\Route;
 use Livewire\Mechanisms\HandleRouting\LivewirePageController;
 use Symfony\Component\HttpFoundation\Response;
 use VmEngine\WebMS\Facades\Routes;
+use VmEngine\WebMS\Support\Robots;
 
 /**
  * Turns the catch-all route into the handler registered for the request path
@@ -95,7 +96,13 @@ class DispatchRoute
             $route->setParameter($key, $value);
         }
 
-        return $next($request);
+        $response = $next($request);
+
+        if ($robots = Robots::of($request)) {
+            $response->headers->set('X-Robots-Tag', implode(', ', $robots));
+        }
+
+        return $response;
     }
 
     /**

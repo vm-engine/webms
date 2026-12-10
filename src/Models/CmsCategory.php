@@ -15,6 +15,7 @@ use Illuminate\Support\Carbon;
 use VmEngine\WebMS\Concerns\WithDeleteToken;
 use VmEngine\WebMS\Database\Factories\CmsCategoryFactory;
 use VmEngine\WebMS\Support\TranslatableContent;
+use VmEngine\WebMS\Traits\HasRobotsDirectives;
 use VmEngine\WebMS\Traits\HasTranslations;
 use VmEngine\WebMS\WebMS;
 
@@ -46,6 +47,7 @@ class CmsCategory extends Model implements TranslatableContent
     /** @use HasFactory<CmsCategoryFactory> */
     use HasFactory;
 
+    use HasRobotsDirectives;
     use HasTranslations;
     use WithDeleteToken;
 
@@ -167,5 +169,13 @@ class CmsCategory extends Model implements TranslatableContent
     {
         return $this->custom_article_view
             ?: optional($this->section)->resolveArticleView();
+    }
+
+    /**
+     * @return list<object|null>
+     */
+    protected function robotsParents(): array
+    {
+        return [$this->section];
     }
 }

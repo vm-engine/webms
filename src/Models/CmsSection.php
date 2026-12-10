@@ -21,6 +21,7 @@ use VmEngine\WebMS\Support\TranslatableContent;
 use VmEngine\WebMS\Traits\DefinesCustomFields;
 use VmEngine\WebMS\Traits\HasCmsAccess;
 use VmEngine\WebMS\Traits\HasCustomFields;
+use VmEngine\WebMS\Traits\HasRobotsDirectives;
 use VmEngine\WebMS\Traits\HasTranslations;
 use VmEngine\WebMS\WebMS;
 
@@ -56,6 +57,7 @@ class CmsSection extends Model implements CustomFieldContainer, CustomFieldConte
     /** @use HasFactory<CmsSectionFactory> */
     use HasFactory;
 
+    use HasRobotsDirectives;
     use HasTranslations;
     use WithDeleteToken;
 

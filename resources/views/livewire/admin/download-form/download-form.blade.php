@@ -74,6 +74,8 @@
                     :placeholder="Str::limit($form->meta_description, 120)"
                 />
             </div>
+
+            @include('webms::livewire.admin.partials._robots-fields')
         </x-webms::card>
 
         <x-slot:sidebar>

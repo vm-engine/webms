@@ -7,11 +7,13 @@ namespace VmEngine\WebMS\Livewire\Forms;
 use Livewire\Form;
 use VmEngine\WebMS\Models\CmsCategory;
 use VmEngine\WebMS\Services\CmsArticleService;
+use VmEngine\WebMS\Traits\HasRobotsFields;
 use VmEngine\WebMS\Traits\HasTranslationFields;
 use VmEngine\WebMS\WebMS;
 
 class CategoryFormObject extends Form
 {
+    use HasRobotsFields;
     use HasTranslationFields;
 
     public ?CmsCategory $category = null;
@@ -51,6 +53,7 @@ class CategoryFormObject extends Form
 
     public function setCategory(CmsCategory $category): void
     {
+        $this->fillRobots($category);
         $this->category = $category;
         $this->section_id = $category->section_id;
         $this->title = $category->title;
@@ -126,7 +129,7 @@ class CategoryFormObject extends Form
             'status' => $this->status,
             'sort_order' => $this->sort_order,
             'inherit_config' => $this->inherit_config,
-            'config' => ['custom_var' => $this->customVars, 'custom_var_allow_add' => $this->customVarAllowAdd],
+            'config' => [...$this->robotsConfig(), 'custom_var' => $this->customVars, 'custom_var_allow_add' => $this->customVarAllowAdd],
             'meta_title' => $this->meta_title ?: null,
             'meta_description' => $this->meta_description ?: null,
             'og_image' => $this->og_image ?: null,

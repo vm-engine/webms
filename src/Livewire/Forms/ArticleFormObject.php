@@ -12,6 +12,7 @@ use VmEngine\WebMS\Services\CmsArticleService;
 use VmEngine\WebMS\Traits\HasAccessFields;
 use VmEngine\WebMS\Traits\HasCustomFieldValues;
 use VmEngine\WebMS\Traits\HasPublishStatus;
+use VmEngine\WebMS\Traits\HasRobotsFields;
 use VmEngine\WebMS\Traits\HasTranslationFields;
 use VmEngine\WebMS\WebMS;
 
@@ -20,6 +21,7 @@ class ArticleFormObject extends Form
     use HasAccessFields;
     use HasCustomFieldValues;
     use HasPublishStatus;
+    use HasRobotsFields;
     use HasTranslationFields;
 
     /** Form values of a per-article display override; `inherit` follows the section. */
@@ -75,6 +77,7 @@ class ArticleFormObject extends Form
 
     public function setArticle(CmsArticle $article): void
     {
+        $this->fillRobots($article);
         $this->article = $article;
         $this->section_id = $article->section_id;
         $this->category_id = $article->category_id;
@@ -203,7 +206,7 @@ class ArticleFormObject extends Form
             'og_image' => $this->og_image ?: null,
             'custom_view' => $this->custom_view ?: null,
             'custom_layout' => $this->custom_layout ?: null,
-            'config' => [
+            'config' => [...$this->robotsConfig(),
                 'custom_var' => $this->customVars,
                 'custom_var_allow_add' => $this->customVarAllowAdd,
                 'show_date' => self::DISPLAY_OVERRIDES[$this->show_date],

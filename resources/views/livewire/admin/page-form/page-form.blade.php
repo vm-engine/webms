@@ -111,6 +111,8 @@
 <flux:error name="form.og_image" />
 </flux:field>
             </div>
+
+            @include('webms::livewire.admin.partials._robots-fields')
         </x-webms::card>
 
         <x-slot:sidebar>

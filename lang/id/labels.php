@@ -68,6 +68,8 @@ return [
     'show_breadcrumb' => 'Tampilkan Breadcrumb',
     'show_excerpt' => 'Tampilkan Ringkasan di Halaman Detail',
     'show_in_sitemap' => 'Tampilkan di Sitemap',
+    'noindex' => 'Sembunyikan dari mesin pencari (noindex)',
+    'nofollow' => 'Minta mesin pencari tidak mengikuti tautan (nofollow)',
     'show_submenu' => 'Tampilkan Halaman Anak sebagai Sub-Menu',
     'children_display' => 'Tampilan Halaman Anak',
     'children_display_none' => 'Disembunyikan',

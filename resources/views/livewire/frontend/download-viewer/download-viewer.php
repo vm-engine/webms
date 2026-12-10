@@ -7,6 +7,7 @@ use VmEngine\WebMS\Models\CmsDownload;
 use VmEngine\WebMS\Services\CmsAccessService;
 use VmEngine\WebMS\Services\CmsDownloadService;
 use VmEngine\WebMS\Support\FrontendViewResolver;
+use VmEngine\WebMS\Support\Robots;
 use VmEngine\WebMS\Traits\WithFieldFilters;
 
 new class extends Component
@@ -25,6 +26,7 @@ new class extends Component
         $this->download = app(CmsDownloadService::class)->findActiveOrFailById($download_id, ['files.file']);
 
         app(CmsAccessService::class)->authorizeView($this->download);
+        Robots::apply($this->download);
 
         // Derive the download index URL by stripping /{download-slug} from the current path
         $path = ltrim(request()->getPathInfo(), '/');

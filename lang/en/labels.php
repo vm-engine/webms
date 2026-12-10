@@ -68,6 +68,8 @@ return [
     'show_breadcrumb' => 'Show Breadcrumb',
     'show_excerpt' => 'Show Excerpt on Detail Page',
     'show_in_sitemap' => 'Show in Sitemap',
+    'noindex' => 'Hide from search engines (noindex)',
+    'nofollow' => 'Tell search engines not to follow links (nofollow)',
     'show_submenu' => 'Show Child Pages as Sub-Menu',
     'children_display' => 'Child Pages Display',
     'children_display_none' => 'Hidden',

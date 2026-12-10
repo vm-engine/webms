@@ -8,6 +8,7 @@ use VmEngine\WebMS\Models\CmsSection;
 use VmEngine\WebMS\Services\CmsAccessService;
 use VmEngine\WebMS\Services\CmsArticleService;
 use VmEngine\WebMS\Support\FrontendViewResolver;
+use VmEngine\WebMS\Support\Robots;
 use VmEngine\WebMS\Traits\WithFieldFilters;
 
 new class extends Component
@@ -28,6 +29,7 @@ new class extends Component
         );
 
         app(CmsAccessService::class)->authorizeView($this->section);
+        Robots::apply($this->section);
     }
 
     public function title(): string

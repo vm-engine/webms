@@ -12,6 +12,7 @@ use VmEngine\WebMS\Services\CmsGalleryService;
 use VmEngine\WebMS\Traits\HasAccessFields;
 use VmEngine\WebMS\Traits\HasCustomFieldValues;
 use VmEngine\WebMS\Traits\HasFieldSchema;
+use VmEngine\WebMS\Traits\HasRobotsFields;
 use VmEngine\WebMS\Traits\HasTranslationFields;
 use VmEngine\WebMS\WebMS;
 
@@ -20,6 +21,7 @@ class AlbumFormObject extends Form
     use HasAccessFields;
     use HasCustomFieldValues;
     use HasFieldSchema;
+    use HasRobotsFields;
     use HasTranslationFields;
 
     public ?CmsAlbum $album = null;
@@ -53,6 +55,7 @@ class AlbumFormObject extends Form
 
     public function setAlbum(CmsAlbum $album): void
     {
+        $this->fillRobots($album);
         $this->album = $album;
         $this->title = $album->title;
         $this->slug = $album->slug;
@@ -145,7 +148,7 @@ class AlbumFormObject extends Form
             'meta_description' => $this->meta_description ?: null,
             'custom_view' => $this->custom_view ?: null,
             'custom_layout' => $this->custom_layout ?: null,
-            'config' => ['custom_var' => $this->customVars, 'custom_var_allow_add' => $this->customVarAllowAdd],
+            'config' => [...$this->robotsConfig(), 'custom_var' => $this->customVars, 'custom_var_allow_add' => $this->customVarAllowAdd],
         ]);
     }
 

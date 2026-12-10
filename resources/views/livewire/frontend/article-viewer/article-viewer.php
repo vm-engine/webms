@@ -7,6 +7,7 @@ use VmEngine\WebMS\Models\CmsArticle;
 use VmEngine\WebMS\Services\CmsAccessService;
 use VmEngine\WebMS\Services\CmsArticleService;
 use VmEngine\WebMS\Support\FrontendViewResolver;
+use VmEngine\WebMS\Support\Robots;
 
 new class extends Component
 {
@@ -23,6 +24,7 @@ new class extends Component
         );
 
         app(CmsAccessService::class)->authorizeView($this->article);
+        Robots::apply($this->article);
     }
 
     public function title(): string

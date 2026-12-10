@@ -2,6 +2,12 @@
 
 All notable changes to `vm-engine/webms` are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses [Semantic Versioning](https://semver.org/).
 
+## Unreleased
+
+### Added
+
+- Hide from search engines (noindex) and nofollow switches on pages, sections, categories, articles, albums and downloads. Viewers send them as an X-Robots-Tag header, a section's settings also cover its categories and articles (and a category's its articles), and noindex content is left out of the sitemap. Builder pages are not covered.
+
 ## 0.3.1 - 2026-12-09
 
 ### Fixed

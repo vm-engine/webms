@@ -7,6 +7,7 @@ use VmEngine\WebMS\Models\CmsAlbum;
 use VmEngine\WebMS\Services\CmsAccessService;
 use VmEngine\WebMS\Services\CmsGalleryService;
 use VmEngine\WebMS\Support\FrontendViewResolver;
+use VmEngine\WebMS\Support\Robots;
 use VmEngine\WebMS\Traits\WithFieldFilters;
 
 new class extends Component
@@ -28,6 +29,7 @@ new class extends Component
         );
 
         app(CmsAccessService::class)->authorizeView($this->album);
+        Robots::apply($this->album);
 
         // Derive the gallery index URL by stripping /{album-slug} from the current path
         $path = ltrim(request()->getPathInfo(), '/');
