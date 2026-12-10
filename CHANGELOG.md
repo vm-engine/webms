@@ -4,6 +4,8 @@ All notable changes to `vm-engine/webms` are documented here. The format follows
 
 ## Unreleased
 
+## 0.4.0 - 2026-12-10
+
 ### Added
 
 - Hide from search engines (noindex) and nofollow switches on pages, sections, categories, articles, albums and downloads. Viewers send them as an X-Robots-Tag header, a section's settings also cover its categories and articles (and a category's its articles), and noindex content is left out of the sitemap. Builder pages are not covered.
